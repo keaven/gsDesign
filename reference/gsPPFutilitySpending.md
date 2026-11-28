@@ -301,6 +301,6 @@ fit_tight <- gsPPFutilitySpending(
   control = list(pp_tol = 1e-6)
 )
 fit_tight$ppFutilitySpending$residual
-#> [1] 1.613498e-11
+#> [1] 1.61357e-11
 # }
 ```

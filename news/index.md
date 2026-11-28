@@ -214,6 +214,14 @@
   invalid provisional boundaries during beta spending calibration
   ([@keaven](https://github.com/keaven),
   [\#333](https://github.com/keaven/gsDesign/issues/333)).
+- [`toBinomialExact()`](https://keaven.github.io/gsDesign/reference/toBinomialExact.md)
+  uses the final planned event count `n.I[k]` when `maxn.IPlan` is unset
+  (`0`), as for
+  [`gsSurvPower()`](https://keaven.github.io/gsDesign/reference/gsSurvPower.md)
+  designs with integer `targetEvents`. Previously, default spending
+  times and the `observedEvents` check used `0` as the planned final
+  count, so conversion failed ([@keaven](https://github.com/keaven),
+  [\#372](https://github.com/keaven/gsDesign/issues/372)).
 - Survival interim event calculations now use the experimental arm
   dropout rate for experimental events, keeping calendar calibration
   consistent when dropout differs between arms

@@ -114,9 +114,14 @@ positive, non-decreasing, and strictly greater than a `n.I - b` must be
 non-decreasing and \>= 0
 
 With \`observedEvents\`, spending times are based on
-`observedEvents / x$maxn.IPlan`. If `maxSpend = TRUE`, the final
-spending time is set to 1 so all remaining spending is used at the last
-look. If `x$testLower` is present (for example from
+`observedEvents / x$maxn.IPlan`. Survival designs typically store
+`maxn.IPlan = 0`, meaning unspecified; the planned final event count
+`x$n.I[k]`, after integer conversion with
+[`toInteger()`](https://keaven.github.io/gsDesign/reference/toInteger.md)
+when needed, is then used for this denominator, for the default spending
+times, and for the observed event count check. If `maxSpend = TRUE`, the
+final spending time is set to 1 so all remaining spending is used at the
+last look. If `x$testLower` is present (for example from
 [`gsSurv()`](https://keaven.github.io/gsDesign/reference/nSurv.md) with
 selective lower bound looks), lower bound spending is flattened at
 analyses where `testLower = FALSE`. For Type 4, the exact futility bound

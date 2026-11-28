@@ -183,7 +183,7 @@ fit <- gsEffectSpending(x, target, spending = sfHSD,
                         control = list(start = 0))
 fit$effectSpending$targets
 #>      bound i target_effect achieved_effect     residual
-#> 1 futility 1     0.0364253       0.0364253 4.587386e-12
+#> 1 futility 1     0.0364253       0.0364253 4.587504e-12
 replay <- do.call(gsDesign, fit$effectSpending$replay)
 gsDelta(replay$lower$bound[1], 1, replay)
 #> [1] 0.0364253
