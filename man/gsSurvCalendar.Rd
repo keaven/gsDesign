@@ -9,7 +9,7 @@ gsSurvCalendar(
   alpha = 0.025,
   sided = 1,
   beta = 0.1,
-  astar = 0,
+  astar = 0.1,
   sfu = gsDesign::sfHSD,
   sfupar = -4,
   sfl = gsDesign::sfHSD,
@@ -56,13 +56,17 @@ default.}
 is to be computed based on other input values.}
 
 \item{astar}{Total spending for the lower (test.type 5 or 6) or harm
-(test.type 7 or 8) bound under the null hypothesis. Default is 0.
+(test.type 7 or 8) bound under the null hypothesis. Default is 0.1.
 For \code{test.type} 5 or 6, \code{astar} specifies the total probability
-of crossing a lower bound at all analyses combined.
+of crossing a lower bound at all analyses combined. Specify
+\eqn{1 - }\code{alpha} for the earlier default, under which the lower and
+upper bounds meet at the final analysis.
 For \code{test.type} 7 or 8, \code{astar} specifies total harm spending
 under the null, calibrated ignoring futility stopping but retaining efficacy
-stopping. The default input \code{astar = 0} selects \code{0.1} for harm
-designs and \eqn{1 - }\code{alpha} for types 5 and 6.
+stopping. The input \code{astar = 0} is deprecated: for types 5 to 8 it
+still selects \eqn{1 - }\code{alpha} for types 5 and 6 and \code{0.1} for
+types 7 and 8, with a warning, and is planned to become an error in a future
+release. It is ignored without a warning for types 1 to 4.
 Actual harm stopping probabilities account for futility and can be smaller
 than the spending targets. Capping harm at an active futility bound can also
 reduce attained spending. See the harm monitoring section in
