@@ -49,7 +49,12 @@
 #' p-values can nevertheless be computed for non-binding types 1, 4, 6, and 8
 #' with \code{repeatedPValueBinomialExact()} and
 #' \code{sequentialPValueBinomialExact()}, which intentionally ignore
-#' non-binding lower and harm bounds.
+#' non-binding lower and harm bounds. These inference functions and
+#' \code{repeatedCIBinomialExact()} accept their own spending times
+#' (\code{usTime}), scheduled final review (\code{finalReview}) and spending
+#' function (\code{sfu}, \code{sfupar}), for example for calendar-based
+#' spending or Pocock spending with a central 80\% interval, without modifying
+#' the design.
 #'
 #' The exact binomial routine \code{gsBinomialExact} has requirements that may not be satisfied
 #' by the initial asymptotic approximation. 

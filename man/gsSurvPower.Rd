@@ -351,7 +351,10 @@ substantially from the design beta.
 }
 Test types 5 and 6 spend lower bound probability under the null rather than
 beta under the alternative. Harm spending for test types 7 and 8 is also a
-separate null-based calculation.
+separate null-based calculation. For fixed-size overall survival harm
+monitoring, \code{\link{toBinomialExact}} converts the design to integer
+event count bounds, and \code{\link{repeatedCIBinomialExact}} computes exact
+repeated confidence intervals with event- or calendar-based spending.
 
 \strong{Analysis timing:}
 Analysis times are determined by per-analysis criteria. The scalar

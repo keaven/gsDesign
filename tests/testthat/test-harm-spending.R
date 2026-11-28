@@ -277,3 +277,22 @@ test_that("sparse-event type 6 vignette has valid exact non-binding harm bounds"
   p_upper <- binom.test(20, 40, alternative = "less", conf.level = .95)$conf.int[2]
   expect_gt(p_upper / (1 - p_upper), 1.5)
 })
+
+test_that("sparse-event type 8 exact bounds reproduce the harm paper", {
+  x <- gsSurvPower(
+    k = 3, test.type = 8, alpha = .025, sided = 1,
+    astar = .1, sfharm = sfLDPocock,
+    sfl = sfHSD, sflpar = -2, testLower = c(TRUE, TRUE, FALSE),
+    targetEvents = c(6, 23, 40),
+    lambdaC = .001, hr = .8, hr0 = 1,
+    gamma = 100, R = 16, ratio = 1, eta = 0
+  )
+  event_fraction <- x$n.I / tail(x$n.I, 1)
+  exact <- toBinomialExact(x, usTime = event_fraction, lsTime = event_fraction)
+  # Reference values: gsHarmSpendingPaper boundaries_and_spending.csv.
+  expect_equal(exact$lower$bound, c(-1, 4, 13))
+  expect_equal(exact$futility$bound[1:2], c(6, 12))
+  expect_equal(exact$harm$bound, c(6, 16, 26))
+  expect_equal(sum(exact$harm$prob[, 1]), 0.057488243384796, tolerance = 1e-9)
+  expect_equal(sum(exact$futility$prob[, 1]), 0.443840503692627, tolerance = 1e-9)
+})

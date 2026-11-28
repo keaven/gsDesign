@@ -461,6 +461,14 @@ to retain similarly permissive nominal harm thresholds, at the cost of more
 false harm signals under the null. This changes harm spending, not futility
 beta spending. Inspect the resulting nominal thresholds for the actual
 analysis schedule. See \code{vignette("HarmBound")} for examples.
+
+A central 80\% repeated confidence interval uses 0.10 in each tail. A harm
+total \code{astar = 0.1} matches that budget only nominally; it is not
+equality of numerical cutoffs, because stopping conventions differ, and the
+0.025 efficacy and 0.10 harm allocations of a design do not form a central
+80\% interval. For exact binomial repeated intervals with Pocock spending
+at 0.10 per tail, event- or calendar-based spending clocks, and a scheduled
+final review, see \code{\link{repeatedCIBinomialExact}}.
 }
 
 \examples{

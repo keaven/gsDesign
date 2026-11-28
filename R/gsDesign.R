@@ -468,6 +468,14 @@ gsBound1 <- function(theta, I, a, probhi, tol = 0.000001, r = 18, printerr = 0) 
 #' beta spending. Inspect the resulting nominal thresholds for the actual
 #' analysis schedule. See \code{vignette("HarmBound")} for examples.
 #'
+#' A central 80\% repeated confidence interval uses 0.10 in each tail. A harm
+#' total \code{astar = 0.1} matches that budget only nominally; it is not
+#' equality of numerical cutoffs, because stopping conventions differ, and the
+#' 0.025 efficacy and 0.10 harm allocations of a design do not form a central
+#' 80\% interval. For exact binomial repeated intervals with Pocock spending
+#' at 0.10 per tail, event- or calendar-based spending clocks, and a scheduled
+#' final review, see \code{\link{repeatedCIBinomialExact}}.
+#'
 #' @return An object of the class \code{gsDesign}. This class has the following
 #' elements and upon return from \code{gsDesign()} contains: \item{k}{As
 #' input.} \item{test.type}{As input.} \item{alpha}{As input.} \item{beta}{As
