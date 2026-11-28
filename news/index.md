@@ -209,6 +209,14 @@
 
 #### Design calculations
 
+- [`varBinomial()`](https://keaven.github.io/gsDesign/reference/varBinomial.md)
+  with `scale = "Difference"` and nonzero `delta0` now solves the
+  restricted maximum likelihood equations with `p1 - p2 = delta0`,
+  matching its documentation and
+  [`nBinomial()`](https://keaven.github.io/gsDesign/reference/varBinomial.md).
+  Previously it used the opposite sign, giving an incorrect variance
+  ([@chenyangsu](https://github.com/chenyangsu),
+  [\#374](https://github.com/keaven/gsDesign/issues/374)).
 - [`repeatedPValueBinomialExact()`](https://keaven.github.io/gsDesign/reference/repeatedPValueBinomialExact.md)
   and
   [`sequentialPValueBinomialExact()`](https://keaven.github.io/gsDesign/reference/sequentialPValueBinomialExact.md)

@@ -960,7 +960,7 @@ print(xtable::xtable(x_gs,
   caption = "Caption example for xtable output."
 ))
 #> % latex table generated in R 4.6.2 by xtable 1.8-8 package
-#> % Sat Nov 28 18:00:06 2026
+#> % Sat Nov 28 19:57:17 2026
 #> \begin{table}[ht]
 #> \centering
 #> \begin{tabular}{rllll}
