@@ -201,8 +201,10 @@
 #'   \code{gsSurvPower()} reuses the stored sided value from the design call
 #'   when available.
 #' @param astar Total lower bound spending for types 5 or 6, or harm spending
-#'   for types 7 or 8. Without a reference design, 0 selects \code{1 - alpha / sided}
-#'   for types 5 or 6 and \code{0.1} for types 7 or 8. Harm calibration ignores
+#'   for types 7 or 8. Without a reference design, the default is \code{0.1}.
+#'   The input 0 is deprecated: it selects \code{1 - alpha / sided} for types
+#'   5 or 6 and \code{0.1} for types 7 or 8 with a warning, and is planned to
+#'   become an error in a future release. Harm calibration ignores
 #'   futility stopping; reported stopping probabilities include it. With a
 #'   reference design, its stored value is used unless overridden.
 #' @param sfu Upper bound spending function (default \code{sfHSD}).
@@ -514,7 +516,7 @@ gsSurvPower <- function(
     if (is.null(test.type)) test.type <- 4L
     if (is.null(sided)) sided <- 1L
     if (is.null(alpha)) alpha <- 0.025
-    if (is.null(astar)) astar <- 0
+    if (is.null(astar)) astar <- 0.1
     if (is.null(sfu)) sfu <- gsDesign::sfHSD
     if (is.null(sfupar)) sfupar <- -4
     if (is.null(sfl)) sfl <- gsDesign::sfHSD
@@ -545,6 +547,8 @@ gsSurvPower <- function(
   if (is.null(x) || alpha_provided_by_user) {
     alpha <- alpha / sided
   }
+  # Resolve once so repeated gsDesign() calls do not repeat the warning.
+  astar <- resolveAstarZero(astar, test.type, alpha)
 
   method <- match.arg(
     method,

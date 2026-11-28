@@ -1,4 +1,4 @@
-test_that("harm defaults are 0.1 and Lan-DeMets Pocock only for harm designs", {
+test_that("astar defaults to 0.1 and Lan-DeMets Pocock only for harm designs", {
   for (tt in 7:8) {
     x <- gsDesign(test.type = tt)
     expect_equal(x$astar, .1)
@@ -11,8 +11,46 @@ test_that("harm defaults are 0.1 and Lan-DeMets Pocock only for harm designs", {
   }
   for (tt in 5:6) {
     x <- gsDesign(test.type = tt)
-    expect_equal(x$astar, 1 - x$alpha)
+    expect_equal(x$astar, .1)
+    expect_equal(cumsum(x$lower$spend), x$lower$sf(.1, x$timing, x$lower$param)$spend)
+    # The deprecated input 0 keeps the earlier default of 1 - alpha.
+    expect_warning(
+      legacy <- gsDesign(test.type = tt, astar = 0),
+      class = "gsDesign_astar_zero_deprecated"
+    )
+    expect_equal(legacy$astar, 1 - legacy$alpha)
+    expect_equal(legacy$lower$bound, gsDesign(test.type = tt, astar = .975)$lower$bound)
   }
+})
+
+test_that("astar = 0 is deprecated with one warning only where astar is used", {
+  count_warnings <- function(expr) {
+    n <- 0
+    withCallingHandlers(
+      expr,
+      gsDesign_astar_zero_deprecated = function(w) {
+        n <<- n + 1
+        invokeRestart("muffleWarning")
+      }
+    )
+    n
+  }
+  for (tt in 1:4) {
+    expect_no_warning(gsDesign(test.type = tt, astar = 0))
+  }
+  # gsSurv() searches follow-up with repeated gsDesign() calls.
+  expect_equal(count_warnings(x <- gsSurv(
+    k = 3, test.type = 6, astar = 0, gamma = 30, R = 12, T = NULL, minfup = NULL
+  )), 1)
+  expect_equal(x$astar, .975)
+  expect_equal(count_warnings(y <- gsSurvPower(
+    k = 3, test.type = 6, astar = 0, gamma = 30, R = 12,
+    targetEvents = c(60, 120, 180)
+  )), 1)
+  expect_equal(y$astar, .975)
+  expect_equal(count_warnings(gsSurvCalendar(test.type = 8, astar = 0)), 1)
+  # Stored designs carry a resolved astar, so replays do not warn.
+  expect_no_warning(toInteger(gsDesign(test.type = 5, astar = .975, n.fix = 100), ratio = 1))
 })
 
 test_that("harm designs without interim futility match paired null-spending lower bounds", {

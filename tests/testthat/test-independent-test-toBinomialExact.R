@@ -1,7 +1,7 @@
 surv_design <- function(
     test.type = 4,
     testLower = TRUE,
-    astar = 0,
+    astar = if (test.type %in% 5:6) 0.975 else 0.1,
     testHarm = TRUE) {
   gsSurv(
     k = 3,

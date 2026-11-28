@@ -10,7 +10,7 @@ gsDesign(
   test.type = 4,
   alpha = 0.025,
   beta = 0.1,
-  astar = 0,
+  astar = 0.1,
   delta = 0,
   n.fix = 1,
   timing = 1,
@@ -64,13 +64,17 @@ lower bound spending under the null hypothesis with non-binding lower bound
 \item{beta}{Type II error, default value is 0.1 (90\% power).}
 
 \item{astar}{Total spending for the lower (test.type 5 or 6) or harm
-(test.type 7 or 8) bound under the null hypothesis. Default is 0.
+(test.type 7 or 8) bound under the null hypothesis. Default is 0.1.
 For \code{test.type} 5 or 6, \code{astar} specifies the total probability
-of crossing a lower bound at all analyses combined.
+of crossing a lower bound at all analyses combined. Specify
+\eqn{1 - }\code{alpha} for the earlier default, under which the lower and
+upper bounds meet at the final analysis.
 For \code{test.type} 7 or 8, \code{astar} specifies total harm spending
 under the null, calibrated ignoring futility stopping but retaining efficacy
-stopping. The default input \code{astar = 0} selects \code{0.1} for harm
-designs and \eqn{1 - }\code{alpha} for types 5 and 6.
+stopping. The input \code{astar = 0} is deprecated: for types 5 to 8 it
+still selects \eqn{1 - }\code{alpha} for types 5 and 6 and \code{0.1} for
+types 7 and 8, with a warning, and is planned to become an error in a future
+release. It is ignored without a warning for types 1 to 4.
 Actual harm stopping probabilities account for futility and can be smaller
 than the spending targets. Capping harm at an active futility bound can also
 reduce attained spending. See the harm monitoring section in
@@ -284,8 +288,9 @@ An object of the class \code{gsDesign}. This class has the following
 elements and upon return from \code{gsDesign()} contains: \item{k}{As
 input.} \item{test.type}{As input.} \item{alpha}{As input.} \item{beta}{As
 input.} \item{astar}{As input, except when \code{test.type=5} or \code{6}
-and \code{astar} is input as 0; in this case \code{astar} is changed to
-\code{1-alpha}; for types 7 and 8, input 0 is changed to \code{0.1}.}
+and \code{astar} is input as the deprecated value 0; in this case
+\code{astar} is changed to \code{1-alpha}; for types 7 and 8, input 0 is
+changed to \code{0.1}.}
 \item{delta}{The standardized effect size for which the
 design is powered. Will be as input to \code{gsDesign()} unless it was input
 as 0; in that case, value will be computed to give desired power for fixed
@@ -447,10 +452,10 @@ Match \code{astar}, \code{sfl}/\code{sflpar} to
 \code{sfharm}/\code{sfharmparam}, spending times, active lower/harm looks,
 and information fractions. The bounds agree when efficacy bounds also
 match and harm is not capped at futility. Additional binding futility in
-type 7 can change the efficacy bounds. Types 5 and 6 default to
-\code{astar = 1 - alpha}, unlike the 0.1 default for types 7 and 8.
+type 7 can change the efficacy bounds. All four types default to
+\code{astar = 0.1}.
 
-The defaults \code{astar = 0.1} (selected by input 0) and
+The defaults \code{astar = 0.1} and
 \code{sfharm = sfLDPocock} provide relatively early spending and aim to flag
 moderately small one-sided p-values favoring harm. At harm boundary \eqn{h},
 that nominal p-value is \eqn{\Phi(h)}, not the cumulative spending and not

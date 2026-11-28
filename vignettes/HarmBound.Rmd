@@ -89,7 +89,7 @@ mortality risk than many cases.
 In a standard two-sided asymmetric group sequential design (`test.type = 3` or `4`), there are two boundaries:
 
 - **Efficacy (upper) bound**: Reject $H_0$ if the test statistic exceeds this boundary (evidence of treatment benefit).
-- **Futility (lower) bound**: Stop for futility if the test statistic falls below this boundary (insufficient evidence of treatment benefit).
+- **Futility (lower) bound**: Consider stopping for futility if the test statistic falls below this boundary (insufficient evidence of treatment benefit).
 
 The harm bound extension (`test.type = 7` or `8`) adds a third boundary:
 
@@ -100,7 +100,7 @@ At each analysis, there are four possible outcomes:
 
 1. **Cross the efficacy bound** (above): Stop for efficacy.
 2. **Between the efficacy and futility bounds**: Continue the trial.
-3. **Cross the futility bound but not the harm bound** (between futility and harm): Stop for futility.
+3. **Cross the futility bound but not the harm bound** (between futility and harm): Consider stopping for futility.
 4. **Cross the harm bound** (below): Stop for harm.
 
 The harm bound is intended to flag sufficiently small observed p-values
@@ -129,8 +129,9 @@ Use `test.type = 6`: its lower Z-bound spends under the null hypothesis and
 is **non-binding for efficacy Type I error**. Here we interpret that lower
 bound as harm; there is no additional beta spending futility bound.
 For type 6 the inputs are `astar = 0.1` and `sfl = sfLDPocock`, **not**
-`sfharm`. They must be supplied explicitly: type 6 retains its general-purpose
-defaults of `astar = 1 - alpha` (selected by input 0) and HSD lower spending.
+`sfharm`. The default `astar` is already 0.1, but `sfl` must be supplied
+explicitly because type 6 retains its general-purpose HSD lower spending
+default. We specify both for clarity.
 The lower boundary is stored in `lower`, even if a generic summary labels it
 as futility. Its clinical interpretation in this example is harm.
 
@@ -514,8 +515,10 @@ spending times, active lower/harm looks, information fractions, and efficacy
 bounds; harm must not be capped at futility. Types 6 and 8 retain matching
 efficacy bounds because lower stopping is non-binding. Additional binding
 futility in type 7 can change the efficacy bounds, so equality with type 5
-is not unconditional. Types 5/6 also default to `astar = 1 - alpha`, whereas
-types 7/8 default to `astar = 0.1`; specify the same value explicitly.
+is not unconditional. All four types default to `astar = 0.1`. Before
+version 4.0.0, types 5/6 defaulted to `astar = 1 - alpha`. The input
+`astar = 0` still selects that value, with a deprecation warning; specify
+`astar = 1 - alpha` instead.
 
 ## Design with non-binding bounds (`test.type = 8`)
 
@@ -530,8 +533,7 @@ The scenario is based on a 1:1 randomized trial monitoring overall survival with
 - **Study duration**: 5 years (60 months) with planned analyses at years 1, 2, 3, 4, and 5 from start of enrollment.
 
 The `astar` parameter controls the total spending for the harm bound under $H_0$.
-The defaults are `astar = 0.1` (also selected by input `astar = 0`) and
-`sfharm = sfLDPocock`. We specify these explicitly below for clarity.
+The defaults are `astar = 0.1` and `sfharm = sfLDPocock`. We specify these explicitly below for clarity.
 The 10% target describes harm crossing under $H_0$ **if futility stopping is
 ignored**, while still accounting for earlier efficacy and harm stops.
 Actual harm stopping can be less frequent when futility is followed.
@@ -614,7 +616,7 @@ bounds |>
 
 - If $Z >$ efficacy bound: Stop for efficacy (reject $H_0$).
 - If futility bound $< Z \leq$ efficacy bound: Continue the trial.
-- If harm bound $< Z \leq$ futility bound: Stop for futility.
+- If harm bound $< Z \leq$ futility bound: Consider stopping for futility.
 - If $Z \leq$ harm bound: Stop for harm.
 
 When both lower bounds are active, the harm bound is always at or below the futility bound.

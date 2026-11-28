@@ -80,7 +80,7 @@
 #'   gamma = 1:4, R = rep(1, 4)
 #' )
 gsSurvCalendar <- function(
-  test.type = 4, alpha = 0.025, sided = 1, beta = 0.1, astar = 0,
+  test.type = 4, alpha = 0.025, sided = 1, beta = 0.1, astar = 0.1,
   sfu = gsDesign::sfHSD, sfupar = -4,
   sfl = gsDesign::sfHSD, sflpar = -2,
   sfharm = gsDesign::sfLDPocock, sfharmparam = -2,

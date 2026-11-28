@@ -280,13 +280,17 @@ gsBound1 <- function(theta, I, a, probhi, tol = 0.000001, r = 18, printerr = 0) 
 #' @param alpha Type I error, always one-sided. Default value is 0.025.
 #' @param beta Type II error, default value is 0.1 (90\% power).
 #' @param astar Total spending for the lower (test.type 5 or 6) or harm
-#' (test.type 7 or 8) bound under the null hypothesis. Default is 0.
+#' (test.type 7 or 8) bound under the null hypothesis. Default is 0.1.
 #' For \code{test.type} 5 or 6, \code{astar} specifies the total probability
-#' of crossing a lower bound at all analyses combined.
+#' of crossing a lower bound at all analyses combined. Specify
+#' \eqn{1 - }\code{alpha} for the earlier default, under which the lower and
+#' upper bounds meet at the final analysis.
 #' For \code{test.type} 7 or 8, \code{astar} specifies total harm spending
 #' under the null, calibrated ignoring futility stopping but retaining efficacy
-#' stopping. The default input \code{astar = 0} selects \code{0.1} for harm
-#' designs and \eqn{1 - }\code{alpha} for types 5 and 6.
+#' stopping. The input \code{astar = 0} is deprecated: for types 5 to 8 it
+#' still selects \eqn{1 - }\code{alpha} for types 5 and 6 and \code{0.1} for
+#' types 7 and 8, with a warning, and is planned to become an error in a future
+#' release. It is ignored without a warning for types 1 to 4.
 #' Actual harm stopping probabilities account for futility and can be smaller
 #' than the spending targets. Capping harm at an active futility bound can also
 #' reduce attained spending. See the harm monitoring section in
@@ -453,10 +457,10 @@ gsBound1 <- function(theta, I, a, probhi, tol = 0.000001, r = 18, printerr = 0) 
 #' \code{sfharm}/\code{sfharmparam}, spending times, active lower/harm looks,
 #' and information fractions. The bounds agree when efficacy bounds also
 #' match and harm is not capped at futility. Additional binding futility in
-#' type 7 can change the efficacy bounds. Types 5 and 6 default to
-#' \code{astar = 1 - alpha}, unlike the 0.1 default for types 7 and 8.
+#' type 7 can change the efficacy bounds. All four types default to
+#' \code{astar = 0.1}.
 #'
-#' The defaults \code{astar = 0.1} (selected by input 0) and
+#' The defaults \code{astar = 0.1} and
 #' \code{sfharm = sfLDPocock} provide relatively early spending and aim to flag
 #' moderately small one-sided p-values favoring harm. At harm boundary \eqn{h},
 #' that nominal p-value is \eqn{\Phi(h)}, not the cumulative spending and not
@@ -480,8 +484,9 @@ gsBound1 <- function(theta, I, a, probhi, tol = 0.000001, r = 18, printerr = 0) 
 #' elements and upon return from \code{gsDesign()} contains: \item{k}{As
 #' input.} \item{test.type}{As input.} \item{alpha}{As input.} \item{beta}{As
 #' input.} \item{astar}{As input, except when \code{test.type=5} or \code{6}
-#' and \code{astar} is input as 0; in this case \code{astar} is changed to
-#' \code{1-alpha}; for types 7 and 8, input 0 is changed to \code{0.1}.}
+#' and \code{astar} is input as the deprecated value 0; in this case
+#' \code{astar} is changed to \code{1-alpha}; for types 7 and 8, input 0 is
+#' changed to \code{0.1}.}
 #' \item{delta}{The standardized effect size for which the
 #' design is powered. Will be as input to \code{gsDesign()} unless it was input
 #' as 0; in that case, value will be computed to give desired power for fixed
@@ -592,7 +597,7 @@ gsBound1 <- function(theta, I, a, probhi, tol = 0.000001, r = 18, printerr = 0) 
 #' @export
 #' @name gsDesign
 # gsDesign function [sinew] ----
-gsDesign <- function(k = 3, test.type = 4, alpha = 0.025, beta = 0.1, astar = 0,
+gsDesign <- function(k = 3, test.type = 4, alpha = 0.025, beta = 0.1, astar = 0.1,
                      delta = 0, n.fix = 1, timing = 1, sfu = sfHSD, sfupar = -4,
                      sfl = sfHSD, sflpar = -2, sfharm = sfLDPocock, sfharmparam = -2,
                      tol = 0.000001, r = 18, n.I = 0, maxn.IPlan = 0,
@@ -683,9 +688,6 @@ gsDesign <- function(k = 3, test.type = 4, alpha = 0.025, beta = 0.1, astar = 0,
       x$lower$sTime <- lsTime
     }
     else if (is.element(test.type, 5:6)) {
-      if (x$astar == 0) {
-        x$astar <- 1 - x$alpha
-      }
       x$lower <- sfl(x$astar, lsTime, sflpar)
       x$lower$sTime <- lsTime
     }
@@ -2142,6 +2144,25 @@ gsApplyTestBounds <- function(x, testBounds) {
   x
 }
 
+# The input astar = 0 selects the pre-4.0.0 default for test types 5 to 8.
+# It is deprecated with a warning and is planned to become an error.
+resolveAstarZero <- function(astar, test.type, alpha) {
+  if (!is.numeric(astar) || length(astar) != 1 || is.na(astar) ||
+      astar != 0 || !(test.type %in% 5:8)) {
+    return(astar)
+  }
+  value <- if (test.type %in% 7:8) 0.1 else 1 - alpha
+  warning(warningCondition(
+    paste0(
+      "`astar = 0` is deprecated and will be an error in a future release; ",
+      "using astar = ", format(value), ". Specify astar explicitly ",
+      "(astar = 1 - alpha gives the earlier test.type 5/6 default)."
+    ),
+    class = "gsDesign_astar_zero_deprecated"
+  ))
+  value
+}
+
 # gsDErrorCheck roxy [sinew] ----
 #' @importFrom stats qnorm
 # gsDErrorCheck function [sinew] ----
@@ -2158,10 +2179,8 @@ gsDErrorCheck <- function(x) {
   checkScalar(x$beta, "numeric", c(0, 1 - x$alpha), c(FALSE, FALSE))
   if (x$test.type > 4) {
     checkScalar(x$astar, "numeric", c(0, 1 - x$alpha))
-    if (x$astar == 0) {
-      x$astar <- if (x$test.type %in% c(7, 8)) 0.1 else 1 - x$alpha
-      checkScalar(x$astar, "numeric", c(0, 1 - x$alpha))
-    }
+    x$astar <- resolveAstarZero(x$astar, x$test.type, x$alpha)
+    checkScalar(x$astar, "numeric", c(0, 1 - x$alpha))
   }
 
   # check delta, n.fix

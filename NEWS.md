@@ -12,10 +12,16 @@
   be below the spending targets. This also applies to type 8 exact binomial
   conversion. Harm remains capped at futility where both are active
   (@keaven, #352).
-- Harm designs now default to total spending `astar = 0.1` (also selected by
-  input `astar = 0`) and `sfharm = sfLDPocock`, including survival interfaces.
-  Types 5 and 6 retain their `astar = 0` convention of `1 - alpha`.
-  Explicit harm spending choices are preserved (@keaven, #352).
+- `astar` now defaults to 0.1 in `gsDesign()`, `gsSurv()`, `gsSurvCalendar()`
+  and `gsSurvPower()`, and harm designs default to `sfharm = sfLDPocock`. For
+  types 5 and 6 this replaces the earlier default lower bound spending of
+  `1 - alpha`, under which the lower and upper bounds meet at the final
+  analysis; specify `astar = 1 - alpha` to reproduce earlier designs. The
+  input `astar = 0` is deprecated: for types 5 to 8 it still selects
+  `1 - alpha` for types 5 and 6 and 0.1 for types 7 and 8, with a warning,
+  and is planned to become an error in a future release. It is ignored
+  without a warning for types 1 to 4. Explicit spending choices are preserved
+  (@keaven, #352, #371).
 - Median follow-up now refers to all planned participants, with dropout and
   optional event stopping. Use `medianFollowUp()` for a forward calculation;
   `minMedianFollowUp()` now solves for cutoff time with a named `target`.

@@ -5,7 +5,7 @@
 # gsSurv function [sinew] ----
 gsSurv <- function(
   k = 3, test.type = 4, alpha = 0.025, sided = 1,
-  beta = 0.1, astar = 0, timing = 1, sfu = sfHSD, sfupar = -4,
+  beta = 0.1, astar = 0.1, timing = 1, sfu = sfHSD, sfupar = -4,
   sfl = sfHSD, sflpar = -2, sfharm = sfLDPocock, sfharmparam = -2, r = 18,
   lambdaC = log(2) / 6, hr = .6, hr0 = 1, eta = 0, etaE = NULL,
   gamma = 1, R = 12, S = NULL, T = 18, minfup = 6, ratio = 1,
@@ -45,6 +45,8 @@ gsSurv <- function(
       inputs = input_vals
     ))
   }
+  # Resolve once so the follow-up search does not repeat the warning.
+  astar <- resolveAstarZero(astar, test.type, alpha / sided)
   solve_followup <- is.null(T) && is.null(minfup)
   if (solve_followup) {
     if (is.null(beta)) {

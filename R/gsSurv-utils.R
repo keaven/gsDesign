@@ -117,7 +117,7 @@ gsSurvFixedDesignObject <- function(
     alpha = alpha,
     sided = sided,
     beta = 1 - power,
-    astar = 0,
+    astar = 0.1,
     delta = delta,
     n.fix = n_fix,
     timing = 1,
