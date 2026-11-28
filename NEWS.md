@@ -135,6 +135,10 @@
 
 ### Design calculations
 
+- `varBinomial()` with `scale = "Difference"` and nonzero `delta0` now solves
+  the restricted maximum likelihood equations with `p1 - p2 = delta0`,
+  matching its documentation and `nBinomial()`. Previously it used the
+  opposite sign, giving an incorrect variance (@chenyangsu, #374).
 - `repeatedPValueBinomialExact()` and `sequentialPValueBinomialExact()` now
   return the largest alpha level at which the observed count does not cross,
   so the count crosses at every larger level. Exact bounds need not be
