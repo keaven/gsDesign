@@ -225,7 +225,7 @@ functions.</p>
 <span>  test.type <span class="op">=</span> <span class="fl">4</span>,</span>
 <span>  alpha <span class="op">=</span> <span class="fl">0.025</span>,</span>
 <span>  beta <span class="op">=</span> <span class="fl">0.1</span>,</span>
-<span>  astar <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  astar <span class="op">=</span> <span class="fl">0.1</span>,</span>
 <span>  delta <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  n.fix <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  timing <span class="op">=</span> <span class="fl">1</span>,</span>
@@ -291,13 +291,17 @@ lower bound spending under the null hypothesis with non-binding lower bound
 
 <dt id="arg-astar">astar<a class="anchor" aria-label="anchor" href="#arg-astar"></a></dt>
 <dd><p>Total spending for the lower (test.type 5 or 6) or harm
-(test.type 7 or 8) bound under the null hypothesis. Default is 0.
+(test.type 7 or 8) bound under the null hypothesis. Default is 0.1.
 For <code>test.type</code> 5 or 6, <code>astar</code> specifies the total probability
-of crossing a lower bound at all analyses combined.
+of crossing a lower bound at all analyses combined. Specify
+\(1 - \)<code>alpha</code> for the earlier default, under which the lower and
+upper bounds meet at the final analysis.
 For <code>test.type</code> 7 or 8, <code>astar</code> specifies total harm spending
 under the null, calibrated ignoring futility stopping but retaining efficacy
-stopping. The default input <code>astar = 0</code> selects <code>0.1</code> for harm
-designs and \(1 - \)<code>alpha</code> for types 5 and 6.
+stopping. The input <code>astar = 0</code> is deprecated: for types 5 to 8 it
+still selects \(1 - \)<code>alpha</code> for types 5 and 6 and <code>0.1</code> for
+types 7 and 8, with a warning, and is planned to become an error in a future
+release. It is ignored without a warning for types 1 to 4.
 Actual harm stopping probabilities account for futility and can be smaller
 than the spending targets. Capping harm at an active futility bound can also
 reduce attained spending. See the harm monitoring section in
@@ -581,8 +585,9 @@ input.</p></dd>
 input.</p></dd>
  <dt>astar</dt>
 <dd><p>As input, except when <code>test.type=5</code> or <code>6</code>
-and <code>astar</code> is input as 0; in this case <code>astar</code> is changed to
-<code>1-alpha</code>; for types 7 and 8, input 0 is changed to <code>0.1</code>.</p></dd>
+and <code>astar</code> is input as the deprecated value 0; in this case
+<code>astar</code> is changed to <code>1-alpha</code>; for types 7 and 8, input 0 is
+changed to <code>0.1</code>.</p></dd>
 
 <dt>delta</dt>
 <dd><p>The standardized effect size for which the
@@ -743,9 +748,9 @@ Match <code>astar</code>, <code>sfl</code>/<code>sflpar</code> to
 <code>sfharm</code>/<code>sfharmparam</code>, spending times, active lower/harm looks,
 and information fractions. The bounds agree when efficacy bounds also
 match and harm is not capped at futility. Additional binding futility in
-type 7 can change the efficacy bounds. Types 5 and 6 default to
-<code>astar = 1 - alpha</code>, unlike the 0.1 default for types 7 and 8.</p>
-<p>The defaults <code>astar = 0.1</code> (selected by input 0) and
+type 7 can change the efficacy bounds. All four types default to
+<code>astar = 0.1</code>.</p>
+<p>The defaults <code>astar = 0.1</code> and
 <code>sfharm = sfLDPocock</code> provide relatively early spending and aim to flag
 moderately small one-sided p-values favoring harm. At harm boundary \(h\),
 that nominal p-value is \(\Phi(h)\), not the cumulative spending and not
@@ -756,6 +761,13 @@ to retain similarly permissive nominal harm thresholds, at the cost of more
 false harm signals under the null. This changes harm spending, not futility
 beta spending. Inspect the resulting nominal thresholds for the actual
 analysis schedule. See <code><a href="../articles/HarmBound.html">vignette("HarmBound")</a></code> for examples.</p>
+<p>A central 80% repeated confidence interval uses 0.10 in each tail. A harm
+total <code>astar = 0.1</code> matches that budget only nominally; it is not
+equality of numerical cutoffs, because stopping conventions differ, and the
+0.025 efficacy and 0.10 harm allocations of a design do not form a central
+80% interval. For exact binomial repeated intervals with Pocock spending
+at 0.10 per tail, event- or calendar-based spending clocks, and a scheduled
+final review, see <code><a href="repeatedCIBinomialExact.html">repeatedCIBinomialExact</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

@@ -13,7 +13,11 @@ sequentialCIBinomialExact(
   x = NULL,
   conf.level = 0.95,
   tol = 1e-08,
-  maxiter = 100
+  maxiter = 100,
+  usTime = NULL,
+  finalReview = NULL,
+  sfu = NULL,
+  sfupar = NULL
 )
 ```
 
@@ -25,12 +29,15 @@ sequentialCIBinomialExact(
 
 - n.I:
 
-  Increasing integer total event counts at completed analyses. If
-  `NULL`, planned integer event counts from `toInteger(gsD)` are used.
+  Non-decreasing non-negative integer total event counts at completed
+  reviews. Zero events and unchanged counts between reviews are allowed.
+  If `NULL`, planned integer event counts from `toInteger(gsD)` are
+  used.
 
 - x:
 
-  Integer experimental arm event counts at the analyses in `n.I`.
+  Integer experimental arm event counts at the reviews in `n.I`. These
+  must be non-decreasing and cannot increase by more than `n.I`.
 
 - conf.level:
 
@@ -38,12 +45,42 @@ sequentialCIBinomialExact(
 
 - tol:
 
-  Absolute tolerance for bisection on the conditional binomial event
-  probability scale.
+  Absolute tolerance on the conditional binomial event probability scale
+  for locating each change in the exact bounds.
 
 - maxiter:
 
-  Maximum bisection iterations for each confidence limit.
+  Maximum bisection iterations for locating each change in the exact
+  bounds.
+
+- usTime:
+
+  Optional non-decreasing spending times (length of `n.I`) in \\\[0,
+  1\]\\ (larger values are set to 1) for the inference spending
+  function, for example elapsed calendar time over the planned final
+  calendar time. If `NULL` (default), spending uses
+  `min(n.I / planned final events, 1)`, where planned final events are
+  `gsD$maxn.IPlan` if available, otherwise `max(gsD$n.I)`. Use the
+  original planned denominator, never a realized future final count or
+  time.
+
+- finalReview:
+
+  Optional integer index of the scheduled final review. Spending time is
+  set to 1 at that review and any later ones, so the remaining spending
+  is a target there; discreteness can leave achieved spending below it.
+  Only the scheduled final review triggers this: neither the last
+  supplied review nor an earlier boundary crossing does, and earlier
+  spending is unchanged. This is the analog of `maxSpend` in
+  [`toBinomialExact`](https://keaven.github.io/gsDesign/reference/toBinomialExact.md).
+  If `NULL` (default), no override is applied.
+
+- sfu, sfupar:
+
+  Optional spending function and parameter used for both confidence
+  interval tails, replacing `gsD$upper$sf` and `gsD$upper$param` without
+  modifying `gsD`. For example, `sfu = sfLDPocock` gives Pocock
+  spending. If `sfu` is given without `sfupar`, the parameter is `NULL`.
 
 ## Value
 

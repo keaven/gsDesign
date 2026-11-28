@@ -334,7 +334,7 @@ example_p
 #>   Analysis n.I  x repeated_p_value
 #> 1        1  12  3      0.006666324
 #> 2        2  24 11      0.040110828
-#> 3        3  36 18      0.024388104
+#> 3        3  36 18      0.040708207
 #>   bound_at_repeated_p_value
 #> 1                         3
 #> 2                        11

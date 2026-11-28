@@ -102,7 +102,13 @@ non-binding types 1, 4, 6, and 8 with
 [`repeatedPValueBinomialExact()`](https://keaven.github.io/gsDesign/reference/repeatedPValueBinomialExact.md)
 and
 [`sequentialPValueBinomialExact()`](https://keaven.github.io/gsDesign/reference/sequentialPValueBinomialExact.md),
-which intentionally ignore non-binding lower and harm bounds.
+which intentionally ignore non-binding lower and harm bounds. These
+inference functions and
+[`repeatedCIBinomialExact()`](https://keaven.github.io/gsDesign/reference/repeatedCIBinomialExact.md)
+accept their own spending times (`usTime`), scheduled final review
+(`finalReview`) and spending function (`sfu`, `sfupar`), for example for
+calendar-based spending or Pocock spending with a central 80% interval,
+without modifying the design.
 
 The exact binomial routine `gsBinomialExact` has requirements that may
 not be satisfied by the initial asymptotic approximation. Thus, the

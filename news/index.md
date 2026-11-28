@@ -21,12 +21,23 @@
   binomial conversion. Harm remains capped at futility where both are
   active ([@keaven](https://github.com/keaven),
   [\#352](https://github.com/keaven/gsDesign/issues/352)).
-- Harm designs now default to total spending `astar = 0.1` (also
-  selected by input `astar = 0`) and `sfharm = sfLDPocock`, including
-  survival interfaces. Types 5 and 6 retain their `astar = 0` convention
-  of `1 - alpha`. Explicit harm spending choices are preserved
-  ([@keaven](https://github.com/keaven),
-  [\#352](https://github.com/keaven/gsDesign/issues/352)).
+- `astar` now defaults to 0.1 in
+  [`gsDesign()`](https://keaven.github.io/gsDesign/reference/gsDesign.md),
+  [`gsSurv()`](https://keaven.github.io/gsDesign/reference/nSurv.md),
+  [`gsSurvCalendar()`](https://keaven.github.io/gsDesign/reference/gsSurvCalendar.md)
+  and
+  [`gsSurvPower()`](https://keaven.github.io/gsDesign/reference/gsSurvPower.md),
+  and harm designs default to `sfharm = sfLDPocock`. For types 5 and 6
+  this replaces the earlier default lower bound spending of `1 - alpha`,
+  under which the lower and upper bounds meet at the final analysis;
+  specify `astar = 1 - alpha` to reproduce earlier designs. The input
+  `astar = 0` is deprecated: for types 5 to 8 it still selects
+  `1 - alpha` for types 5 and 6 and 0.1 for types 7 and 8, with a
+  warning, and is planned to become an error in a future release. It is
+  ignored without a warning for types 1 to 4. Explicit spending choices
+  are preserved ([@keaven](https://github.com/keaven),
+  [\#352](https://github.com/keaven/gsDesign/issues/352),
+  [\#371](https://github.com/keaven/gsDesign/issues/371)).
 - Median follow-up now refers to all planned participants, with dropout
   and optional event stopping. Use
   [`medianFollowUp()`](https://keaven.github.io/gsDesign/reference/medianFollowUp.md)
@@ -120,6 +131,26 @@
   supports one-analysis probabilities
   ([@keaven](https://github.com/keaven),
   [\#222](https://github.com/keaven/gsDesign/issues/222)).
+- Exact repeated and sequential confidence intervals and p-values
+  ([`repeatedCIBinomialExact()`](https://keaven.github.io/gsDesign/reference/repeatedCIBinomialExact.md),
+  [`sequentialCIBinomialExact()`](https://keaven.github.io/gsDesign/reference/sequentialCIBinomialExact.md),
+  [`repeatedPValueBinomialExact()`](https://keaven.github.io/gsDesign/reference/repeatedPValueBinomialExact.md),
+  [`sequentialPValueBinomialExact()`](https://keaven.github.io/gsDesign/reference/sequentialPValueBinomialExact.md))
+  gain `usTime` (explicit spending clock, such as calendar time),
+  `finalReview` (scheduled final review that spends the remaining
+  budget, without altering earlier spending) and `sfu`/`sfupar`
+  (inference spending, for example Pocock with `conf.level = 0.8`,
+  without modifying the design). Defaults and existing results are
+  unchanged. Reviews may now have zero events, unchanged counts or flat
+  spending, including repeated reviews after full spending; inconsistent
+  count histories are rejected. Exact lower bounds are computed by a
+  single convolution rather than repeated
+  [`gsBinomialExact()`](https://keaven.github.io/gsDesign/reference/gsBinomialExact.md)
+  calls. Exact repeated confidence limits are the smallest and largest
+  values not rejected (the convex hull), found by tracing every change
+  in the integer bounds, so an interval never excludes a value its
+  sequential test does not reject ([@keaven](https://github.com/keaven),
+  [\#371](https://github.com/keaven/gsDesign/issues/371)).
 
 #### Numerical integration
 
@@ -178,6 +209,16 @@
 
 #### Design calculations
 
+- [`repeatedPValueBinomialExact()`](https://keaven.github.io/gsDesign/reference/repeatedPValueBinomialExact.md)
+  and
+  [`sequentialPValueBinomialExact()`](https://keaven.github.io/gsDesign/reference/sequentialPValueBinomialExact.md)
+  now return the largest alpha level at which the observed count does
+  not cross, so the count crosses at every larger level. Exact bounds
+  need not be monotone in alpha, and the previous bisection could stop
+  inside a gap, returning a p-value at or below a level whose test did
+  not reject. Results are unchanged where the bounds are monotone
+  ([@keaven](https://github.com/keaven),
+  [\#371](https://github.com/keaven/gsDesign/issues/371)).
 - [`gsSurv()`](https://keaven.github.io/gsDesign/reference/nSurv.md) and
   [`gsSurvCalendar()`](https://keaven.github.io/gsDesign/reference/gsSurvCalendar.md)
   now forward the numerical integration grid parameter `r` to their
@@ -381,9 +422,29 @@
   corrected the FDA reference to the August 2025 draft guidance
   ([@keaven](https://github.com/keaven),
   [\#352](https://github.com/keaven/gsDesign/issues/352)).
+- Restructured the harm monitoring vignette to lead with fixed-size OS
+  harm monitoring (type 6 without separate futility, then type 8 with
+  optional futility). Added approximate HRs at the exact cutoffs,
+  error-rate definitions, repeated 80% intervals (0.10 per tail) with
+  OS-event and calendar spending clocks, a summary of the paper’s
+  coverage experiment and its limits, and pointers from the
+  [`gsDesign()`](https://keaven.github.io/gsDesign/reference/gsDesign.md),
+  [`gsSurvPower()`](https://keaven.github.io/gsDesign/reference/gsSurvPower.md)
+  and
+  [`toBinomialExact()`](https://keaven.github.io/gsDesign/reference/toBinomialExact.md)
+  help ([@keaven](https://github.com/keaven),
+  [\#371](https://github.com/keaven/gsDesign/issues/371)).
 
 ### Testing
 
+- Added exact inference tests for spending clocks: explicit event-time
+  equivalence, calendar spending, scheduled-final behavior, zero/flat
+  histories checked by path enumeration, mirrored tails and history
+  validation. Added convex hull checks for non-monotone bounds in the
+  candidate value and in alpha, and reproduced the harm paper’s type 6/8
+  exact bounds, null probabilities and repeated 80% intervals
+  ([@keaven](https://github.com/keaven),
+  [\#371](https://github.com/keaven/gsDesign/issues/371)).
 - Reduced default test suite runtime by using smaller stress test grids,
   fewer Monte Carlo iterations, and toy exact binomial p-value event
   counts. Set `GSDESIGN_RUN_STRESS_TESTS=true` to run the larger stress

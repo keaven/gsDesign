@@ -62,7 +62,7 @@ gsDesign(
   test.type = 4,
   alpha = 0.025,
   beta = 0.1,
-  astar = 0,
+  astar = 0.1,
   delta = 0,
   n.fix = 1,
   timing = 1,
@@ -134,15 +134,19 @@ xtable(
 - astar:
 
   Total spending for the lower (test.type 5 or 6) or harm (test.type 7
-  or 8) bound under the null hypothesis. Default is 0. For `test.type` 5
-  or 6, `astar` specifies the total probability of crossing a lower
-  bound at all analyses combined. For `test.type` 7 or 8, `astar`
-  specifies total harm spending under the null, calibrated ignoring
-  futility stopping but retaining efficacy stopping. The default input
-  `astar = 0` selects `0.1` for harm designs and \\1 - \\`alpha` for
-  types 5 and 6. Actual harm stopping probabilities account for futility
-  and can be smaller than the spending targets. Capping harm at an
-  active futility bound can also reduce attained spending. See the harm
+  or 8) bound under the null hypothesis. Default is 0.1. For `test.type`
+  5 or 6, `astar` specifies the total probability of crossing a lower
+  bound at all analyses combined. Specify \\1 - \\`alpha` for the
+  earlier default, under which the lower and upper bounds meet at the
+  final analysis. For `test.type` 7 or 8, `astar` specifies total harm
+  spending under the null, calibrated ignoring futility stopping but
+  retaining efficacy stopping. The input `astar = 0` is deprecated: for
+  types 5 to 8 it still selects \\1 - \\`alpha` for types 5 and 6 and
+  `0.1` for types 7 and 8, with a warning, and is planned to become an
+  error in a future release. It is ignored without a warning for types 1
+  to 4. Actual harm stopping probabilities account for futility and can
+  be smaller than the spending targets. Capping harm at an active
+  futility bound can also reduce attained spending. See the harm
   monitoring section in `gsDesign`.
 
 - delta:
@@ -417,9 +421,9 @@ and upon return from `gsDesign()` contains:
 
 - astar:
 
-  As input, except when `test.type=5` or `6` and `astar` is input as 0;
-  in this case `astar` is changed to `1-alpha`; for types 7 and 8, input
-  0 is changed to `0.1`.
+  As input, except when `test.type=5` or `6` and `astar` is input as the
+  deprecated value 0; in this case `astar` is changed to `1-alpha`; for
+  types 7 and 8, input 0 is changed to `0.1`.
 
 - delta:
 
@@ -617,14 +621,13 @@ harm bounds, respectively; the corresponding non-binding pair is 6 and
 times, active lower/harm looks, and information fractions. The bounds
 agree when efficacy bounds also match and harm is not capped at
 futility. Additional binding futility in type 7 can change the efficacy
-bounds. Types 5 and 6 default to `astar = 1 - alpha`, unlike the 0.1
-default for types 7 and 8.
+bounds. All four types default to `astar = 0.1`.
 
-The defaults `astar = 0.1` (selected by input 0) and
-`sfharm = sfLDPocock` provide relatively early spending and aim to flag
-moderately small one-sided p-values favoring harm. At harm boundary
-\\h\\, that nominal p-value is \\\Phi(h)\\, not the cumulative spending
-and not the efficacy direction p-value displayed by
+The defaults `astar = 0.1` and `sfharm = sfLDPocock` provide relatively
+early spending and aim to flag moderately small one-sided p-values
+favoring harm. At harm boundary \\h\\, that nominal p-value is
+\\\Phi(h)\\, not the cumulative spending and not the efficacy direction
+p-value displayed by
 [`gsBoundSummary()`](https://keaven.github.io/gsDesign/reference/gsBoundSummary.md).
 There is no fixed nominal p-value cutoff guaranteed at every analysis.
 With more analyses, a larger total harm spending `astar` may be desired
@@ -634,6 +637,15 @@ futility beta spending. Inspect the resulting nominal thresholds for the
 actual analysis schedule. See
 [`vignette("HarmBound")`](https://keaven.github.io/gsDesign/articles/HarmBound.md)
 for examples.
+
+A central 80% repeated confidence interval uses 0.10 in each tail. A
+harm total `astar = 0.1` matches that budget only nominally; it is not
+equality of numerical cutoffs, because stopping conventions differ, and
+the 0.025 efficacy and 0.10 harm allocations of a design do not form a
+central 80% interval. For exact binomial repeated intervals with Pocock
+spending at 0.10 per tail, event- or calendar-based spending clocks, and
+a scheduled final review, see
+[`repeatedCIBinomialExact`](https://keaven.github.io/gsDesign/reference/repeatedCIBinomialExact.md).
 
 ## References
 

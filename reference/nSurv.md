@@ -67,7 +67,7 @@ gsSurv(
   alpha = 0.025,
   sided = 1,
   beta = 0.1,
-  astar = 0,
+  astar = 0.1,
   timing = 1,
   sfu = sfHSD,
   sfupar = -4,
@@ -310,15 +310,19 @@ print(x, digits = 3, show_gsDesign = FALSE, show_strata = TRUE, ...)
 - astar:
 
   Total spending for the lower (test.type 5 or 6) or harm (test.type 7
-  or 8) bound under the null hypothesis. Default is 0. For `test.type` 5
-  or 6, `astar` specifies the total probability of crossing a lower
-  bound at all analyses combined. For `test.type` 7 or 8, `astar`
-  specifies total harm spending under the null, calibrated ignoring
-  futility stopping but retaining efficacy stopping. The default input
-  `astar = 0` selects `0.1` for harm designs and \\1 - \\`alpha` for
-  types 5 and 6. Actual harm stopping probabilities account for futility
-  and can be smaller than the spending targets. Capping harm at an
-  active futility bound can also reduce attained spending. See the harm
+  or 8) bound under the null hypothesis. Default is 0.1. For `test.type`
+  5 or 6, `astar` specifies the total probability of crossing a lower
+  bound at all analyses combined. Specify \\1 - \\`alpha` for the
+  earlier default, under which the lower and upper bounds meet at the
+  final analysis. For `test.type` 7 or 8, `astar` specifies total harm
+  spending under the null, calibrated ignoring futility stopping but
+  retaining efficacy stopping. The input `astar = 0` is deprecated: for
+  types 5 to 8 it still selects \\1 - \\`alpha` for types 5 and 6 and
+  `0.1` for types 7 and 8, with a warning, and is planned to become an
+  error in a future release. It is ignored without a warning for types 1
+  to 4. Actual harm stopping probabilities account for futility and can
+  be smaller than the spending targets. Capping harm at an active
+  futility bound can also reduce attained spending. See the harm
   monitoring section in
   [`gsDesign`](https://keaven.github.io/gsDesign/reference/gsDesign.md).
 
@@ -956,7 +960,7 @@ print(xtable::xtable(x_gs,
   caption = "Caption example for xtable output."
 ))
 #> % latex table generated in R 4.6.2 by xtable 1.8-8 package
-#> % Sat Nov 28 17:38:12 2026
+#> % Sat Nov 28 18:00:06 2026
 #> \begin{table}[ht]
 #> \centering
 #> \begin{tabular}{rllll}

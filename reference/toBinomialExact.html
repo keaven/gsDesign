@@ -177,7 +177,12 @@ framework. Exact repeated and sequential efficacy
 p-values can nevertheless be computed for non-binding types 1, 4, 6, and 8
 with <code><a href="repeatedPValueBinomialExact.html">repeatedPValueBinomialExact()</a></code> and
 <code><a href="sequentialPValueBinomialExact.html">sequentialPValueBinomialExact()</a></code>, which intentionally ignore
-non-binding lower and harm bounds.</p>
+non-binding lower and harm bounds. These inference functions and
+<code><a href="repeatedCIBinomialExact.html">repeatedCIBinomialExact()</a></code> accept their own spending times
+(<code>usTime</code>), scheduled final review (<code>finalReview</code>) and spending
+function (<code>sfu</code>, <code>sfupar</code>), for example for calendar-based
+spending or Pocock spending with a central 80% interval, without modifying
+the design.</p>
 <p>The exact binomial routine <code>gsBinomialExact</code> has requirements that may not be satisfied
 by the initial asymptotic approximation.
 Thus, the approximations are updated to satisfy the following requirements of <code>gsBinomialExact</code>:

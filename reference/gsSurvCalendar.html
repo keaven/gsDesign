@@ -99,7 +99,7 @@ calendar  time units as in Lan and DeMets (1989).</p>
 <span>  alpha <span class="op">=</span> <span class="fl">0.025</span>,</span>
 <span>  sided <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  beta <span class="op">=</span> <span class="fl">0.1</span>,</span>
-<span>  astar <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  astar <span class="op">=</span> <span class="fl">0.1</span>,</span>
 <span>  sfu <span class="op">=</span> <span class="fu">gsDesign</span><span class="fu">::</span><span class="va"><a href="sfHSD.html">sfHSD</a></span>,</span>
 <span>  sfupar <span class="op">=</span> <span class="op">-</span><span class="fl">4</span>,</span>
 <span>  sfl <span class="op">=</span> <span class="fu">gsDesign</span><span class="fu">::</span><span class="va"><a href="sfHSD.html">sfHSD</a></span>,</span>
@@ -157,13 +157,17 @@ is to be computed based on other input values.</p></dd>
 
 <dt id="arg-astar">astar<a class="anchor" aria-label="anchor" href="#arg-astar"></a></dt>
 <dd><p>Total spending for the lower (test.type 5 or 6) or harm
-(test.type 7 or 8) bound under the null hypothesis. Default is 0.
+(test.type 7 or 8) bound under the null hypothesis. Default is 0.1.
 For <code>test.type</code> 5 or 6, <code>astar</code> specifies the total probability
-of crossing a lower bound at all analyses combined.
+of crossing a lower bound at all analyses combined. Specify
+\(1 - \)<code>alpha</code> for the earlier default, under which the lower and
+upper bounds meet at the final analysis.
 For <code>test.type</code> 7 or 8, <code>astar</code> specifies total harm spending
 under the null, calibrated ignoring futility stopping but retaining efficacy
-stopping. The default input <code>astar = 0</code> selects <code>0.1</code> for harm
-designs and \(1 - \)<code>alpha</code> for types 5 and 6.
+stopping. The input <code>astar = 0</code> is deprecated: for types 5 to 8 it
+still selects \(1 - \)<code>alpha</code> for types 5 and 6 and <code>0.1</code> for
+types 7 and 8, with a warning, and is planned to become an error in a future
+release. It is ignored without a warning for types 1 to 4.
 Actual harm stopping probabilities account for futility and can be smaller
 than the spending targets. Capping harm at an active futility bound can also
 reduce attained spending. See the harm monitoring section in

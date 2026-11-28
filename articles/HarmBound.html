@@ -122,10 +122,13 @@ demonstrates how the <strong>gsDesign</strong> package supports group
 sequential designs with three boundaries: an <strong>efficacy</strong>
 (upper) bound, a <strong>futility</strong> (lower) bound, and a
 <strong>harm</strong> bound, using <code>test.type = 7</code> (binding)
-and <code>test.type = 8</code> (non-binding). For sparse mortality data
-without a separate futility rule, the section <a href="#sparse-event-mortality-monitoring">Sparse-event mortality
-monitoring</a> uses <code>test.type = 6</code> and exact binomial
-boundary calculations.</p>
+and <code>test.type = 8</code> (non-binding). The section <a href="#sparse-event-mortality-monitoring">Fixed-size overall survival
+harm monitoring</a> comes first: it uses <code>test.type = 6</code>
+(harm without a separate futility rule), then <code>test.type = 8</code>
+(adding optional non-binding futility), exact binomial boundary
+calculations, and exact repeated confidence intervals with event-based
+or calendar-based spending. The later sections describe the general
+three-boundary framework.</p>
 <div class="section level3">
 <h3 id="regulatory-context-fda-guidance-on-os-monitoring-in-oncology">Regulatory context: FDA guidance on OS monitoring in oncology<a class="anchor" aria-label="anchor" href="#regulatory-context-fda-guidance-on-os-monitoring-in-oncology"></a>
 </h3>
@@ -157,9 +160,10 @@ to use — a principled, straightforward extension of the widely used
 group sequential spending function framework. While we believe this
 approach is understandable, useful, and flexible, other methods for
 monitoring potential harm may also be considered. However, there are
-limitations with this approach. The first example has higher mortality
-risk than many cases. The later sparse-event example examines what the
-approach can and cannot establish when deaths are uncommon.</p>
+limitations with this approach. The fixed-size example that follows
+examines what the approach can and cannot establish when deaths are
+uncommon. The later general examples have higher mortality risk than
+many cases.</p>
 </div>
 <div class="section level3">
 <h3 id="design-framework-overview">Design framework overview<a class="anchor" aria-label="anchor" href="#design-framework-overview"></a>
@@ -172,9 +176,9 @@ boundaries:</p>
 <strong>Efficacy (upper) bound</strong>: Reject <span class="math inline">\(H_0\)</span> if the test statistic exceeds this
 boundary (evidence of treatment benefit).</li>
 <li>
-<strong>Futility (lower) bound</strong>: Stop for futility if the
-test statistic falls below this boundary (insufficient evidence of
-treatment benefit).</li>
+<strong>Futility (lower) bound</strong>: Consider stopping for
+futility if the test statistic falls below this boundary (insufficient
+evidence of treatment benefit).</li>
 </ul>
 <p>The harm bound extension (<code>test.type = 7</code> or
 <code>8</code>) adds a third boundary:</p>
@@ -195,7 +199,7 @@ efficacy.</li>
 the trial.</li>
 <li>
 <strong>Cross the futility bound but not the harm bound</strong>
-(between futility and harm): Stop for futility.</li>
+(between futility and harm): Consider stopping for futility.</li>
 <li>
 <strong>Cross the harm bound</strong> (below): Stop for harm.</li>
 </ol>
@@ -205,6 +209,551 @@ analysis schedule and spending specification; it is not a fixed p-value
 cutoff at every look. That is, the harm bound flags evidence that the
 experimental treatment may be <em>worsening</em> survival — a negative
 treatment effect on the log hazard ratio scale.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="sparse-event-mortality-monitoring">Fixed-size overall survival harm monitoring<a class="anchor" aria-label="anchor" href="#sparse-event-mortality-monitoring"></a>
+</h2>
+<p>This section leads with a fixed-size design that has a planned number
+of deaths and sparse events: type 6 without a separate futility rule,
+followed by type 8 with optional non-binding futility. It then shows how
+exact repeated confidence intervals can be computed with an overall
+survival (OS) event clock or a calendar clock. The scenarios are
+hypothetical and the results are bounded to unstratified
+proportional-hazards monitoring.</p>
+<div class="section level3">
+<h3 id="type-6-a-harm-bound-without-a-separate-futility-bound">Type 6: a harm bound without a separate futility bound<a class="anchor" aria-label="anchor" href="#type-6-a-harm-bound-without-a-separate-futility-bound"></a>
+</h3>
+<p>Consider a randomized trial with a primary efficacy endpoint other
+than OS, such as progression-free survival, and relatively few expected
+deaths. A prespecified mortality harm signal can be useful without
+requiring a separate rule for stopping because OS benefit appears
+unlikely. This is a hypothetical illustration, not an FDA-specified
+disease scenario or recommended protocol.</p>
+<p>Use <code>test.type = 6</code>: its lower Z-bound spends under the
+null hypothesis and is <strong>non-binding for efficacy Type I
+error</strong>. Here we interpret that lower bound as harm; there is no
+additional beta spending futility bound. For type 6 the inputs are
+<code>astar = 0.1</code> and <code>sfl = sfLDPocock</code>,
+<strong>not</strong> <code>sfharm</code>. The default <code>astar</code>
+is already 0.1, but <code>sfl</code> must be supplied explicitly because
+type 6 retains its general-purpose HSD lower spending default. We
+specify both for clarity. The lower boundary is stored in
+<code>lower</code>, even if a generic summary labels it as futility. Its
+clinical interpretation in this example is harm.</p>
+<p>We plan analyses at 6, 23, and 40 total deaths, with 1:1
+randomization, enrollment of 100 participants per month for 16 months,
+no dropout, and a constant control mortality hazard of 0.001 per month.
+An HR of 0.8 is used only as a planning scenario for the expected timing
+and power, not as evidence of mortality benefit.
+<code><a href="../reference/gsSurvPower.html">gsSurvPower()</a></code> evaluates this fixed event schedule; it does
+not increase the event target to obtain 90% OS power.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sparse</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gsSurvPower.html">gsSurvPower</a></span><span class="op">(</span></span>
+<span>  k <span class="op">=</span> <span class="fl">3</span>, test.type <span class="op">=</span> <span class="fl">6</span>,</span>
+<span>  alpha <span class="op">=</span> <span class="fl">.025</span>, sided <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  astar <span class="op">=</span> <span class="fl">.1</span>, sfl <span class="op">=</span> <span class="va">sfLDPocock</span>,</span>
+<span>  targetEvents <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">23</span>, <span class="fl">40</span><span class="op">)</span>,</span>
+<span>  lambdaC <span class="op">=</span> <span class="fl">.001</span>, hr <span class="op">=</span> <span class="fl">.8</span>, hr0 <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  gamma <span class="op">=</span> <span class="fl">100</span>, R <span class="op">=</span> <span class="fl">16</span>, ratio <span class="op">=</span> <span class="fl">1</span>, eta <span class="op">=</span> <span class="fl">0</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co"># Use the planned final event count as the explicit spending denominator.</span></span>
+<span><span class="va">event_fraction</span> <span class="op">&lt;-</span> <span class="va">sparse</span><span class="op">$</span><span class="va">n.I</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">sparse</span><span class="op">$</span><span class="va">n.I</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">sparse_exact</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/toBinomialExact.html">toBinomialExact</a></span><span class="op">(</span></span>
+<span>  <span class="va">sparse</span>, usTime <span class="op">=</span> <span class="va">event_fraction</span>, lsTime <span class="op">=</span> <span class="va">event_fraction</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>The example retains an OS efficacy boundary to illustrate non-binding
+harm monitoring alongside an alpha-controlled efficacy test. It does not
+allocate alpha to another primary endpoint or supply a multiple endpoint
+testing strategy. If OS is solely a safety endpoint, the efficacy
+stopping rules and operating characteristics should be specified
+accordingly rather than claiming an OS efficacy objective that the trial
+does not have.</p>
+</div>
+<div class="section level3">
+<h3 id="integer-death-count-boundaries">Integer death count boundaries<a class="anchor" aria-label="anchor" href="#integer-death-count-boundaries"></a>
+</h3>
+<p>In the exact binomial representation the direction reverses: a high
+count of experimental arm deaths signals harm. <code>upper$bound</code>
+is therefore the harm cutoff, while <code>lower$bound</code> is the
+efficacy cutoff. The probabilities account for stopping at any earlier
+active boundary.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">approx_hr</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">n</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">x</span> <span class="op">&gt;=</span> <span class="fl">0</span> <span class="op">&amp;</span> <span class="va">x</span> <span class="op">&lt;=</span> <span class="va">n</span>, <span class="va">x</span> <span class="op">/</span> <span class="op">(</span><span class="va">n</span> <span class="op">-</span> <span class="va">x</span><span class="op">)</span>, <span class="cn">NA_real_</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  `Total deaths` <span class="op">=</span> <span class="va">sparse_exact</span><span class="op">$</span><span class="va">n.I</span>,</span>
+<span>  `Experimental deaths for harm (at least)` <span class="op">=</span> <span class="va">sparse_exact</span><span class="op">$</span><span class="va">upper</span><span class="op">$</span><span class="va">bound</span>,</span>
+<span>  `Approximate HR at harm cutoff` <span class="op">=</span></span>
+<span>    <span class="fu">approx_hr</span><span class="op">(</span><span class="va">sparse_exact</span><span class="op">$</span><span class="va">upper</span><span class="op">$</span><span class="va">bound</span>, <span class="va">sparse_exact</span><span class="op">$</span><span class="va">n.I</span><span class="op">)</span>,</span>
+<span>  `Cumulative harm probability under HR=1` <span class="op">=</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum</a></span><span class="op">(</span><span class="va">sparse_exact</span><span class="op">$</span><span class="va">upper</span><span class="op">$</span><span class="va">prob</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  `Experimental deaths for efficacy (at most)` <span class="op">=</span> <span class="va">sparse_exact</span><span class="op">$</span><span class="va">lower</span><span class="op">$</span><span class="va">bound</span>,</span>
+<span>  `Approximate HR at efficacy cutoff` <span class="op">=</span></span>
+<span>    <span class="fu">approx_hr</span><span class="op">(</span><span class="va">sparse_exact</span><span class="op">$</span><span class="va">lower</span><span class="op">$</span><span class="va">bound</span>, <span class="va">sparse_exact</span><span class="op">$</span><span class="va">n.I</span><span class="op">)</span>,</span>
+<span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_format.html" class="external-link">lt_format</a></span><span class="op">(</span>columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">6</span><span class="op">)</span>, decimals <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_header.html" class="external-link">lt_header</a></span><span class="op">(</span><span class="st">"Exact boundaries, approximate hazard ratios and null harm crossing probabilities"</span><span class="op">)</span></span></code></pre></div>
+<style>
+th,td{padding:5px}.lt-wrap{overflow-x:auto}.lt-table{--bg:4px solid transparent;--bd:1.5px solid #888;border-collapse:separate;caption-side:top;border-spacing:0;border-top:var(--bd);border-bottom:var(--bd);margin:1em auto;& caption{text-align:center;border-top:var(--bd);padding:.5em;& .lt-title{font-size:1.2em}& .lt-subtitle{font-size:.9em}}& th{font-weight:400}& tbody{& :not(:last-child) :is(td,th){border-bottom:1px solid #ddd}& .lt-row-group :is(td,th){border-bottom:1.5px solid #ddd}& .lt-row-group{text-align:left;&.lt-row-open{border-bottom-color:#0000}}}& thead th{border-bottom:1px solid #888;&:not(:first-child){border-left:var(--bg)}&:not(:last-child){border-right:var(--bg)}}& .lt-indent{padding-left:1em}& .lt-spanner-row{& .lt-spanner{text-align:center;border-bottom:1px solid #bbb}& .lt-spanner-empty{border-bottom:none}}& .lt-footer{font-size:.85em;& .lt-footnote:first-child td{border-top:1px solid #aaa}& .lt-source-note:first-child td{border-top:1px dashed #aaa}& .lt-source-note td{font-style:italic}}& .al-r{text-align:right}& .al-c{text-align:center}& .lt-fnref{color:#06c;&:before{content:" ["}&:after{content:"]"}}}.lt-raw [title]:after{content:" (" attr(title) ")";background:#ffffe0;font-size:.85em}
+</style>
+<script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
+{
+  "data": {
+    "Total deaths": [6, 23, 40],
+    "Experimental deaths for harm (at least)": [6, 16, 26],
+    "Approximate HR at harm cutoff": [Infinity, 2.28571428571429, 1.85714285714286],
+    "Cumulative harm probability under HR=1": [0.015625, 0.0572803020477295, 0.0778019226836476],
+    "Experimental deaths for efficacy (at most)": [-1, 4, 13],
+    "Approximate HR at efficacy cutoff": [null, 0.210526315789474, 0.481481481481481]
+  },
+  "ops": [
+    {
+      "type": "fmt_number",
+      "columns": ["Approximate HR at harm cutoff", "Cumulative harm probability under HR=1", "Approximate HR at efficacy cutoff"],
+      "decimals": 3
+    }
+  ],
+  "header": {
+    "title": "Exact boundaries, approximate hazard ratios and null harm crossing probabilities"
+  }
+}
+})</script><script>
+(t=>{"use strict";if(t.LT?.buildHtml)return;const o=(t,o)=>t.querySelector(o),n=t.LT?.cells||{},e=t=>String(t).replace(/&/g,"&amp;").replace(/[<]/g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"),l=t=>Array.isArray(t)?String(t[0]??""):e(t),s=(t,o)=>t?String(o??""):e(o),r=(t,o)=>!0===t||Array.isArray(t)&&t.includes(o),c=t=>`<sup class="lt-fnref">${t}</sup>`,i=t=>t===1/0?"∞":t===-1/0?"-∞":String(t??""),a=t=>"number"==typeof t&&isFinite(t),u=t=>a(t)||Math.abs(t)===1/0,f=t=>t?.length&&"number"==typeof t.find(t=>null!=t),p=t=>(t.columns||Object.keys(t.data||{})).filter(o=>o in(t.data||{})),h=(t,o)=>{let n=o;for(const e of t)"label"===e.type&&null!=e.labels?.[o]&&(n=e.labels[o]);return n};function d(t,o,n,e){if(t===1/0)return"∞";if(t===-1/0)return"−∞";if(!a(t))return null;let l=null!=e?function(t){if(!/e/i.test(t))return t;const[,o,n,e="",l]=t.match(/^(-?)(\d+)(?:\.(\d+))?e([+-]?\d+)$/i),s=+l,r=n+e,c=n.length+s;let i;return i=c<=0?`0.${"0".repeat(-c)}${r}`:c>=r.length?r+"0".repeat(c-r.length):`${r.slice(0,c)}.${r.slice(c)}`,o+i}(t.toPrecision(e)):null!=o?t.toFixed(o):String(t);if(/^-0(\.0+)?$/.test(l)&&(l=l.slice(1)),n){const t=l.split(".");t[0]=t[0].replace(/\B(?=(\d{3})+(?!\d))/g,n),l=t.join(".")}return"-"===l[0]&&(l=`−${l.slice(1)}`),null!=o||n||null!=e?l:null}function g(t,o){if(!o)return t.filter(t=>""!==t).join(" ");let n=o,e="";for(;n;){const o=n.match(/<<(.*?)>>/);if(!o){e+=m(n,t);break}o.index>0&&(e+=m(n.slice(0,o.index),t));const l=o[1],s=[...l.matchAll(/\{(\d+)\}/g)].map(t=>+t[1]);s.length&&!s.every(o=>""!==t[o-1])||(e+=m(l,t)),n=n.slice(o.index+o[0].length)}return e}function m(t,o){return o.forEach((o,n)=>t=t.split(`{${n+1}}`).join(o)),t}function w(t){const o=t.data||{},n=t.ops||[],e=p(t),l=e.length?o[e[0]].length:0,s={};for(const t of e)s[t]=o[t].map(i);!function(t,o,n){if(!1===t.auto_format)return;const e=t.data||{},l=t.ops||[],s=p(t),r=new Set;for(const t of l)if("fmt_number"===t.type)for(const o of t.columns||s)r.add(o);for(const t of s){if(r.has(t))continue;const s=e[t];if(!f(s))continue;const c=h(l,t),i=/%|[ _](pct|percent)$/i.test(c);if(/year/i.test(c)&&s.every(t=>null==t||/^\d{4}$/.test(String(t))))continue;let p=0,g=0;for(const t of s){if(!a(t))continue;const o=Math.abs(i?100*t:t),n=o<1?0:Math.floor(Math.log10(o))+1;n>p&&(p=n);const e=String(t).match(/\.(\d+)/);if(!e)continue;const l=e[1].replace(/0+$/,"").length-(i?2:0);l>g&&(g=l)}g=Math.min(g,Math.max(4-p,0));for(let e=0;e<n;e++){const n=s[e];if(!u(n))continue;const l=d(i?100*n:n,g," ");null!=l&&(o[t][e]=l+(i?"%":""))}}}(t,s,l);const r=(t,n)=>{for(const e of t)if(o[e])for(let t=0;t<l;t++)n(e,t,o[e][t])};for(const t of n){const o=t.columns||e;switch(t.type){case"fmt_number":r(o,(o,n,e)=>{if(!u(e))return;const l=!0===t.percent?100*e:e,r=t.percent?"%":"",c=d(l,t.decimals,t.big_mark??"",t.sig_digits),i=t.prefix||"",a=(t.suffix||"")+r;null!=c?s[o][n]=i+c+a:(i||a)&&(s[o][n]=i+String(l)+a)});break;case"fmt_date":r(o,(o,n,e)=>{if(null==e)return;const l=e instanceof Date?e:new Date(e);isNaN(l)||(s[o][n]=t.method?l[t.method]():t.options?l.toLocaleDateString(t.locale,t.options):l.toLocaleDateString(t.locale))});break;case"sub":r(o,(o,n,e)=>{null!=t.small&&a(e)&&0!==e&&Math.abs(e)<t.small?s[o][n]=t.small_text??`<${t.small}`:null!=t.zero&&0===e?s[o][n]=t.zero:null!=t.missing&&null==e&&(s[o][n]=t.missing)});break;case"merge":{const o=t.columns;if(!o||o.length<2)break;const n=o[0];for(let e=0;e<l;e++){const l=o.map(t=>s[t]?.[e]??"");s[n][e]=g(l,t.pattern)}break}}}const c=void 0===t.missing?"—":t.missing;if(c)for(const t of e)for(let n=0;n<l;n++)null==o[t][n]&&""===s[t][n]&&(s[t][n]=c);return{display:s,nRow:l}}function b(o){!function(t){if(!1===t.sort||!t.row_group)return;const o=t.data||{},n=[].concat(t.row_group),e=p(t),l=e.length?o[e[0]].length:0;if(!l)return;const s=Array.from({length:l},(t,o)=>o);s.sort((t,e)=>{for(const l of n){const n=o[l]?.[t],s=o[l]?.[e];if(n!=s){if(null==n)return 1;if(null==s)return-1;if(n<s)return-1;if(n>s)return 1}}return 0});for(const t of e)o[t]=s.map(n=>o[t][n]);const r=new Array(l);for(let t=0;t<l;t++)r[s[t]]=t+1;for(const o of t.ops||[])o.rows&&(o.rows=o.rows.map(t=>r[t-1]))}(o),function(t){const o=t.data||(t.data={}),n=o[p(t)[0]]?.length||0;for(const e of t.ops||[])"add_col"===e.type&&e.column&&!(e.column in o)&&(o[e.column]=new Array(n).fill(e.value??""),t.columns&&!t.columns.includes(e.column)&&(t.columns=[...t.columns,e.column]))}(o);const u=o.data||{},{display:d,nRow:g}=w(o),{visible:m,align:b,colLabels:$,colWidths:y,tableWidth:_,indent:x,groups:v,rowSpans:S,styles:j,spanners:A,cellMap:E,footnotes:k,notes:L,header:M}=function(t){const o=t.data||{},e=t.ops||[],l=p(t),s=l.length?o[l[0]].length:0,c=(t,o)=>{for(const n of e)n.type===t&&o(n)};let a="string"==typeof t.row_group;const u=Array.isArray(t.row_group)?t.row_group:t.row_group?[t.row_group]:[];a||1!==u.length||!1===t.auto_sep||f(o[u[0]])||!o[u[0]]?.some(t=>(t+"").length>20)||(a=!0);const d=new Set;for(const t of u)d.add(t);c("merge",t=>{!1!==t.hide&&t.columns&&t.columns.slice(1).forEach(t=>d.add(t))}),c("hide",t=>(t.columns||[]).forEach(t=>d.add(t)));let g=l.filter(t=>!d.has(t));c("move",t=>{const o=(t.columns||[]).filter(t=>g.includes(t));if(!o.length)return;const n=g.filter(t=>!o.includes(t));if(null==t.after)g=[...o,...n];else{const e=n.indexOf(t.after);e>=0&&(g=[...n.slice(0,e+1),...o,...n.slice(e+1)])}});const m=(t,o,n)=>{const e=g.indexOf(o);e>=0&&(t[e]=n)},w=g.map(t=>f(o[t])?"right":"left");c("align",t=>{for(const o of t.columns||[])m(w,o,t.align)});const b=o=>!1===t.auto_label?o:o.replace(/[._]/g," "),$=g.map(b);let y,_;c("label",t=>{for(const[o,n]of Object.entries(t.labels||{}))m($,o,n)}),c("width",t=>{if(t.table&&(_=t.table),t.widths){y||(y=g.map(()=>""));for(const[o,n]of Object.entries(t.widths))m(y,o,n)}});const x=new Array(s).fill(0);c("indent",t=>{if(t.rows)for(const o of t.rows)x[o-1]=t.level??1});const v=t=>{const o=[];for(let n=0;n<s;){const e=i(t[n]),l=[n+1];for(;++n<s&&i(t[n])===e;)l.push(n+1);o.push({label:e,rows:l})}return o};let S=[];if(a&&u.length&&o[u[0]]){const n=r(t.html_cols,u[0]);S.push(...v(o[u[0]]).map(t=>({...t,raw:n})))}c("row_group",t=>S.push({label:t.label,rows:t.rows})),c("group_order",t=>{if(!S.length)return;const o=[],n=[];for(const n of t.order||[]){const t=S.find(t=>t.label===n);t&&o.push(t)}for(const t of S)o.includes(t)||n.push(t);S=[...o,...n]});const j=[];if(!a&&u.length)for(const t of u){const n=new Array(s).fill(0);for(const e of v(o[t]||[]))n[e.rows[0]-1]=e.rows.length;j.push({col:t,label:h(e,t),spans:n})}const A=e.filter(t=>"style"===t.type);let E=(t.spanners||[]).map(t=>{const o=t.columns.slice().sort((t,o)=>g.indexOf(t)-g.indexOf(o));return{...t,columns:o}});if(t.auto_span){const o="string"==typeof t.auto_span?new RegExp(t.auto_span):/[._]/;E=[...E];for(let t=0;t<g.length;){const n=g[t].match(o);if(!n){t++;continue}const e=g[t].slice(0,n.index);let l=t+1;for(;l<g.length;){const t=g[l].match(o);if(!t||g[l].slice(0,t.index)!==e)break;l++}if(l-t>=2){E.push({label:e,columns:g.slice(t,l)});for(let n=t;n<l;n++){const t=g[n].match(o);t&&($[n]=b(g[n].slice(t.index+t[0].length)))}}t=l}}const k={};for(const t of e){const o=n[t.type];if(!o)continue;const e=o.resolve(t)||{};for(const t of Object.keys(e))k[t]={rnd:o,cfg:e[t]}}return{visible:g,align:w,colLabels:$,colWidths:y,tableWidth:_,indent:x,groups:S,rowSpans:j,styles:A,spanners:E,cellMap:k,footnotes:t.footnotes||[],notes:t.notes||[],header:t.header||{},nRow:s}}(o),O={esc:e,isNum:a,str:i},T=function(t){const o=[],n={};return t.forEach(t=>{null==n[t.text]&&(n[t.text]=o.length+1,o.push(t.text))}),{order:o,idx:n}}(k),H=((t,o)=>(n,e)=>{for(const l of t){const t=l.location;if(t.type!==n)continue;const s=o[l.text];if("title"===n&&t.group===e)return s;if("column_labels"===n&&t.columns.includes(e))return s;if("column_spanners"===n&&t.spanners.includes(e))return s;if("row_groups"===n){if("all"===t.match)return s;if("exact"===t.match&&t.values.includes(e))return s;if("starts_with"===t.match&&e.startsWith(t.value))return s}}return 0})(k,T.idx),R=S.length,D=m.length+R,W=t=>r(o.html_cols,t),q=[`<table class="lt-table"${_?` style="width:${_}"`:""}>`],B=t.LT?.plugins?.interactive&&o.interactive?.pager,N=!o._viewRows&&Array.isArray(B)&&B[0]?B[0]:0,z=(t,o)=>{const n=H(t,o);return n?c(n):""},C=(t,o)=>d[t]?.[o-1]??"",F=(t,o)=>o?` ${t}="${o}"`:"",K=m.map((t,o)=>((0===o&&v.length?"lt-indent ":"")+({right:"al-r",center:"al-c"}[b[o]]||"")).trimEnd()),P=(t,o,n)=>{for(let e=1;e<=g;e++)if(!t||t.includes(e))for(const t of o||m){const o=m.indexOf(t);o>=0&&n(`${e},${o}`,t,e)}},G={},I={},J=(t,o,n,e)=>{t[o]=t[o]?t[o]+e+n:n};for(const t of j)P(t.rows,t.columns?[].concat(t.columns):null,(o,n,e)=>{t.test&&!t.test(u[n][e-1])||(t.css&&J(G,o,t.css,";"),t.class&&J(I,o,t.class," "))});y&&y.some(t=>t)&&(q.push("<colgroup>"),R&&q.push("<col>".repeat(R)),y.forEach(t=>q.push(`<col${F("style",t?`width:${t}`:"")}>`)),q.push("</colgroup>"));const Q=[["title","lt-title"],["subtitle","lt-subtitle"]].filter(([t])=>null!=M[t]&&""!==M[t]).map(([t,o])=>`<div class="${o}">${l(M[t])}${z("title",t)}</div>`);if(Q.length&&q.push('<caption class="lt-caption">',...Q,"</caption>"),q.push("<thead>"),A.length){const t='<th class="lt-spanner-empty"></th>';q.push('<tr class="lt-spanner-row">'),q.push(t.repeat(R));for(let o=0;o<m.length;){const n=A.find(t=>t.columns[0]===m[o]);n?(q.push(`<th colspan="${n.columns.length}" scope="colgroup" class="lt-spanner">${l(n.label)}${z("column_spanners",n.label)}</th>`),o+=n.columns.length):(q.push(t),o++)}q.push("</tr>")}q.push("<tr>");for(const t of S)q.push(`<th scope="col" class="lt-row-group">${l(t.label)}</th>`);m.forEach((t,o)=>q.push(`<th scope="col"${F("class",K[o])}>${l($[o])}${z("column_labels",t)}</th>`)),q.push("</tr></thead>");const U={};for(const t of k){if("body"!==t.location.type)continue;const o=T.idx[t.text];P(t.location.rows,t.location.columns||[],t=>{U[t]=o})}const V=(t,o)=>{q.push("<tr>");for(let n=0;n<S.length;n++){const e=S[n];let l=o?o[n]:null;if(!o){const o=e.spans[t-1],n=(e.spans[t-2]||0)-1;l=o>0?{label:!0,open:o>1}:n>0?{fill:n}:null}l&&(l.label?q.push(`<th scope="row" class="lt-row-group${l.open?" lt-row-open":""}">${s(W(e.col),C(e.col,t))}${z("row_groups",i(u[e.col][t-1]))}</th>`):q.push(`<th class="lt-row-group"${F("rowspan",l.fill>1?l.fill:0)}></th>`))}const n=x[t-1]||0;for(let o=0;o<m.length;o++){const l=`${t},${o}`,r=m[o],a=U[l],f=I[l],p=[K[o],f].filter(Boolean).join(" ");let h=G[l]||"";0===o&&n&&(h=(h?h+";":"")+`padding-left:${n+1}em`);const g=E[r];if(g){const o=[p,g.rnd.cellClass?.(g.cfg)||""].filter(Boolean).join(" ");q.push(`<td${F("class",o)}${F("style",h)}>${g.rnd.cell(g.cfg,u,t,O)}${a?c(a):""}</td>`);continue}const w=i(u[r][t-1]),b=d[r][t-1],$=w!==b?` title="${e(w)}"`:"";q.push(`<td${F("class",p)}${F("style",h)}${$}>${s(W(r),b)}${a?c(a):""}</td>`)}q.push("</tr>")},X=(t,o)=>`<tr class="lt-row-group"><th colspan="${D}" scope="colgroup">${s(o,t)}${z("row_groups",t)}</th></tr>`;if(q.push("<tbody>"),o._viewRows){const t=S.length?(t=>{const o=t.map(()=>[]);for(let n=0;n<S.length;n++){const e=t=>S.slice(0,n+1).map(o=>i(u[o.col][t-1])).join("\0");for(let l=0;l<t.length;){let s=l+1;const r=e(t[l]);for(;s<t.length&&e(t[s])===r;)s++;const c=s-l;o[l][n]={label:!0,open:c>1},c>1&&(o[l+1][n]={fill:c-1}),l=s}}return o})(o._viewRows.filter(t=>"number"==typeof t)):null;let n=0;for(const e of o._viewRows)e&&"object"==typeof e?q.push(X(e.label,e.raw)):V(e,t?t[n++]:null)}else if(v.length){const t={};let o=0;for(const n of v){if(N&&o>=N)break;q.push(X(n.label,n.raw));for(const e of n.rows)if(t[e]=1,V(e),N&&++o>=N)break}for(let n=1;n<=g&&(!N||o<N);n++)t[n]||(V(n),o++)}else{const t=N?Math.min(g,N):g;for(let o=1;o<=t;o++)V(o)}q.push("</tbody>");const Y=m.map(t=>E[t]&&E[t].rnd.foot?.(E[t].cfg,O)||""),Z=Y.some(t=>t);if(T.order.length||L.length||Z){const t=(t,o)=>`<tr class="${t}"><td colspan="${D}">${o}</td></tr>`;q.push('<tfoot class="lt-footer">'),Z&&(q.push('<tr class="lt-plot-foot">'),q.push("<td></td>".repeat(R)),m.forEach((t,o)=>{const n=E[t],e=Y[o]&&n&&n.rnd.cellClass?.(n.cfg)||"",l=[K[o],e].filter(Boolean).join(" ");q.push(`<td${F("class",l)}>${Y[o]}</td>`)}),q.push("</tr>")),T.order.forEach((o,n)=>q.push(t("lt-footnote",`${c(n+1)} ${l(o)}`)));for(const o of L)q.push(t("lt-source-note",l(o)));q.push("</tfoot>")}q.push("</table>"),o._cols=m,o._display=d,o._groups=v.length?v:null,o._indent=x.some(t=>t)?x:null,o._rowspan=S.length?S.map(t=>t.col):null;const tt=o.wrap||{},ot=["lt-wrap"].concat(tt.class||[]).join(" "),nt=Object.keys(tt).filter(t=>"class"!==t).map(t=>F(t,e(tt[t]))).join("");return`<div${F("class",ot)}${nt}>${q.join("")}</div>`}const $=t.LT?.plugins||{},y=t.LT?.onMount||[],_=(t,o)=>{t._ltSpec=o;const n=t.tHead&&[...t.tHead.rows].pop(),e=(o._rowspan||[]).length;if(n){const l=t._ltHead={};(o._cols||[]).forEach((t,o)=>l[t]=n.cells[e+o])}return(t=>{const o=(t,o)=>{t.altKey&&o.classList.toggle("lt-raw")};t.onclick=n=>{1===n.detail&&o(n,t)},t.ondblclick=n=>{o(n,t.ownerDocument.documentElement)}})(t),y.forEach(n=>n(t,o)),t},x=(t,n)=>{t.insertAdjacentHTML("afterend",b(n)),_(o(t.nextElementSibling,"table"),n)},v={push:t=>x(t.s,t.d)};(t.LT?.q||[]).forEach(v.push),t.LT={build:t=>x(document.currentScript,t),render:(t,n)=>(t.innerHTML=b(n),_(o(t,"table"),n)),refresh:t=>{const n=t?._ltSpec,e=t?.closest(".lt-wrap");if(!n||!e)return;e.insertAdjacentHTML("afterend",b(n));const l=e.nextElementSibling;return e.remove(),_(o(l,"table"),n)},buildHtml:b,plugins:$,onMount:y,cells:n,q:v}})(window);
+</script><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span></span>
+<span><span class="co"># Efficacy Type I error is evaluated ignoring the non-binding harm boundary.</span></span>
+<span><span class="va">efficacy_without_harm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gsBinomialExact.html">gsBinomialExact</a></span><span class="op">(</span></span>
+<span>  k <span class="op">=</span> <span class="va">sparse_exact</span><span class="op">$</span><span class="va">k</span>, theta <span class="op">=</span> <span class="fl">.5</span>, n.I <span class="op">=</span> <span class="va">sparse_exact</span><span class="op">$</span><span class="va">n.I</span>,</span>
+<span>  a <span class="op">=</span> <span class="va">sparse_exact</span><span class="op">$</span><span class="va">lower</span><span class="op">$</span><span class="va">bound</span>, b <span class="op">=</span> <span class="va">sparse_exact</span><span class="op">$</span><span class="va">n.I</span> <span class="op">+</span> <span class="fl">1L</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">efficacy_without_harm</span><span class="op">$</span><span class="va">lower</span><span class="op">$</span><span class="va">prob</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="va">sparse</span><span class="op">$</span><span class="va">alpha</span> <span class="op">+</span> <span class="fl">1e-10</span><span class="op">)</span></span></code></pre></div>
+<p>The approximate hazard ratios are <span class="math inline">\(x/(n -
+x)\)</span> for <span class="math inline">\(x\)</span> experimental arm
+deaths among <span class="math inline">\(n\)</span> total deaths with
+1:1 randomization (<code>NA</code> where no efficacy cutoff is
+available, and infinite where all deaths must be experimental). They
+summarize the event proportion cutoffs on a survival scale; they are not
+confidence limits. For <code>plot(sparse_exact, plottype = 3)</code>,
+the display is on the event proportion scale, so transform with <span class="math inline">\(HR = p/(1 - p)\)</span> (for 1:1 randomization)
+before interpreting it as a hazard ratio.</p>
+<p>At the first look, a signal requires all six deaths to be in the
+experimental arm. At later looks the cumulative cutoff is applied only
+if no earlier stopping boundary has been crossed. The total null harm
+crossing probability is 7.8%, below the 10% target because only integer
+death counts are available. The efficacy Type I error without harm
+stopping is 1.96%, below 2.5%.</p>
+</div>
+<div class="section level3">
+<h3 id="adding-optional-non-binding-futility-type-8">Adding optional non-binding futility (type 8)<a class="anchor" aria-label="anchor" href="#adding-optional-non-binding-futility-type-8"></a>
+</h3>
+<p>The same fixed event schedule can add an interim futility rule that
+does not apply at the final analysis. Here futility spending is
+Hwang–Shih–DeCani with parameter <span class="math inline">\(-2\)</span>
+and is calibrated at the planning HR of 0.8. Because only 40 deaths are
+planned, achieved <span class="math inline">\(\beta\)</span> is large
+(about 0.9), so the rule mainly illustrates the stopping and calibration
+mechanics rather than a recommended trial design.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sparse8</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gsSurvPower.html">gsSurvPower</a></span><span class="op">(</span></span>
+<span>  k <span class="op">=</span> <span class="fl">3</span>, test.type <span class="op">=</span> <span class="fl">8</span>,</span>
+<span>  alpha <span class="op">=</span> <span class="fl">.025</span>, sided <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  astar <span class="op">=</span> <span class="fl">.1</span>, sfharm <span class="op">=</span> <span class="va">sfLDPocock</span>,</span>
+<span>  sfl <span class="op">=</span> <span class="va">sfHSD</span>, sflpar <span class="op">=</span> <span class="op">-</span><span class="fl">2</span>, testLower <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="cn">TRUE</span>, <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>  targetEvents <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">23</span>, <span class="fl">40</span><span class="op">)</span>,</span>
+<span>  lambdaC <span class="op">=</span> <span class="fl">.001</span>, hr <span class="op">=</span> <span class="fl">.8</span>, hr0 <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  gamma <span class="op">=</span> <span class="fl">100</span>, R <span class="op">=</span> <span class="fl">16</span>, ratio <span class="op">=</span> <span class="fl">1</span>, eta <span class="op">=</span> <span class="fl">0</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">sparse8_exact</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/toBinomialExact.html">toBinomialExact</a></span><span class="op">(</span></span>
+<span>  <span class="va">sparse8</span>, usTime <span class="op">=</span> <span class="va">event_fraction</span>, lsTime <span class="op">=</span> <span class="va">event_fraction</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  `Total deaths` <span class="op">=</span> <span class="va">sparse8_exact</span><span class="op">$</span><span class="va">n.I</span>,</span>
+<span>  `Experimental deaths for harm (at least)` <span class="op">=</span> <span class="va">sparse8_exact</span><span class="op">$</span><span class="va">harm</span><span class="op">$</span><span class="va">bound</span>,</span>
+<span>  `Experimental deaths for futility (at least)` <span class="op">=</span> <span class="va">sparse8_exact</span><span class="op">$</span><span class="va">futility</span><span class="op">$</span><span class="va">bound</span>,</span>
+<span>  `Experimental deaths for efficacy (at most)` <span class="op">=</span> <span class="va">sparse8_exact</span><span class="op">$</span><span class="va">lower</span><span class="op">$</span><span class="va">bound</span>,</span>
+<span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_header.html" class="external-link">lt_header</a></span><span class="op">(</span><span class="st">"Type 8 exact boundaries (futility is inactive at the final analysis)"</span><span class="op">)</span></span></code></pre></div>
+<script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
+{
+  "data": {
+    "Total deaths": [6, 23, 40],
+    "Experimental deaths for harm (at least)": [6, 16, 26],
+    "Experimental deaths for futility (at least)": [6, 12, 41],
+    "Experimental deaths for efficacy (at most)": [-1, 4, 13]
+  },
+  "header": {
+    "title": "Type 8 exact boundaries (futility is inactive at the final analysis)"
+  }
+}
+})</script><p>Harm calibration retains the efficacy and harm stops but ignores
+separate futility. Hence the harm cutoffs are the same as for type 6.
+The probabilities reported for the type 8 design, however, assume
+monitoring ends at futility, so harm can be detected less often than
+without the futility rule:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">compare</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  `True HR` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">.8</span><span class="op">)</span>,</span>
+<span>  `Type 6 harm` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="va">sparse_exact</span><span class="op">$</span><span class="va">upper</span><span class="op">$</span><span class="va">prob</span><span class="op">)</span>,</span>
+<span>  `Type 8 harm` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="va">sparse8_exact</span><span class="op">$</span><span class="va">harm</span><span class="op">$</span><span class="va">prob</span><span class="op">)</span>,</span>
+<span>  `Type 8 futility` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="va">sparse8_exact</span><span class="op">$</span><span class="va">futility</span><span class="op">$</span><span class="va">prob</span><span class="op">)</span>,</span>
+<span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">sparse_exact</span><span class="op">$</span><span class="va">upper</span><span class="op">$</span><span class="va">bound</span>, <span class="va">sparse8_exact</span><span class="op">$</span><span class="va">harm</span><span class="op">$</span><span class="va">bound</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">compare</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_format.html" class="external-link">lt_format</a></span><span class="op">(</span>columns <span class="op">=</span> <span class="fl">2</span><span class="op">:</span><span class="fl">4</span>, decimals <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_header.html" class="external-link">lt_header</a></span><span class="op">(</span><span class="st">"Harm and futility stopping probabilities with and without futility"</span><span class="op">)</span></span></code></pre></div>
+<script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
+{
+  "data": {
+    "True HR": [1, 0.8],
+    "Type 6 harm": [0.0778019226836476, 0.0235547057743495],
+    "Type 8 harm": [0.057488243384796, 0.0197859633385267],
+    "Type 8 futility": [0.443840503692627, 0.275943170472851]
+  },
+  "ops": [
+    {
+      "type": "fmt_number",
+      "columns": ["Type 6 harm", "Type 8 harm", "Type 8 futility"],
+      "decimals": 3
+    }
+  ],
+  "header": {
+    "title": "Harm and futility stopping probabilities with and without futility"
+  }
+}
+})</script><p>Ending monitoring at futility reduces later harm detection: under HR
+= 1 the harm probability falls from 7.8% to 5.7%. Capping and
+discreteness can also make achieved spending lower than the specified
+spending.</p>
+</div>
+<div class="section level3">
+<h3 id="what-the-probabilities-mean">What the probabilities mean<a class="anchor" aria-label="anchor" href="#what-the-probabilities-mean"></a>
+</h3>
+<p>Several error rates are easy to confuse:</p>
+<ul>
+<li>
+<strong>Efficacy Type I error</strong> is calculated ignoring
+non-binding harm and futility stops. It is controlled at the one-sided
+<span class="math inline">\(\alpha = 0.025\)</span> (up to
+discreteness).</li>
+<li>
+<strong>False harm signals</strong> are crossings of the harm
+boundary when HR = 1. The total 0.1 is a target under the null
+calibration that retains efficacy and harm stops; the achieved
+probability is lower because of integer counts, and lower still when
+monitoring ends at futility.</li>
+<li>
+<strong>Missed clinically important harm</strong> is the chance of
+no harm signal when the true HR is, for example, 1.5. This is large with
+40 planned deaths (see the next subsection).</li>
+<li>
+<strong>Design <span class="math inline">\(\beta\)</span> versus
+achieved power.</strong> A design <span class="math inline">\(\beta\)</span> calibrates futility spending. With
+a fixed number of deaths, the achieved <span class="math inline">\(\beta\)</span> under the planning HR is reported
+separately and can be far from the design value.</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="sensitivity-to-excess-mortality">Sensitivity to excess mortality<a class="anchor" aria-label="anchor" href="#sensitivity-to-excess-mortality"></a>
+</h3>
+<p>For balanced exposure and uncommon events, approximate the
+probability that a death is in the experimental arm by <span class="math inline">\(p = HR/(1 + HR)\)</span>, where <span class="math inline">\(HR = \lambda_E/\lambda_C\)</span>. More generally
+the corresponding conditional Poisson model uses <span class="math inline">\(p = HR\,r/(1 + HR\,r)\)</span> with exposure ratio
+<span class="math inline">\(r\)</span>. The recursion below is exact for
+independent binomial event increments with constant <span class="math inline">\(p\)</span>, <strong>not automatically exact for
+arbitrary censored survival data</strong>. Risk set imbalance,
+differential censoring, or changing hazards can invalidate the simple
+mapping from randomization ratio and HR. Such settings need appropriate
+survival model calculations or simulation.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">harm_hr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1.25</span>, <span class="fl">1.5</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">harm_oc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gsBinomialExact.html">gsBinomialExact</a></span><span class="op">(</span></span>
+<span>  k <span class="op">=</span> <span class="va">sparse_exact</span><span class="op">$</span><span class="va">k</span>, theta <span class="op">=</span> <span class="va">harm_hr</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">harm_hr</span><span class="op">)</span>,</span>
+<span>  n.I <span class="op">=</span> <span class="va">sparse_exact</span><span class="op">$</span><span class="va">n.I</span>,</span>
+<span>  a <span class="op">=</span> <span class="va">sparse_exact</span><span class="op">$</span><span class="va">lower</span><span class="op">$</span><span class="va">bound</span>, b <span class="op">=</span> <span class="va">sparse_exact</span><span class="op">$</span><span class="va">upper</span><span class="op">$</span><span class="va">bound</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  `True mortality HR` <span class="op">=</span> <span class="va">harm_hr</span>,</span>
+<span>  `Probability of a harm signal` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="va">harm_oc</span><span class="op">$</span><span class="va">upper</span><span class="op">$</span><span class="va">prob</span><span class="op">)</span>,</span>
+<span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_format.html" class="external-link">lt_format</a></span><span class="op">(</span>columns <span class="op">=</span> <span class="fl">2</span>, decimals <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_header.html" class="external-link">lt_header</a></span><span class="op">(</span><span class="st">"Probability of a harm signal by mortality hazard ratio"</span><span class="op">)</span></span></code></pre></div>
+<script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
+{
+  "data": {
+    "True mortality HR": [1, 1.25, 1.5, 2],
+    "Probability of a harm signal": [0.0778019226836476, 0.210055484641085, 0.387533755062264, 0.707559461726862]
+  },
+  "ops": [
+    {
+      "type": "fmt_number",
+      "columns": ["Probability of a harm signal"],
+      "decimals": 3
+    }
+  ],
+  "header": {
+    "title": "Probability of a harm signal by mortality hazard ratio"
+  }
+}
+})</script><p>Even at HR = 1.5, the chance of a signal is only 38.8% in this
+example. Failure to cross the boundary therefore cannot establish that a
+clinically important mortality increase has been excluded. Increasing
+harm spending can improve sensitivity, but also increases false signals;
+it cannot replace information from additional deaths and follow-up. A
+non-binding designation concerns efficacy alpha calculations, not the
+clinical importance of reviewing a signal.</p>
+</div>
+<div class="section level3">
+<h3 id="detecting-harm-versus-ruling-out-harm">Detecting harm versus ruling out harm<a class="anchor" aria-label="anchor" href="#detecting-harm-versus-ruling-out-harm"></a>
+</h3>
+<p>A harm monitoring test asks whether data provide evidence of excess
+mortality relative to HR = 1. A reassurance objective instead asks
+whether the data can exclude a prespecified unacceptable HR, such as
+1.5. The latter value is an illustration, not a universal safety margin.
+One approach is to require an appropriately constructed upper confidence
+bound to fall below that margin.</p>
+<p>To illustrate the lack of precision, suppose a <strong>single fixed
+analysis</strong> has 20 deaths in each arm. Under the same binomial
+model, transform a one-sided 95% upper bound for the experimental share
+into an upper HR bound:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">p_upper</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/binom.test.html" class="external-link">binom.test</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">40</span>, alternative <span class="op">=</span> <span class="st">"less"</span>, conf.level <span class="op">=</span> <span class="fl">.95</span><span class="op">)</span><span class="op">$</span><span class="va">conf.int</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
+<span><span class="va">hr_upper</span> <span class="op">&lt;-</span> <span class="va">p_upper</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">p_upper</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  `Experimental deaths` <span class="op">=</span> <span class="fl">20</span>, `Control deaths` <span class="op">=</span> <span class="fl">20</span>,</span>
+<span>  `One-sided 95% upper HR bound` <span class="op">=</span> <span class="va">hr_upper</span>,</span>
+<span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_format.html" class="external-link">lt_format</a></span><span class="op">(</span>columns <span class="op">=</span> <span class="fl">3</span>, decimals <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_header.html" class="external-link">lt_header</a></span><span class="op">(</span><span class="st">"Mortality precision at a single fixed analysis"</span><span class="op">)</span></span></code></pre></div>
+<script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
+{
+  "data": {
+    "Experimental deaths": [20],
+    "Control deaths": [20],
+    "One-sided 95% upper HR bound": [1.76937994082888]
+  },
+  "ops": [
+    {
+      "type": "fmt_number",
+      "columns": ["One-sided 95% upper HR bound"],
+      "decimals": 2
+    }
+  ],
+  "header": {
+    "title": "Mortality precision at a single fixed analysis"
+  }
+}
+})</script><p>Despite a balanced observed count, this upper bound exceeds 1.5. This
+is a fixed analysis precision illustration, <strong>not a sequentially
+adjusted interval</strong> for the monitored trial. Repeated or
+stopping-selected reassurance assessments require an interval or test
+valid for that monitoring plan. A vignette example must not turn “no
+harm signal” into a claim of safety: the harm margin, precision, event
+target, follow-up, and operating characteristics for ruling out harm all
+need their own justification. The next section constructs intervals
+valid across the monitoring plan.</p>
+</div>
+<div class="section level3">
+<h3 id="exact-repeated-confidence-intervals-and-spending-clocks">Exact repeated confidence intervals and spending clocks<a class="anchor" aria-label="anchor" href="#exact-repeated-confidence-intervals-and-spending-clocks"></a>
+</h3>
+<p><code><a href="../reference/repeatedCIBinomialExact.html">repeatedCIBinomialExact()</a></code> inverts the exact sequential
+tests in both directions to obtain repeated confidence intervals at
+every review. Efficacy is reported as <span class="math inline">\(1 -
+HR\)</span>, so the hazard ratio limits are <code>1 - conf.high</code>
+(lower) and <code>1 - conf.low</code> (upper). Both tails use the same
+specified spending function, spending times and count ordering; the
+upper tail is the mirror image of the lower tail with experimental and
+control counts exchanged. That mirrored tail is not the design’s
+beta-spending futility rule.</p>
+<p>A central 80% interval has 0.10 in each tail. Specifying
+<code>sfu = sfLDPocock</code> with <code>conf.level = 0.8</code> gives
+Pocock spending with 0.10 per tail <strong>without modifying the
+monitoring design</strong>, which retains its separate efficacy (0.025)
+and harm (0.10) specifications. Matching the harm total
+<code>astar = 0.1</code> is a nominal-budget interpretation: it does not
+mean the numerical cutoffs are equal, because the stopping conventions
+differ. The design’s 0.025 efficacy and 0.10 harm allocations do not
+form a central 80% interval themselves, and its futility rule is not the
+mirrored interval tail.</p>
+<div class="section level4">
+<h4 id="os-event-and-calendar-clocks-at-fixed-calendar-reviews">OS-event and calendar clocks at fixed calendar reviews<a class="anchor" aria-label="anchor" href="#os-event-and-calendar-clocks-at-fixed-calendar-reviews"></a>
+</h4>
+<p>Suppose reviews are scheduled at fixed calendar times: the expected
+times to 15%, 57.5% and 100% of planned deaths. The observed number of
+deaths then varies, and can be zero, unchanged between reviews, or
+beyond plan. The OS-event clock spends at
+<code>min(observed deaths / planned final deaths, 1)</code>; the
+calendar clock spends at
+<code>min(elapsed time / planned final calendar time, 1)</code>. Both
+use the original planned denominator, never a future realized final
+count or time. The OS information always determines the probability
+calculation. Event-based spending makes the interim HR thresholds
+predictable from the observed death counts, whereas calendar spending
+does not depend on them. At the scheduled final review use
+<code>finalReview</code> to spend the remaining budget; neither the last
+supplied review nor an early crossing triggers that override, and
+earlier spending is unchanged. Full spending is a target: discreteness
+can leave an achieved shortfall.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">reviews_deaths</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">19</span>, <span class="fl">37</span><span class="op">)</span></span>
+<span><span class="va">reviews_exp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">9</span>, <span class="fl">17</span><span class="op">)</span></span>
+<span><span class="va">calendar_clock</span> <span class="op">&lt;-</span> <span class="va">sparse</span><span class="op">$</span><span class="cn">T</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">sparse</span><span class="op">$</span><span class="cn">T</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">ci_os</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/repeatedCIBinomialExact.html">repeatedCIBinomialExact</a></span><span class="op">(</span></span>
+<span>  <span class="va">sparse</span>, n.I <span class="op">=</span> <span class="va">reviews_deaths</span>, x <span class="op">=</span> <span class="va">reviews_exp</span>,</span>
+<span>  conf.level <span class="op">=</span> <span class="fl">.8</span>, sfu <span class="op">=</span> <span class="va">sfLDPocock</span>,</span>
+<span>  usTime <span class="op">=</span> <span class="va">reviews_deaths</span> <span class="op">/</span> <span class="fl">40</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">ci_calendar</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/repeatedCIBinomialExact.html">repeatedCIBinomialExact</a></span><span class="op">(</span></span>
+<span>  <span class="va">sparse</span>, n.I <span class="op">=</span> <span class="va">reviews_deaths</span>, x <span class="op">=</span> <span class="va">reviews_exp</span>,</span>
+<span>  conf.level <span class="op">=</span> <span class="fl">.8</span>, sfu <span class="op">=</span> <span class="va">sfLDPocock</span>,</span>
+<span>  usTime <span class="op">=</span> <span class="va">calendar_clock</span>, finalReview <span class="op">=</span> <span class="fl">3</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">ci_hr</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">ci</span>, <span class="va">clock</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  Clock <span class="op">=</span> <span class="va">clock</span>, Review <span class="op">=</span> <span class="va">ci</span><span class="op">$</span><span class="va">Analysis</span>, Deaths <span class="op">=</span> <span class="va">ci</span><span class="op">$</span><span class="va">n.I</span>,</span>
+<span>  `Experimental deaths` <span class="op">=</span> <span class="va">ci</span><span class="op">$</span><span class="va">x</span>,</span>
+<span>  `Estimated HR` <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="va">ci</span><span class="op">$</span><span class="va">estimate</span>,</span>
+<span>  `Lower HR limit` <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="va">ci</span><span class="op">$</span><span class="va">conf.high</span>,</span>
+<span>  `Upper HR limit` <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="va">ci</span><span class="op">$</span><span class="va">conf.low</span>,</span>
+<span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">ci_hr</span><span class="op">(</span><span class="va">ci_os</span>, <span class="st">"OS events"</span><span class="op">)</span>, <span class="fu">ci_hr</span><span class="op">(</span><span class="va">ci_calendar</span>, <span class="st">"Calendar"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_format.html" class="external-link">lt_format</a></span><span class="op">(</span>columns <span class="op">=</span> <span class="fl">5</span><span class="op">:</span><span class="fl">7</span>, decimals <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_header.html" class="external-link">lt_header</a></span><span class="op">(</span><span class="st">"Repeated 80% intervals (Pocock, 0.10 per tail) with two clocks"</span><span class="op">)</span></span></code></pre></div>
+<script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
+{
+  "data": {
+    "Clock": ["OS events", "OS events", "OS events", "Calendar", "Calendar", "Calendar"],
+    "Review": [1, 2, 3, 1, 2, 3],
+    "Deaths": [5, 19, 37, 5, 19, 37],
+    "Experimental deaths": [3, 9, 17, 3, 9, 17],
+    "Estimated HR": [1.5, 0.9, 0.85, 1.5, 0.9, 0.85],
+    "Lower HR limit": [0.154644386203147, 0.392350667851286, 0.484500717155407, 0.21976507781692, 0.395397794651052, 0.463453159495888],
+    "Upper HR limit": [20.6350612913189, 2.05433658091312, 1.4555605209641, 13.0510261478202, 2.13512740582457, 1.44085092757753]
+  },
+  "ops": [
+    {
+      "type": "fmt_number",
+      "columns": ["Estimated HR", "Lower HR limit", "Upper HR limit"],
+      "decimals": 2
+    }
+  ],
+  "header": {
+    "title": "Repeated 80% intervals (Pocock, 0.10 per tail) with two clocks"
+  }
+}
+})</script><p>A review with no deaths is handled directly: the estimate is
+<code>NA</code> and the interval is uninformative, as are zero or
+unchanged event increments and reviews after spending has reached its
+total.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">zero</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/repeatedCIBinomialExact.html">repeatedCIBinomialExact</a></span><span class="op">(</span></span>
+<span>  <span class="va">sparse</span>, n.I <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">5</span>, <span class="fl">19</span>, <span class="fl">19</span><span class="op">)</span>, x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3</span>, <span class="fl">9</span>, <span class="fl">9</span><span class="op">)</span>,</span>
+<span>  conf.level <span class="op">=</span> <span class="fl">.8</span>, sfu <span class="op">=</span> <span class="va">sfLDPocock</span>,</span>
+<span>  usTime <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.15</span>, <span class="va">calendar_clock</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>, <span class="fl">1</span><span class="op">)</span>, finalReview <span class="op">=</span> <span class="fl">4</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  Review <span class="op">=</span> <span class="va">zero</span><span class="op">$</span><span class="va">Analysis</span>, Deaths <span class="op">=</span> <span class="va">zero</span><span class="op">$</span><span class="va">n.I</span>,</span>
+<span>  `Lower HR limit` <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="va">zero</span><span class="op">$</span><span class="va">conf.high</span>,</span>
+<span>  `Upper HR limit` <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="va">zero</span><span class="op">$</span><span class="va">conf.low</span>,</span>
+<span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_format.html" class="external-link">lt_format</a></span><span class="op">(</span>columns <span class="op">=</span> <span class="fl">3</span><span class="op">:</span><span class="fl">4</span>, decimals <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_header.html" class="external-link">lt_header</a></span><span class="op">(</span><span class="st">"Zero-death and unchanged-count reviews"</span><span class="op">)</span></span></code></pre></div>
+<script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
+{
+  "data": {
+    "Review": [1, 2, 3, 4],
+    "Deaths": [0, 5, 19, 19],
+    "Lower HR limit": [0, 0.219765087040251, 0.395397794651052, 0.426910279358824],
+    "Upper HR limit": [Infinity, 13.0510246637037, 2.13512740582457, 1.80493111362952]
+  },
+  "ops": [
+    {
+      "type": "fmt_number",
+      "columns": ["Lower HR limit", "Upper HR limit"],
+      "decimals": 2
+    }
+  ],
+  "header": {
+    "title": "Zero-death and unchanged-count reviews"
+  }
+}
+})</script><p>The same <code>usTime</code>, <code>finalReview</code>,
+<code>sfu</code> and <code>sfupar</code> arguments are available in
+<code><a href="../reference/sequentialCIBinomialExact.html">sequentialCIBinomialExact()</a></code>,
+<code><a href="../reference/repeatedPValueBinomialExact.html">repeatedPValueBinomialExact()</a></code> and
+<code><a href="../reference/sequentialPValueBinomialExact.html">sequentialPValueBinomialExact()</a></code>. Omitting them retains
+event-based spending with the design’s upper spending function.</p>
+</div>
+<div class="section level4">
+<h4 id="gaps-in-the-values-not-rejected">Gaps in the values not rejected<a class="anchor" aria-label="anchor" href="#gaps-in-the-values-not-rejected"></a>
+</h4>
+<p>Exact cutoffs are integers, and probability left unspent at one
+review is carried forward. Raising the candidate HR can raise an earlier
+cutoff, which spends more there and lowers a later cutoff. The cutoffs
+are therefore not monotone in the candidate HR, and the values not
+rejected can contain small gaps. <code><a href="../reference/repeatedCIBinomialExact.html">repeatedCIBinomialExact()</a></code>
+reports the smallest and largest values not rejected (the convex hull),
+found by tracing every change in the integer cutoffs. This can only
+widen the interval and increase coverage, and any value outside the
+interval is rejected by the sequential test at that value. The converse
+does not hold:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">gap</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/repeatedCIBinomialExact.html">repeatedCIBinomialExact</a></span><span class="op">(</span></span>
+<span>  <span class="va">sparse</span>, n.I <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">23</span>, <span class="fl">40</span><span class="op">)</span>, x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">10</span>, <span class="fl">18</span><span class="op">)</span>,</span>
+<span>  conf.level <span class="op">=</span> <span class="fl">.9</span>, sfu <span class="op">=</span> <span class="va">sfLDPocock</span>, usTime <span class="op">=</span> <span class="va">event_fraction</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  `Lower HR limit` <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="va">gap</span><span class="op">$</span><span class="va">conf.high</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span>,</span>
+<span>  `Upper HR limit` <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="va">gap</span><span class="op">$</span><span class="va">conf.low</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span></span>
+<span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Lower HR limit Upper HR limit </span></span>
+<span><span class="co">#&gt;          0.428          1.551</span></span></code></pre></div>
+<p>With 18 of 40 deaths at the final review, the test with 0.05 in each
+tail rejects every HR from about 1.485 to 1.526 but not 1.527 to 1.550.
+The upper limit is therefore 1.55, although HR = 1.5 is rejected. A
+claim about a prespecified value, such as excluding a harm margin,
+should rest on the sequential test at that value rather than on the
+interval limit. Gaps tend to be widest at reviews with little or no new
+spending, where the cutoff uses only probability left unspent earlier.
+Repeated p-values follow the same convention on the alpha scale: the
+reported p-value is the largest level at which the count does not cross,
+so the count crosses at every larger level.</p>
+</div>
+<div class="section level4">
+<h4 id="coverage-evidence-from-the-harm-spending-paper">Coverage evidence from the harm-spending paper<a class="anchor" aria-label="anchor" href="#coverage-evidence-from-the-harm-spending-paper"></a>
+</h4>
+<p>A companion simulation (1,725,000 trials: 200,000 at HR = 1 and
+125,000 at each of HR = 0.8, 1.5 and 2, for each planned final death
+count 20, 40 and 80) evaluated stopped repeated 80% intervals with
+OS-event and calendar clocks, with and without a separate futility rule.
+Coverage is the probability that every interval from the first review
+through and including the stopping review contains the true HR;
+post-stop analyses are excluded.</p>
+<ul>
+<li>The minimum asymptotic simultaneous coverage was 79.89% (95% Monte
+Carlo limits 79.71%–80.07%).</li>
+<li>Exact intervals were conservative in the evaluated cells. They were
+computed by bisection between non-rejected and rejected values; the
+convex hull limits reported by the package contain those intervals, so
+their coverage is at least as high.</li>
+<li>Adding futility increased simultaneous coverage by 2.43–4.96
+percentage points, because it truncates an otherwise identical interval
+path. That is higher coverage, not better harm detection: stopping at
+futility can reduce the chance of detecting harm later.</li>
+</ul>
+<p>These full-grid results are archived in the
+<code>gsHarmSpendingPaper</code> repository and are not rerun when this
+vignette is built. They apply to the studied unstratified
+proportional-hazards scenarios. The calendar reviews do not simulate
+joint PFS/OS triggering, and interval coverage does not validate every
+analytical power forecast. Three references should not be conflated:
+logrank asymptotics, Chan–Bohidar conditional-binomial methods <span class="citation">(Chan and Bohidar 1998)</span> and
+repeated-confidence-interval inversion <span class="citation">(Jennison
+and Turnbull 1984; Coe and Tamhane 1993)</span>. Exactness is
+conditional on the binomial increment model. A boundary crossing is a
+prespecified signal for DMC review; it is not itself a decision to
+stop.</p>
+</div>
 </div>
 </div>
 <div class="section level2">
@@ -223,9 +772,11 @@ lower/harm looks, information fractions, and efficacy bounds; harm must
 not be capped at futility. Types 6 and 8 retain matching efficacy bounds
 because lower stopping is non-binding. Additional binding futility in
 type 7 can change the efficacy bounds, so equality with type 5 is not
-unconditional. Types 5/6 also default to <code>astar = 1 - alpha</code>,
-whereas types 7/8 default to <code>astar = 0.1</code>; specify the same
-value explicitly.</p>
+unconditional. All four types default to <code>astar = 0.1</code>.
+Before version 4.0.0, types 5/6 defaulted to
+<code>astar = 1 - alpha</code>. The input <code>astar = 0</code> still
+selects that value, with a deprecation warning; specify
+<code>astar = 1 - alpha</code> instead.</p>
 </div>
 <div class="section level2">
 <h2 id="design-with-non-binding-bounds-test-type-8">Design with non-binding bounds (<code>test.type = 8</code>)<a class="anchor" aria-label="anchor" href="#design-with-non-binding-bounds-test-type-8"></a>
@@ -255,10 +806,9 @@ analyses at years 1, 2, 3, 4, and 5 from start of enrollment.</li>
 </ul>
 <p>The <code>astar</code> parameter controls the total spending for the
 harm bound under <span class="math inline">\(H_0\)</span>. The defaults
-are <code>astar = 0.1</code> (also selected by input
-<code>astar = 0</code>) and <code>sfharm = sfLDPocock</code>. We specify
-these explicitly below for clarity. The 10% target describes harm
-crossing under <span class="math inline">\(H_0\)</span> <strong>if
+are <code>astar = 0.1</code> and <code>sfharm = sfLDPocock</code>. We
+specify these explicitly below for clarity. The 10% target describes
+harm crossing under <span class="math inline">\(H_0\)</span> <strong>if
 futility stopping is ignored</strong>, while still accounting for
 earlier efficacy and harm stops. Actual harm stopping can be less
 frequent when futility is followed. The existing cap that keeps harm at
@@ -284,7 +834,7 @@ function with <span class="math inline">\(\gamma = -2\)</span> (moderate
 <strong>Harm bound</strong>: Lan-DeMets Pocock
 (<code>sfLDPocock</code>) spending function (spending under <span class="math inline">\(H_0\)</span> for detecting harm).</li>
 </ul>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x8</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gsSurvCalendar.html">gsSurvCalendar</a></span><span class="op">(</span></span>
 <span>  test.type <span class="op">=</span> <span class="fl">8</span>,</span>
 <span>  alpha <span class="op">=</span> <span class="fl">0.0125</span>,</span>
@@ -305,7 +855,7 @@ function with <span class="math inline">\(\gamma = -2\)</span> (moderate
 </h3>
 <p>The <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> method provides a concise description of
 the design:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/strwrap.html" class="external-link">strwrap</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">x8</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">65</span><span class="op">)</span>, sep <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Asymmetric two-sided group sequential design with non-binding</span></span>
 <span><span class="co">#&gt; futility and harm bounds, 5 analyses, time-to-event outcome with</span></span>
@@ -336,13 +886,10 @@ trial may be unlikely to succeed if it continues. Crossing the harm
 bound is a stronger indication that the treatment may be harmful, and
 the trial should be at least paused with a recommendation to review the
 safety and other endpoint data.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/gsBoundSummary.html">gsBoundSummary</a></span><span class="op">(</span><span class="va">x8</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_header.html" class="external-link">lt_header</a></span><span class="op">(</span><span class="st">"Non-binding design: boundary summary"</span><span class="op">)</span></span></code></pre></div>
-<style>
-th,td{padding:5px}.lt-wrap{overflow-x:auto}.lt-table{--bg:4px solid transparent;--bd:1.5px solid #888;border-collapse:separate;caption-side:top;border-spacing:0;border-top:var(--bd);border-bottom:var(--bd);margin:1em auto;& caption{text-align:center;border-top:var(--bd);padding:.5em;& .lt-title{font-size:1.2em}& .lt-subtitle{font-size:.9em}}& th{font-weight:400}& tbody{& :not(:last-child) :is(td,th){border-bottom:1px solid #ddd}& .lt-row-group :is(td,th){border-bottom:1.5px solid #ddd}& .lt-row-group{text-align:left;&.lt-row-open{border-bottom-color:#0000}}}& thead th{border-bottom:1px solid #888;&:not(:first-child){border-left:var(--bg)}&:not(:last-child){border-right:var(--bg)}}& .lt-indent{padding-left:1em}& .lt-spanner-row{& .lt-spanner{text-align:center;border-bottom:1px solid #bbb}& .lt-spanner-empty{border-bottom:none}}& .lt-footer{font-size:.85em;& .lt-footnote:first-child td{border-top:1px solid #aaa}& .lt-source-note:first-child td{border-top:1px dashed #aaa}& .lt-source-note td{font-style:italic}}& .al-r{text-align:right}& .al-c{text-align:center}& .lt-fnref{color:#06c;&:before{content:" ["}&:after{content:"]"}}}.lt-raw [title]:after{content:" (" attr(title) ")";background:#ffffe0;font-size:.85em}
-</style>
 <script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
   "data": {
@@ -356,9 +903,7 @@ th,td{padding:5px}.lt-wrap{overflow-x:auto}.lt-table{--bg:4px solid transparent;
     "title": "Non-binding design: boundary summary"
   }
 }
-})</script><script>
-(t=>{"use strict";if(t.LT?.buildHtml)return;const o=(t,o)=>t.querySelector(o),n=t.LT?.cells||{},e=t=>String(t).replace(/&/g,"&amp;").replace(/[<]/g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"),l=t=>Array.isArray(t)?String(t[0]??""):e(t),s=(t,o)=>t?String(o??""):e(o),r=(t,o)=>!0===t||Array.isArray(t)&&t.includes(o),c=t=>`<sup class="lt-fnref">${t}</sup>`,i=t=>t===1/0?"∞":t===-1/0?"-∞":String(t??""),a=t=>"number"==typeof t&&isFinite(t),u=t=>a(t)||Math.abs(t)===1/0,f=t=>t?.length&&"number"==typeof t.find(t=>null!=t),p=t=>(t.columns||Object.keys(t.data||{})).filter(o=>o in(t.data||{})),h=(t,o)=>{let n=o;for(const e of t)"label"===e.type&&null!=e.labels?.[o]&&(n=e.labels[o]);return n};function d(t,o,n,e){if(t===1/0)return"∞";if(t===-1/0)return"−∞";if(!a(t))return null;let l=null!=e?function(t){if(!/e/i.test(t))return t;const[,o,n,e="",l]=t.match(/^(-?)(\d+)(?:\.(\d+))?e([+-]?\d+)$/i),s=+l,r=n+e,c=n.length+s;let i;return i=c<=0?`0.${"0".repeat(-c)}${r}`:c>=r.length?r+"0".repeat(c-r.length):`${r.slice(0,c)}.${r.slice(c)}`,o+i}(t.toPrecision(e)):null!=o?t.toFixed(o):String(t);if(/^-0(\.0+)?$/.test(l)&&(l=l.slice(1)),n){const t=l.split(".");t[0]=t[0].replace(/\B(?=(\d{3})+(?!\d))/g,n),l=t.join(".")}return"-"===l[0]&&(l=`−${l.slice(1)}`),null!=o||n||null!=e?l:null}function g(t,o){if(!o)return t.filter(t=>""!==t).join(" ");let n=o,e="";for(;n;){const o=n.match(/<<(.*?)>>/);if(!o){e+=m(n,t);break}o.index>0&&(e+=m(n.slice(0,o.index),t));const l=o[1],s=[...l.matchAll(/\{(\d+)\}/g)].map(t=>+t[1]);s.length&&!s.every(o=>""!==t[o-1])||(e+=m(l,t)),n=n.slice(o.index+o[0].length)}return e}function m(t,o){return o.forEach((o,n)=>t=t.split(`{${n+1}}`).join(o)),t}function w(t){const o=t.data||{},n=t.ops||[],e=p(t),l=e.length?o[e[0]].length:0,s={};for(const t of e)s[t]=o[t].map(i);!function(t,o,n){if(!1===t.auto_format)return;const e=t.data||{},l=t.ops||[],s=p(t),r=new Set;for(const t of l)if("fmt_number"===t.type)for(const o of t.columns||s)r.add(o);for(const t of s){if(r.has(t))continue;const s=e[t];if(!f(s))continue;const c=h(l,t),i=/%|[ _](pct|percent)$/i.test(c);if(/year/i.test(c)&&s.every(t=>null==t||/^\d{4}$/.test(String(t))))continue;let p=0,g=0;for(const t of s){if(!a(t))continue;const o=Math.abs(i?100*t:t),n=o<1?0:Math.floor(Math.log10(o))+1;n>p&&(p=n);const e=String(t).match(/\.(\d+)/);if(!e)continue;const l=e[1].replace(/0+$/,"").length-(i?2:0);l>g&&(g=l)}g=Math.min(g,Math.max(4-p,0));for(let e=0;e<n;e++){const n=s[e];if(!u(n))continue;const l=d(i?100*n:n,g," ");null!=l&&(o[t][e]=l+(i?"%":""))}}}(t,s,l);const r=(t,n)=>{for(const e of t)if(o[e])for(let t=0;t<l;t++)n(e,t,o[e][t])};for(const t of n){const o=t.columns||e;switch(t.type){case"fmt_number":r(o,(o,n,e)=>{if(!u(e))return;const l=!0===t.percent?100*e:e,r=t.percent?"%":"",c=d(l,t.decimals,t.big_mark??"",t.sig_digits),i=t.prefix||"",a=(t.suffix||"")+r;null!=c?s[o][n]=i+c+a:(i||a)&&(s[o][n]=i+String(l)+a)});break;case"fmt_date":r(o,(o,n,e)=>{if(null==e)return;const l=e instanceof Date?e:new Date(e);isNaN(l)||(s[o][n]=t.method?l[t.method]():t.options?l.toLocaleDateString(t.locale,t.options):l.toLocaleDateString(t.locale))});break;case"sub":r(o,(o,n,e)=>{null!=t.small&&a(e)&&0!==e&&Math.abs(e)<t.small?s[o][n]=t.small_text??`<${t.small}`:null!=t.zero&&0===e?s[o][n]=t.zero:null!=t.missing&&null==e&&(s[o][n]=t.missing)});break;case"merge":{const o=t.columns;if(!o||o.length<2)break;const n=o[0];for(let e=0;e<l;e++){const l=o.map(t=>s[t]?.[e]??"");s[n][e]=g(l,t.pattern)}break}}}const c=void 0===t.missing?"—":t.missing;if(c)for(const t of e)for(let n=0;n<l;n++)null==o[t][n]&&""===s[t][n]&&(s[t][n]=c);return{display:s,nRow:l}}function b(o){!function(t){if(!1===t.sort||!t.row_group)return;const o=t.data||{},n=[].concat(t.row_group),e=p(t),l=e.length?o[e[0]].length:0;if(!l)return;const s=Array.from({length:l},(t,o)=>o);s.sort((t,e)=>{for(const l of n){const n=o[l]?.[t],s=o[l]?.[e];if(n!=s){if(null==n)return 1;if(null==s)return-1;if(n<s)return-1;if(n>s)return 1}}return 0});for(const t of e)o[t]=s.map(n=>o[t][n]);const r=new Array(l);for(let t=0;t<l;t++)r[s[t]]=t+1;for(const o of t.ops||[])o.rows&&(o.rows=o.rows.map(t=>r[t-1]))}(o),function(t){const o=t.data||(t.data={}),n=o[p(t)[0]]?.length||0;for(const e of t.ops||[])"add_col"===e.type&&e.column&&!(e.column in o)&&(o[e.column]=new Array(n).fill(e.value??""),t.columns&&!t.columns.includes(e.column)&&(t.columns=[...t.columns,e.column]))}(o);const u=o.data||{},{display:d,nRow:g}=w(o),{visible:m,align:b,colLabels:$,colWidths:y,tableWidth:_,indent:x,groups:v,rowSpans:S,styles:j,spanners:A,cellMap:E,footnotes:k,notes:L,header:M}=function(t){const o=t.data||{},e=t.ops||[],l=p(t),s=l.length?o[l[0]].length:0,c=(t,o)=>{for(const n of e)n.type===t&&o(n)};let a="string"==typeof t.row_group;const u=Array.isArray(t.row_group)?t.row_group:t.row_group?[t.row_group]:[];a||1!==u.length||!1===t.auto_sep||f(o[u[0]])||!o[u[0]]?.some(t=>(t+"").length>20)||(a=!0);const d=new Set;for(const t of u)d.add(t);c("merge",t=>{!1!==t.hide&&t.columns&&t.columns.slice(1).forEach(t=>d.add(t))}),c("hide",t=>(t.columns||[]).forEach(t=>d.add(t)));let g=l.filter(t=>!d.has(t));c("move",t=>{const o=(t.columns||[]).filter(t=>g.includes(t));if(!o.length)return;const n=g.filter(t=>!o.includes(t));if(null==t.after)g=[...o,...n];else{const e=n.indexOf(t.after);e>=0&&(g=[...n.slice(0,e+1),...o,...n.slice(e+1)])}});const m=(t,o,n)=>{const e=g.indexOf(o);e>=0&&(t[e]=n)},w=g.map(t=>f(o[t])?"right":"left");c("align",t=>{for(const o of t.columns||[])m(w,o,t.align)});const b=o=>!1===t.auto_label?o:o.replace(/[._]/g," "),$=g.map(b);let y,_;c("label",t=>{for(const[o,n]of Object.entries(t.labels||{}))m($,o,n)}),c("width",t=>{if(t.table&&(_=t.table),t.widths){y||(y=g.map(()=>""));for(const[o,n]of Object.entries(t.widths))m(y,o,n)}});const x=new Array(s).fill(0);c("indent",t=>{if(t.rows)for(const o of t.rows)x[o-1]=t.level??1});const v=t=>{const o=[];for(let n=0;n<s;){const e=i(t[n]),l=[n+1];for(;++n<s&&i(t[n])===e;)l.push(n+1);o.push({label:e,rows:l})}return o};let S=[];if(a&&u.length&&o[u[0]]){const n=r(t.html_cols,u[0]);S.push(...v(o[u[0]]).map(t=>({...t,raw:n})))}c("row_group",t=>S.push({label:t.label,rows:t.rows})),c("group_order",t=>{if(!S.length)return;const o=[],n=[];for(const n of t.order||[]){const t=S.find(t=>t.label===n);t&&o.push(t)}for(const t of S)o.includes(t)||n.push(t);S=[...o,...n]});const j=[];if(!a&&u.length)for(const t of u){const n=new Array(s).fill(0);for(const e of v(o[t]||[]))n[e.rows[0]-1]=e.rows.length;j.push({col:t,label:h(e,t),spans:n})}const A=e.filter(t=>"style"===t.type);let E=(t.spanners||[]).map(t=>{const o=t.columns.slice().sort((t,o)=>g.indexOf(t)-g.indexOf(o));return{...t,columns:o}});if(t.auto_span){const o="string"==typeof t.auto_span?new RegExp(t.auto_span):/[._]/;E=[...E];for(let t=0;t<g.length;){const n=g[t].match(o);if(!n){t++;continue}const e=g[t].slice(0,n.index);let l=t+1;for(;l<g.length;){const t=g[l].match(o);if(!t||g[l].slice(0,t.index)!==e)break;l++}if(l-t>=2){E.push({label:e,columns:g.slice(t,l)});for(let n=t;n<l;n++){const t=g[n].match(o);t&&($[n]=b(g[n].slice(t.index+t[0].length)))}}t=l}}const k={};for(const t of e){const o=n[t.type];if(!o)continue;const e=o.resolve(t)||{};for(const t of Object.keys(e))k[t]={rnd:o,cfg:e[t]}}return{visible:g,align:w,colLabels:$,colWidths:y,tableWidth:_,indent:x,groups:S,rowSpans:j,styles:A,spanners:E,cellMap:k,footnotes:t.footnotes||[],notes:t.notes||[],header:t.header||{},nRow:s}}(o),O={esc:e,isNum:a,str:i},T=function(t){const o=[],n={};return t.forEach(t=>{null==n[t.text]&&(n[t.text]=o.length+1,o.push(t.text))}),{order:o,idx:n}}(k),H=((t,o)=>(n,e)=>{for(const l of t){const t=l.location;if(t.type!==n)continue;const s=o[l.text];if("title"===n&&t.group===e)return s;if("column_labels"===n&&t.columns.includes(e))return s;if("column_spanners"===n&&t.spanners.includes(e))return s;if("row_groups"===n){if("all"===t.match)return s;if("exact"===t.match&&t.values.includes(e))return s;if("starts_with"===t.match&&e.startsWith(t.value))return s}}return 0})(k,T.idx),R=S.length,D=m.length+R,W=t=>r(o.html_cols,t),q=[`<table class="lt-table"${_?` style="width:${_}"`:""}>`],B=t.LT?.plugins?.interactive&&o.interactive?.pager,N=!o._viewRows&&Array.isArray(B)&&B[0]?B[0]:0,z=(t,o)=>{const n=H(t,o);return n?c(n):""},C=(t,o)=>d[t]?.[o-1]??"",F=(t,o)=>o?` ${t}="${o}"`:"",K=m.map((t,o)=>((0===o&&v.length?"lt-indent ":"")+({right:"al-r",center:"al-c"}[b[o]]||"")).trimEnd()),P=(t,o,n)=>{for(let e=1;e<=g;e++)if(!t||t.includes(e))for(const t of o||m){const o=m.indexOf(t);o>=0&&n(`${e},${o}`,t,e)}},G={},I={},J=(t,o,n,e)=>{t[o]=t[o]?t[o]+e+n:n};for(const t of j)P(t.rows,t.columns?[].concat(t.columns):null,(o,n,e)=>{t.test&&!t.test(u[n][e-1])||(t.css&&J(G,o,t.css,";"),t.class&&J(I,o,t.class," "))});y&&y.some(t=>t)&&(q.push("<colgroup>"),R&&q.push("<col>".repeat(R)),y.forEach(t=>q.push(`<col${F("style",t?`width:${t}`:"")}>`)),q.push("</colgroup>"));const Q=[["title","lt-title"],["subtitle","lt-subtitle"]].filter(([t])=>null!=M[t]&&""!==M[t]).map(([t,o])=>`<div class="${o}">${l(M[t])}${z("title",t)}</div>`);if(Q.length&&q.push('<caption class="lt-caption">',...Q,"</caption>"),q.push("<thead>"),A.length){const t='<th class="lt-spanner-empty"></th>';q.push('<tr class="lt-spanner-row">'),q.push(t.repeat(R));for(let o=0;o<m.length;){const n=A.find(t=>t.columns[0]===m[o]);n?(q.push(`<th colspan="${n.columns.length}" scope="colgroup" class="lt-spanner">${l(n.label)}${z("column_spanners",n.label)}</th>`),o+=n.columns.length):(q.push(t),o++)}q.push("</tr>")}q.push("<tr>");for(const t of S)q.push(`<th scope="col" class="lt-row-group">${l(t.label)}</th>`);m.forEach((t,o)=>q.push(`<th scope="col"${F("class",K[o])}>${l($[o])}${z("column_labels",t)}</th>`)),q.push("</tr></thead>");const U={};for(const t of k){if("body"!==t.location.type)continue;const o=T.idx[t.text];P(t.location.rows,t.location.columns||[],t=>{U[t]=o})}const V=(t,o)=>{q.push("<tr>");for(let n=0;n<S.length;n++){const e=S[n];let l=o?o[n]:null;if(!o){const o=e.spans[t-1],n=(e.spans[t-2]||0)-1;l=o>0?{label:!0,open:o>1}:n>0?{fill:n}:null}l&&(l.label?q.push(`<th scope="row" class="lt-row-group${l.open?" lt-row-open":""}">${s(W(e.col),C(e.col,t))}${z("row_groups",i(u[e.col][t-1]))}</th>`):q.push(`<th class="lt-row-group"${F("rowspan",l.fill>1?l.fill:0)}></th>`))}const n=x[t-1]||0;for(let o=0;o<m.length;o++){const l=`${t},${o}`,r=m[o],a=U[l],f=I[l],p=[K[o],f].filter(Boolean).join(" ");let h=G[l]||"";0===o&&n&&(h=(h?h+";":"")+`padding-left:${n+1}em`);const g=E[r];if(g){const o=[p,g.rnd.cellClass?.(g.cfg)||""].filter(Boolean).join(" ");q.push(`<td${F("class",o)}${F("style",h)}>${g.rnd.cell(g.cfg,u,t,O)}${a?c(a):""}</td>`);continue}const w=i(u[r][t-1]),b=d[r][t-1],$=w!==b?` title="${e(w)}"`:"";q.push(`<td${F("class",p)}${F("style",h)}${$}>${s(W(r),b)}${a?c(a):""}</td>`)}q.push("</tr>")},X=(t,o)=>`<tr class="lt-row-group"><th colspan="${D}" scope="colgroup">${s(o,t)}${z("row_groups",t)}</th></tr>`;if(q.push("<tbody>"),o._viewRows){const t=S.length?(t=>{const o=t.map(()=>[]);for(let n=0;n<S.length;n++){const e=t=>S.slice(0,n+1).map(o=>i(u[o.col][t-1])).join("\0");for(let l=0;l<t.length;){let s=l+1;const r=e(t[l]);for(;s<t.length&&e(t[s])===r;)s++;const c=s-l;o[l][n]={label:!0,open:c>1},c>1&&(o[l+1][n]={fill:c-1}),l=s}}return o})(o._viewRows.filter(t=>"number"==typeof t)):null;let n=0;for(const e of o._viewRows)e&&"object"==typeof e?q.push(X(e.label,e.raw)):V(e,t?t[n++]:null)}else if(v.length){const t={};let o=0;for(const n of v){if(N&&o>=N)break;q.push(X(n.label,n.raw));for(const e of n.rows)if(t[e]=1,V(e),N&&++o>=N)break}for(let n=1;n<=g&&(!N||o<N);n++)t[n]||(V(n),o++)}else{const t=N?Math.min(g,N):g;for(let o=1;o<=t;o++)V(o)}q.push("</tbody>");const Y=m.map(t=>E[t]&&E[t].rnd.foot?.(E[t].cfg,O)||""),Z=Y.some(t=>t);if(T.order.length||L.length||Z){const t=(t,o)=>`<tr class="${t}"><td colspan="${D}">${o}</td></tr>`;q.push('<tfoot class="lt-footer">'),Z&&(q.push('<tr class="lt-plot-foot">'),q.push("<td></td>".repeat(R)),m.forEach((t,o)=>{const n=E[t],e=Y[o]&&n&&n.rnd.cellClass?.(n.cfg)||"",l=[K[o],e].filter(Boolean).join(" ");q.push(`<td${F("class",l)}>${Y[o]}</td>`)}),q.push("</tr>")),T.order.forEach((o,n)=>q.push(t("lt-footnote",`${c(n+1)} ${l(o)}`)));for(const o of L)q.push(t("lt-source-note",l(o)));q.push("</tfoot>")}q.push("</table>"),o._cols=m,o._display=d,o._groups=v.length?v:null,o._indent=x.some(t=>t)?x:null,o._rowspan=S.length?S.map(t=>t.col):null;const tt=o.wrap||{},ot=["lt-wrap"].concat(tt.class||[]).join(" "),nt=Object.keys(tt).filter(t=>"class"!==t).map(t=>F(t,e(tt[t]))).join("");return`<div${F("class",ot)}${nt}>${q.join("")}</div>`}const $=t.LT?.plugins||{},y=t.LT?.onMount||[],_=(t,o)=>{t._ltSpec=o;const n=t.tHead&&[...t.tHead.rows].pop(),e=(o._rowspan||[]).length;if(n){const l=t._ltHead={};(o._cols||[]).forEach((t,o)=>l[t]=n.cells[e+o])}return(t=>{const o=(t,o)=>{t.altKey&&o.classList.toggle("lt-raw")};t.onclick=n=>{1===n.detail&&o(n,t)},t.ondblclick=n=>{o(n,t.ownerDocument.documentElement)}})(t),y.forEach(n=>n(t,o)),t},x=(t,n)=>{t.insertAdjacentHTML("afterend",b(n)),_(o(t.nextElementSibling,"table"),n)},v={push:t=>x(t.s,t.d)};(t.LT?.q||[]).forEach(v.push),t.LT={build:t=>x(document.currentScript,t),render:(t,n)=>(t.innerHTML=b(n),_(o(t,"table"),n)),refresh:t=>{const n=t?._ltSpec,e=t?.closest(".lt-wrap");if(!n||!e)return;e.insertAdjacentHTML("afterend",b(n));const l=e.nextElementSibling;return e.remove(),_(o(l,"table"),n)},buildHtml:b,plugins:$,onMount:y,cells:n,q:v}})(window);
-</script>
+})</script>
 </div>
 <div class="section level3">
 <h3 id="interpreting-the-boundaries">Interpreting the boundaries<a class="anchor" aria-label="anchor" href="#interpreting-the-boundaries"></a>
@@ -366,7 +911,7 @@ th,td{padding:5px}.lt-wrap{overflow-x:auto}.lt-table{--bg:4px solid transparent;
 <p>The design has five analyses at calendar times of 12, 24, 36, 48, and
 60 months. At each analysis, the test statistic (Z-value) is compared
 against three boundaries:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bounds</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  Analysis <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="va">x8</span><span class="op">$</span><span class="va">k</span>,</span>
 <span>  Month <span class="op">=</span> <span class="va">x8</span><span class="op">$</span><span class="cn">T</span>,</span>
@@ -400,7 +945,7 @@ for efficacy (reject <span class="math inline">\(H_0\)</span>).</li>
 <li>If futility bound <span class="math inline">\(&lt; Z \leq\)</span>
 efficacy bound: Continue the trial.</li>
 <li>If harm bound <span class="math inline">\(&lt; Z \leq\)</span>
-futility bound: Stop for futility.</li>
+futility bound: Consider stopping for futility.</li>
 <li>If <span class="math inline">\(Z \leq\)</span> harm bound: Stop for
 harm.</li>
 </ul>
@@ -424,7 +969,7 @@ comparison, we also show harm crossing when futility is ignored and the
 cumulative harm spending target. The target is defined under <span class="math inline">\(H_0\)</span> only; under <span class="math inline">\(H_1\)</span>, the no-futility column describes a
 hypothetical procedure, not a spending target or an actual stopping
 probability.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">harm_no_futility</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gsProbability.html">gsProbability</a></span><span class="op">(</span></span>
 <span>  k <span class="op">=</span> <span class="va">x8</span><span class="op">$</span><span class="va">k</span>, theta <span class="op">=</span> <span class="va">x8</span><span class="op">$</span><span class="va">theta</span>, n.I <span class="op">=</span> <span class="va">x8</span><span class="op">$</span><span class="va">n.I</span>,</span>
 <span>  a <span class="op">=</span> <span class="va">x8</span><span class="op">$</span><span class="va">harm</span><span class="op">$</span><span class="va">bound</span>, b <span class="op">=</span> <span class="va">x8</span><span class="op">$</span><span class="va">upper</span><span class="op">$</span><span class="va">bound</span></span>
@@ -511,7 +1056,7 @@ still included.</p>
 at IA1, and tests futility only at IA1. It uses the new harm defaults.
 We compare the target spending, harm crossing without futility, and
 actual harm stopping:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">xh</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gsDesign.html">gsDesign</a></span><span class="op">(</span></span>
 <span>  test.type <span class="op">=</span> <span class="fl">8</span>, timing <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.5</span>, <span class="fl">.75</span><span class="op">)</span>,</span>
 <span>  testUpper <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="cn">TRUE</span>, <span class="cn">TRUE</span><span class="op">)</span>,</span>
@@ -582,7 +1127,7 @@ the design’s probability arrays.</p>
 <p>To inspect calibration separately, request the optional
 <code>P(Cross, no futility)</code> rows by omitting
 <code>"No futility"</code> from <code>exclude</code>:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/gsBoundSummary.html">gsBoundSummary</a></span><span class="op">(</span></span>
 <span>  <span class="va">xh</span>, exclude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"B-value"</span>, <span class="st">"Spending"</span>, <span class="st">"CP"</span>, <span class="st">"CP H1"</span>, <span class="st">"PP"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -644,7 +1189,7 @@ even though it was ignored for harm calibration.</p>
 <p>The default plot shows Z-value boundaries at each analysis. Three
 boundaries are displayed: efficacy (upper), futility (lower), and harm
 (below futility).</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">x8</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
 <img src="HarmBound_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="Z-value boundaries for non-binding harm bound design" width="80%"><p class="caption">
@@ -670,7 +1215,7 @@ futility-only, and harm outcomes add without double counting. When the
 underlying treatment effect favors control, the high probability of
 crossing the harm bound indicates that the harm bound is sensitive and
 serves its intended purpose.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">x8</span>, plottype <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
 <img src="HarmBound_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="Boundary crossing probabilities for non-binding harm bound design" width="80%"><p class="caption">
@@ -684,7 +1229,7 @@ Boundary crossing probabilities for non-binding harm bound design
 <p>The effect size plot (<code>plottype = 3</code>) shows the
 approximate treatment effect at each boundary. For survival designs,
 this is expressed as the approximate hazard ratio at the boundary.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">x8</span>, plottype <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
 <img src="HarmBound_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="Approximate treatment effect at boundaries" width="80%"><p class="caption">
@@ -699,7 +1244,7 @@ Approximate treatment effect at boundaries
 three spending functions: <span class="math inline">\(\alpha\)</span>
 (efficacy), <span class="math inline">\(\beta\)</span> (futility), and
 harm.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">x8</span>, plottype <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
 <img src="HarmBound_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="Spending functions for non-binding harm bound design" width="80%"><p class="caption">
@@ -719,7 +1264,7 @@ for visual assessment of treatment effect trends across interim
 analyses: departures from linearity may suggest non-proportional hazards
 or other changes in treatment effect over time. Three boundary lines are
 shown: efficacy, futility, and harm.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">x8</span>, plottype <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
 <img src="HarmBound_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="B-values at boundaries" width="80%"><p class="caption">
@@ -744,7 +1289,7 @@ but at the cost of inflated Type I error if the stopping rule is not
 strictly followed.</p>
 <p>We first create a binding design with <span class="math inline">\(\alpha = 0.0125\)</span> to compare with the
 non-binding design above:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x7</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gsSurvCalendar.html">gsSurvCalendar</a></span><span class="op">(</span></span>
 <span>  test.type <span class="op">=</span> <span class="fl">7</span>,</span>
 <span>  alpha <span class="op">=</span> <span class="fl">0.0125</span>,</span>
@@ -762,7 +1307,7 @@ non-binding design above:</p>
 <div class="section level3">
 <h3 id="comparing-binding-and-non-binding">Comparing binding and non-binding<a class="anchor" aria-label="anchor" href="#comparing-binding-and-non-binding"></a>
 </h3>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  Bound <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Efficacy"</span>, <span class="st">"Futility"</span>, <span class="st">"Harm"</span><span class="op">)</span>,</span>
 <span>  `Binding (type 7)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -797,7 +1342,7 @@ non-binding design above:</p>
 for <code>test.type = 7</code> (639) is also slightly smaller than for
 <code>test.type = 8</code> (657), reflecting the assumption that the
 trial will stop at the lower bounds.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/gsBoundSummary.html">gsBoundSummary</a></span><span class="op">(</span><span class="va">x7</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_header.html" class="external-link">lt_header</a></span><span class="op">(</span><span class="st">"Binding design: boundary summary"</span><span class="op">)</span></span></code></pre></div>
@@ -829,7 +1374,7 @@ that analysis, including cumulative crossing probability, is
 <code>NA</code>. Here we show the non-binding design (<code>x8</code>)
 with efficacy bounds for both <span class="math inline">\(\alpha =
 0.0125\)</span> (the design level) and <span class="math inline">\(\alpha = 0.025\)</span>:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/gsBoundSummary.html">gsBoundSummary</a></span><span class="op">(</span><span class="va">x8</span>, alpha <span class="op">=</span> <span class="fl">0.025</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_header.html" class="external-link">lt_header</a></span><span class="op">(</span><span class="st">"Non-binding design: efficacy bounds at alternate alpha levels"</span><span class="op">)</span></span></code></pre></div>
@@ -852,208 +1397,6 @@ with efficacy bounds for both <span class="math inline">\(\alpha =
 non-binding. They are not supported for <code>test.type = 7</code>: a
 binding harm or futility bound is outside the non-binding sequential
 p-value framework used for Maurer–Bretz graphical multiple testing.</p>
-</div>
-</div>
-<div class="section level2">
-<h2 id="sparse-event-mortality-monitoring">Sparse-event mortality monitoring<a class="anchor" aria-label="anchor" href="#sparse-event-mortality-monitoring"></a>
-</h2>
-<div class="section level3">
-<h3 id="a-harm-bound-without-a-separate-futility-bound">A harm bound without a separate futility bound<a class="anchor" aria-label="anchor" href="#a-harm-bound-without-a-separate-futility-bound"></a>
-</h3>
-<p>Consider a randomized trial with a primary efficacy endpoint other
-than OS, such as progression-free survival, and relatively few expected
-deaths. A prespecified mortality harm signal can be useful without
-requiring a separate rule for stopping because OS benefit appears
-unlikely. This is a hypothetical illustration, not an FDA-specified
-disease scenario or recommended protocol.</p>
-<p>Use <code>test.type = 6</code>: its lower Z-bound spends under the
-null hypothesis and is <strong>non-binding for efficacy Type I
-error</strong>. Here we interpret that lower bound as harm; there is no
-additional beta spending futility bound. For type 6 the inputs are
-<code>astar = 0.1</code> and <code>sfl = sfLDPocock</code>,
-<strong>not</strong> <code>sfharm</code>. They must be supplied
-explicitly: type 6 retains its general-purpose defaults of
-<code>astar = 1 - alpha</code> (selected by input 0) and HSD lower
-spending. The lower boundary is stored in <code>lower</code>, even if a
-generic summary labels it as futility. Its clinical interpretation in
-this example is harm.</p>
-<p>We plan analyses at 6, 23, and 40 total deaths, with 1:1
-randomization, enrollment of 100 participants per month for 16 months,
-no dropout, and a constant control mortality hazard of 0.001 per month.
-An HR of 0.8 is used only as a planning scenario for the expected timing
-and power, not as evidence of mortality benefit.
-<code><a href="../reference/gsSurvPower.html">gsSurvPower()</a></code> evaluates this fixed event schedule; it does
-not increase the event target to obtain 90% OS power.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sparse</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gsSurvPower.html">gsSurvPower</a></span><span class="op">(</span></span>
-<span>  k <span class="op">=</span> <span class="fl">3</span>, test.type <span class="op">=</span> <span class="fl">6</span>,</span>
-<span>  alpha <span class="op">=</span> <span class="fl">.025</span>, sided <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  astar <span class="op">=</span> <span class="fl">.1</span>, sfl <span class="op">=</span> <span class="va">sfLDPocock</span>,</span>
-<span>  targetEvents <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">23</span>, <span class="fl">40</span><span class="op">)</span>,</span>
-<span>  lambdaC <span class="op">=</span> <span class="fl">.001</span>, hr <span class="op">=</span> <span class="fl">.8</span>, hr0 <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  gamma <span class="op">=</span> <span class="fl">100</span>, R <span class="op">=</span> <span class="fl">16</span>, ratio <span class="op">=</span> <span class="fl">1</span>, eta <span class="op">=</span> <span class="fl">0</span></span>
-<span><span class="op">)</span></span>
-<span><span class="co"># Use the planned final event count as the explicit spending denominator.</span></span>
-<span><span class="va">event_fraction</span> <span class="op">&lt;-</span> <span class="va">sparse</span><span class="op">$</span><span class="va">n.I</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">sparse</span><span class="op">$</span><span class="va">n.I</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">sparse_exact</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/toBinomialExact.html">toBinomialExact</a></span><span class="op">(</span></span>
-<span>  <span class="va">sparse</span>, usTime <span class="op">=</span> <span class="va">event_fraction</span>, lsTime <span class="op">=</span> <span class="va">event_fraction</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p>The example retains an OS efficacy boundary to illustrate non-binding
-harm monitoring alongside an alpha-controlled efficacy test. It does not
-allocate alpha to another primary endpoint or supply a multiple endpoint
-testing strategy. If OS is solely a safety endpoint, the efficacy
-stopping rules and operating characteristics should be specified
-accordingly rather than claiming an OS efficacy objective that the trial
-does not have.</p>
-</div>
-<div class="section level3">
-<h3 id="integer-death-count-boundaries">Integer death count boundaries<a class="anchor" aria-label="anchor" href="#integer-death-count-boundaries"></a>
-</h3>
-<p>In the exact binomial representation the direction reverses: a high
-count of experimental arm deaths signals harm. <code>upper$bound</code>
-is therefore the harm cutoff, while <code>lower$bound</code> is the
-efficacy cutoff. The probabilities account for stopping at any earlier
-active boundary.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  `Total deaths` <span class="op">=</span> <span class="va">sparse_exact</span><span class="op">$</span><span class="va">n.I</span>,</span>
-<span>  `Experimental deaths for harm (at least)` <span class="op">=</span> <span class="va">sparse_exact</span><span class="op">$</span><span class="va">upper</span><span class="op">$</span><span class="va">bound</span>,</span>
-<span>  `Cumulative harm probability under HR=1` <span class="op">=</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum</a></span><span class="op">(</span><span class="va">sparse_exact</span><span class="op">$</span><span class="va">upper</span><span class="op">$</span><span class="va">prob</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_format.html" class="external-link">lt_format</a></span><span class="op">(</span>columns <span class="op">=</span> <span class="fl">3</span>, decimals <span class="op">=</span> <span class="fl">4</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_header.html" class="external-link">lt_header</a></span><span class="op">(</span><span class="st">"Exact harm boundaries and cumulative null crossing probabilities"</span><span class="op">)</span></span></code></pre></div>
-<script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
-{
-  "data": {
-    "Total deaths": [6, 23, 40],
-    "Experimental deaths for harm (at least)": [6, 16, 26],
-    "Cumulative harm probability under HR=1": [0.015625, 0.0572803020477295, 0.0778019226836476]
-  },
-  "ops": [
-    {
-      "type": "fmt_number",
-      "columns": ["Cumulative harm probability under HR=1"],
-      "decimals": 4
-    }
-  ],
-  "header": {
-    "title": "Exact harm boundaries and cumulative null crossing probabilities"
-  }
-}
-})</script><div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span></span>
-<span><span class="co"># Efficacy Type I error is evaluated ignoring the non-binding harm boundary.</span></span>
-<span><span class="va">efficacy_without_harm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gsBinomialExact.html">gsBinomialExact</a></span><span class="op">(</span></span>
-<span>  k <span class="op">=</span> <span class="va">sparse_exact</span><span class="op">$</span><span class="va">k</span>, theta <span class="op">=</span> <span class="fl">.5</span>, n.I <span class="op">=</span> <span class="va">sparse_exact</span><span class="op">$</span><span class="va">n.I</span>,</span>
-<span>  a <span class="op">=</span> <span class="va">sparse_exact</span><span class="op">$</span><span class="va">lower</span><span class="op">$</span><span class="va">bound</span>, b <span class="op">=</span> <span class="va">sparse_exact</span><span class="op">$</span><span class="va">n.I</span> <span class="op">+</span> <span class="fl">1L</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">efficacy_without_harm</span><span class="op">$</span><span class="va">lower</span><span class="op">$</span><span class="va">prob</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="va">sparse</span><span class="op">$</span><span class="va">alpha</span> <span class="op">+</span> <span class="fl">1e-10</span><span class="op">)</span></span></code></pre></div>
-<p>At the first look, a signal requires all six deaths to be in the
-experimental arm. At later looks the cumulative cutoff is applied only
-if no earlier stopping boundary has been crossed. The total null harm
-crossing probability is 7.8%, below the 10% target because only integer
-death counts are available. The efficacy Type I error without harm
-stopping is 1.96%, below 2.5%.</p>
-</div>
-<div class="section level3">
-<h3 id="sensitivity-to-excess-mortality">Sensitivity to excess mortality<a class="anchor" aria-label="anchor" href="#sensitivity-to-excess-mortality"></a>
-</h3>
-<p>For balanced exposure and uncommon events, approximate the
-probability that a death is in the experimental arm by <span class="math inline">\(p = HR/(1 + HR)\)</span>, where <span class="math inline">\(HR = \lambda_E/\lambda_C\)</span>. More generally
-the corresponding conditional Poisson model uses <span class="math inline">\(p = HR\,r/(1 + HR\,r)\)</span> with exposure ratio
-<span class="math inline">\(r\)</span>. The recursion below is exact for
-independent binomial event increments with constant <span class="math inline">\(p\)</span>, <strong>not automatically exact for
-arbitrary censored survival data</strong>. Risk set imbalance,
-differential censoring, or changing hazards can invalidate the simple
-mapping from randomization ratio and HR. Such settings need appropriate
-survival model calculations or simulation.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">harm_hr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1.25</span>, <span class="fl">1.5</span>, <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="va">harm_oc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gsBinomialExact.html">gsBinomialExact</a></span><span class="op">(</span></span>
-<span>  k <span class="op">=</span> <span class="va">sparse_exact</span><span class="op">$</span><span class="va">k</span>, theta <span class="op">=</span> <span class="va">harm_hr</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">harm_hr</span><span class="op">)</span>,</span>
-<span>  n.I <span class="op">=</span> <span class="va">sparse_exact</span><span class="op">$</span><span class="va">n.I</span>,</span>
-<span>  a <span class="op">=</span> <span class="va">sparse_exact</span><span class="op">$</span><span class="va">lower</span><span class="op">$</span><span class="va">bound</span>, b <span class="op">=</span> <span class="va">sparse_exact</span><span class="op">$</span><span class="va">upper</span><span class="op">$</span><span class="va">bound</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  `True mortality HR` <span class="op">=</span> <span class="va">harm_hr</span>,</span>
-<span>  `Probability of a harm signal` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="va">harm_oc</span><span class="op">$</span><span class="va">upper</span><span class="op">$</span><span class="va">prob</span><span class="op">)</span>,</span>
-<span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_format.html" class="external-link">lt_format</a></span><span class="op">(</span>columns <span class="op">=</span> <span class="fl">2</span>, decimals <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_header.html" class="external-link">lt_header</a></span><span class="op">(</span><span class="st">"Probability of a harm signal by mortality hazard ratio"</span><span class="op">)</span></span></code></pre></div>
-<script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
-{
-  "data": {
-    "True mortality HR": [1, 1.25, 1.5, 2],
-    "Probability of a harm signal": [0.0778019226836476, 0.210055484641085, 0.387533755062264, 0.707559461726862]
-  },
-  "ops": [
-    {
-      "type": "fmt_number",
-      "columns": ["Probability of a harm signal"],
-      "decimals": 3
-    }
-  ],
-  "header": {
-    "title": "Probability of a harm signal by mortality hazard ratio"
-  }
-}
-})</script><p>Even at HR = 1.5, the chance of a signal is only 38.8% in this
-example. Failure to cross the boundary therefore cannot establish that a
-clinically important mortality increase has been excluded. Increasing
-harm spending can improve sensitivity, but also increases false signals;
-it cannot replace information from additional deaths and follow-up. A
-non-binding designation concerns efficacy alpha calculations, not the
-clinical importance of reviewing a signal.</p>
-</div>
-<div class="section level3">
-<h3 id="detecting-harm-versus-ruling-out-harm">Detecting harm versus ruling out harm<a class="anchor" aria-label="anchor" href="#detecting-harm-versus-ruling-out-harm"></a>
-</h3>
-<p>A harm monitoring test asks whether data provide evidence of excess
-mortality relative to HR = 1. A reassurance objective instead asks
-whether the data can exclude a prespecified unacceptable HR, such as
-1.5. The latter value is an illustration, not a universal safety margin.
-One approach is to require an appropriately constructed upper confidence
-bound to fall below that margin.</p>
-<p>To illustrate the lack of precision, suppose a <strong>single fixed
-analysis</strong> has 20 deaths in each arm. Under the same binomial
-model, transform a one-sided 95% upper bound for the experimental share
-into an upper HR bound:</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p_upper</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/binom.test.html" class="external-link">binom.test</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">40</span>, alternative <span class="op">=</span> <span class="st">"less"</span>, conf.level <span class="op">=</span> <span class="fl">.95</span><span class="op">)</span><span class="op">$</span><span class="va">conf.int</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
-<span><span class="va">hr_upper</span> <span class="op">&lt;-</span> <span class="va">p_upper</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">p_upper</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  `Experimental deaths` <span class="op">=</span> <span class="fl">20</span>, `Control deaths` <span class="op">=</span> <span class="fl">20</span>,</span>
-<span>  `One-sided 95% upper HR bound` <span class="op">=</span> <span class="va">hr_upper</span>,</span>
-<span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_format.html" class="external-link">lt_format</a></span><span class="op">(</span>columns <span class="op">=</span> <span class="fl">3</span>, decimals <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_header.html" class="external-link">lt_header</a></span><span class="op">(</span><span class="st">"Mortality precision at a single fixed analysis"</span><span class="op">)</span></span></code></pre></div>
-<script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
-{
-  "data": {
-    "Experimental deaths": [20],
-    "Control deaths": [20],
-    "One-sided 95% upper HR bound": [1.76937994082888]
-  },
-  "ops": [
-    {
-      "type": "fmt_number",
-      "columns": ["One-sided 95% upper HR bound"],
-      "decimals": 2
-    }
-  ],
-  "header": {
-    "title": "Mortality precision at a single fixed analysis"
-  }
-}
-})</script><p>Despite a balanced observed count, this upper bound exceeds 1.5. This
-is a fixed analysis precision illustration, <strong>not a sequentially
-adjusted interval</strong> for the monitored trial. Repeated or
-stopping-selected reassurance assessments require an interval or test
-valid for that monitoring plan. A vignette example must not turn “no
-harm signal” into a claim of safety: the harm margin, precision, event
-target, follow-up, and operating characteristics for ruling out harm all
-need their own justification.</p>
 </div>
 </div>
 <div class="section level2">
@@ -1100,7 +1443,7 @@ a false harm signal under the null. It does not mean increasing futility
 spending (<code>beta</code>), which has a different purpose and is
 calibrated under the design alternative. Inspect the actual thresholds
 for the intended timing and number of analyses. For example:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">harm_nominal</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">k</span>, <span class="va">astar</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gsDesign.html">gsDesign</a></span><span class="op">(</span>k <span class="op">=</span> <span class="va">k</span>, test.type <span class="op">=</span> <span class="fl">8</span>, astar <span class="op">=</span> <span class="va">astar</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -1228,6 +1571,22 @@ monitoring, but other approaches may also be considered.</p>
 <h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <div id="refs" class="references csl-bib-body hanging-indent">
+<div id="ref-ChanBohidar" class="csl-entry">
+Chan, Ivan SF, and Norman R Bohidar. 1998. <span>“Exact Power and Sample
+Size for Vaccine Efficacy Studies.”</span> <em>Communications in
+Statistics-Theory and Methods</em> 27 (6): 1305–22.
+</div>
+<div id="ref-CoeTamhane1993" class="csl-entry">
+Coe, Paul R., and Ajit C. Tamhane. 1993. <span>“Exact Repeated
+Confidence Intervals for <span>Bernoulli</span> Parameters in a Group
+Sequential Clinical Trial.”</span> <em>Controlled Clinical Trials</em>
+14 (1): 19–29.
+</div>
+<div id="ref-JennisonTurnbull1984" class="csl-entry">
+Jennison, Christopher, and Bruce W. Turnbull. 1984. <span>“Repeated
+Confidence Intervals for Group Sequential Clinical Trials.”</span>
+<em>Controlled Clinical Trials</em> 5 (1): 33–45.
+</div>
 <div id="ref-PLWBook" class="csl-entry">
 Proschan, Michael A., K. K. Gordon Lan, and Janet Turk Wittes. 2006.
 <em>Statistical Monitoring of Clinical Trials: A Unified Approach</em>.

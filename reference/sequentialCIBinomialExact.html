@@ -91,7 +91,11 @@ intersecting the exact repeated confidence intervals through that analysis.</p>
 <span>  x <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  conf.level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  tol <span class="op">=</span> <span class="fl">1e-08</span>,</span>
-<span>  maxiter <span class="op">=</span> <span class="fl">100</span></span>
+<span>  maxiter <span class="op">=</span> <span class="fl">100</span>,</span>
+<span>  usTime <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  finalReview <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  sfu <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  sfupar <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -105,13 +109,15 @@ intersecting the exact repeated confidence intervals through that analysis.</p>
 
 
 <dt id="arg-n-i">n.I<a class="anchor" aria-label="anchor" href="#arg-n-i"></a></dt>
-<dd><p>Increasing integer total event counts at completed analyses. If
-<code>NULL</code>, planned integer event counts from <code>toInteger(gsD)</code> are
-used.</p></dd>
+<dd><p>Non-decreasing non-negative integer total event counts at
+completed reviews. Zero events and unchanged counts between reviews are
+allowed. If <code>NULL</code>, planned integer event counts from
+<code>toInteger(gsD)</code> are used.</p></dd>
 
 
 <dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>Integer experimental arm event counts at the analyses in
+<dd><p>Integer experimental arm event counts at the reviews in
+<code>n.I</code>. These must be non-decreasing and cannot increase by more than
 <code>n.I</code>.</p></dd>
 
 
@@ -120,12 +126,43 @@ used.</p></dd>
 
 
 <dt id="arg-tol">tol<a class="anchor" aria-label="anchor" href="#arg-tol"></a></dt>
-<dd><p>Absolute tolerance for bisection on the conditional binomial
-event probability scale.</p></dd>
+<dd><p>Absolute tolerance on the conditional binomial event
+probability scale for locating each change in the exact bounds.</p></dd>
 
 
 <dt id="arg-maxiter">maxiter<a class="anchor" aria-label="anchor" href="#arg-maxiter"></a></dt>
-<dd><p>Maximum bisection iterations for each confidence limit.</p></dd>
+<dd><p>Maximum bisection iterations for locating each change in the
+exact bounds.</p></dd>
+
+
+<dt id="arg-ustime">usTime<a class="anchor" aria-label="anchor" href="#arg-ustime"></a></dt>
+<dd><p>Optional non-decreasing spending times (length of <code>n.I</code>)
+in \([0, 1]\) (larger values are set to 1) for the inference spending
+function, for example elapsed calendar time over the planned final
+calendar time. If <code>NULL</code> (default), spending uses
+<code>min(n.I / planned final events, 1)</code>, where planned final events are
+<code>gsD$maxn.IPlan</code> if available, otherwise <code>max(gsD$n.I)</code>. Use
+the original planned denominator, never a realized future final count or
+time.</p></dd>
+
+
+<dt id="arg-finalreview">finalReview<a class="anchor" aria-label="anchor" href="#arg-finalreview"></a></dt>
+<dd><p>Optional integer index of the scheduled final review.
+Spending time is set to 1 at that review and any later ones, so the
+remaining spending is a target there; discreteness can leave achieved
+spending below it. Only the scheduled final review triggers this: neither
+the last supplied review nor an earlier boundary crossing does, and
+earlier spending is unchanged. This is the analog of <code>maxSpend</code> in
+<code><a href="toBinomialExact.html">toBinomialExact</a></code>. If <code>NULL</code> (default), no override is
+applied.</p></dd>
+
+
+<dt id="arg-sfu-sfupar">sfu, sfupar<a class="anchor" aria-label="anchor" href="#arg-sfu-sfupar"></a></dt>
+<dd><p>Optional spending function and parameter used for both
+confidence interval tails, replacing <code>gsD$upper$sf</code> and
+<code>gsD$upper$param</code> without modifying <code>gsD</code>. For example,
+<code>sfu = sfLDPocock</code> gives Pocock spending. If <code>sfu</code> is given
+without <code>sfupar</code>, the parameter is <code>NULL</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

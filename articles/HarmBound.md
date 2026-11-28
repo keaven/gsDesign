@@ -10,10 +10,13 @@ survival relative to control. This article demonstrates how the
 **gsDesign** package supports group sequential designs with three
 boundaries: an **efficacy** (upper) bound, a **futility** (lower) bound,
 and a **harm** bound, using `test.type = 7` (binding) and
-`test.type = 8` (non-binding). For sparse mortality data without a
-separate futility rule, the section [Sparse-event mortality
-monitoring](#sparse-event-mortality-monitoring) uses `test.type = 6` and
-exact binomial boundary calculations.
+`test.type = 8` (non-binding). The section [Fixed-size overall survival
+harm monitoring](#sparse-event-mortality-monitoring) comes first: it
+uses `test.type = 6` (harm without a separate futility rule), then
+`test.type = 8` (adding optional non-binding futility), exact binomial
+boundary calculations, and exact repeated confidence intervals with
+event-based or calendar-based spending. The later sections describe the
+general three-boundary framework.
 
 ### Regulatory context: FDA guidance on OS monitoring in oncology
 
@@ -46,9 +49,9 @@ use — a principled, straightforward extension of the widely used group
 sequential spending function framework. While we believe this approach
 is understandable, useful, and flexible, other methods for monitoring
 potential harm may also be considered. However, there are limitations
-with this approach. The first example has higher mortality risk than
-many cases. The later sparse-event example examines what the approach
-can and cannot establish when deaths are uncommon.
+with this approach. The fixed-size example that follows examines what
+the approach can and cannot establish when deaths are uncommon. The
+later general examples have higher mortality risk than many cases.
 
 ### Design framework overview
 
@@ -57,9 +60,9 @@ In a standard two-sided asymmetric group sequential design
 
 - **Efficacy (upper) bound**: Reject \\H_0\\ if the test statistic
   exceeds this boundary (evidence of treatment benefit).
-- **Futility (lower) bound**: Stop for futility if the test statistic
-  falls below this boundary (insufficient evidence of treatment
-  benefit).
+- **Futility (lower) bound**: Consider stopping for futility if the test
+  statistic falls below this boundary (insufficient evidence of
+  treatment benefit).
 
 The harm bound extension (`test.type = 7` or `8`) adds a third boundary:
 
@@ -72,7 +75,7 @@ are four possible outcomes:
 1.  **Cross the efficacy bound** (above): Stop for efficacy.
 2.  **Between the efficacy and futility bounds**: Continue the trial.
 3.  **Cross the futility bound but not the harm bound** (between
-    futility and harm): Stop for futility.
+    futility and harm): Consider stopping for futility.
 4.  **Cross the harm bound** (below): Stop for harm.
 
 The harm bound is intended to flag sufficiently small observed p-values
@@ -81,6 +84,439 @@ schedule and spending specification; it is not a fixed p-value cutoff at
 every look. That is, the harm bound flags evidence that the experimental
 treatment may be *worsening* survival — a negative treatment effect on
 the log hazard ratio scale.
+
+## Fixed-size overall survival harm monitoring
+
+This section leads with a fixed-size design that has a planned number of
+deaths and sparse events: type 6 without a separate futility rule,
+followed by type 8 with optional non-binding futility. It then shows how
+exact repeated confidence intervals can be computed with an overall
+survival (OS) event clock or a calendar clock. The scenarios are
+hypothetical and the results are bounded to unstratified
+proportional-hazards monitoring.
+
+### Type 6: a harm bound without a separate futility bound
+
+Consider a randomized trial with a primary efficacy endpoint other than
+OS, such as progression-free survival, and relatively few expected
+deaths. A prespecified mortality harm signal can be useful without
+requiring a separate rule for stopping because OS benefit appears
+unlikely. This is a hypothetical illustration, not an FDA-specified
+disease scenario or recommended protocol.
+
+Use `test.type = 6`: its lower Z-bound spends under the null hypothesis
+and is **non-binding for efficacy Type I error**. Here we interpret that
+lower bound as harm; there is no additional beta spending futility
+bound. For type 6 the inputs are `astar = 0.1` and `sfl = sfLDPocock`,
+**not** `sfharm`. The default `astar` is already 0.1, but `sfl` must be
+supplied explicitly because type 6 retains its general-purpose HSD lower
+spending default. We specify both for clarity. The lower boundary is
+stored in `lower`, even if a generic summary labels it as futility. Its
+clinical interpretation in this example is harm.
+
+We plan analyses at 6, 23, and 40 total deaths, with 1:1 randomization,
+enrollment of 100 participants per month for 16 months, no dropout, and
+a constant control mortality hazard of 0.001 per month. An HR of 0.8 is
+used only as a planning scenario for the expected timing and power, not
+as evidence of mortality benefit.
+[`gsSurvPower()`](https://keaven.github.io/gsDesign/reference/gsSurvPower.md)
+evaluates this fixed event schedule; it does not increase the event
+target to obtain 90% OS power.
+
+``` r
+
+sparse <- gsSurvPower(
+  k = 3, test.type = 6,
+  alpha = .025, sided = 1,
+  astar = .1, sfl = sfLDPocock,
+  targetEvents = c(6, 23, 40),
+  lambdaC = .001, hr = .8, hr0 = 1,
+  gamma = 100, R = 16, ratio = 1, eta = 0
+)
+# Use the planned final event count as the explicit spending denominator.
+event_fraction <- sparse$n.I / tail(sparse$n.I, 1)
+sparse_exact <- toBinomialExact(
+  sparse, usTime = event_fraction, lsTime = event_fraction
+)
+```
+
+The example retains an OS efficacy boundary to illustrate non-binding
+harm monitoring alongside an alpha-controlled efficacy test. It does not
+allocate alpha to another primary endpoint or supply a multiple endpoint
+testing strategy. If OS is solely a safety endpoint, the efficacy
+stopping rules and operating characteristics should be specified
+accordingly rather than claiming an OS efficacy objective that the trial
+does not have.
+
+### Integer death count boundaries
+
+In the exact binomial representation the direction reverses: a high
+count of experimental arm deaths signals harm. `upper$bound` is
+therefore the harm cutoff, while `lower$bound` is the efficacy cutoff.
+The probabilities account for stopping at any earlier active boundary.
+
+``` r
+
+approx_hr <- function(x, n) ifelse(x >= 0 & x <= n, x / (n - x), NA_real_)
+data.frame(
+  `Total deaths` = sparse_exact$n.I,
+  `Experimental deaths for harm (at least)` = sparse_exact$upper$bound,
+  `Approximate HR at harm cutoff` =
+    approx_hr(sparse_exact$upper$bound, sparse_exact$n.I),
+  `Cumulative harm probability under HR=1` =
+    cumsum(sparse_exact$upper$prob[, 1]),
+  `Experimental deaths for efficacy (at most)` = sparse_exact$lower$bound,
+  `Approximate HR at efficacy cutoff` =
+    approx_hr(sparse_exact$lower$bound, sparse_exact$n.I),
+  check.names = FALSE
+) |> lt() |> lt_format(columns = c(3, 4, 6), decimals = 3) |>
+  lt_header("Exact boundaries, approximate hazard ratios and null harm crossing probabilities")
+```
+
+``` r
+
+
+# Efficacy Type I error is evaluated ignoring the non-binding harm boundary.
+efficacy_without_harm <- gsBinomialExact(
+  k = sparse_exact$k, theta = .5, n.I = sparse_exact$n.I,
+  a = sparse_exact$lower$bound, b = sparse_exact$n.I + 1L
+)
+stopifnot(sum(efficacy_without_harm$lower$prob) <= sparse$alpha + 1e-10)
+```
+
+The approximate hazard ratios are \\x/(n - x)\\ for \\x\\ experimental
+arm deaths among \\n\\ total deaths with 1:1 randomization (`NA` where
+no efficacy cutoff is available, and infinite where all deaths must be
+experimental). They summarize the event proportion cutoffs on a survival
+scale; they are not confidence limits. For
+`plot(sparse_exact, plottype = 3)`, the display is on the event
+proportion scale, so transform with \\HR = p/(1 - p)\\ (for 1:1
+randomization) before interpreting it as a hazard ratio.
+
+At the first look, a signal requires all six deaths to be in the
+experimental arm. At later looks the cumulative cutoff is applied only
+if no earlier stopping boundary has been crossed. The total null harm
+crossing probability is 7.8%, below the 10% target because only integer
+death counts are available. The efficacy Type I error without harm
+stopping is 1.96%, below 2.5%.
+
+### Adding optional non-binding futility (type 8)
+
+The same fixed event schedule can add an interim futility rule that does
+not apply at the final analysis. Here futility spending is
+Hwang–Shih–DeCani with parameter \\-2\\ and is calibrated at the
+planning HR of 0.8. Because only 40 deaths are planned, achieved
+\\\beta\\ is large (about 0.9), so the rule mainly illustrates the
+stopping and calibration mechanics rather than a recommended trial
+design.
+
+``` r
+
+sparse8 <- gsSurvPower(
+  k = 3, test.type = 8,
+  alpha = .025, sided = 1,
+  astar = .1, sfharm = sfLDPocock,
+  sfl = sfHSD, sflpar = -2, testLower = c(TRUE, TRUE, FALSE),
+  targetEvents = c(6, 23, 40),
+  lambdaC = .001, hr = .8, hr0 = 1,
+  gamma = 100, R = 16, ratio = 1, eta = 0
+)
+sparse8_exact <- toBinomialExact(
+  sparse8, usTime = event_fraction, lsTime = event_fraction
+)
+data.frame(
+  `Total deaths` = sparse8_exact$n.I,
+  `Experimental deaths for harm (at least)` = sparse8_exact$harm$bound,
+  `Experimental deaths for futility (at least)` = sparse8_exact$futility$bound,
+  `Experimental deaths for efficacy (at most)` = sparse8_exact$lower$bound,
+  check.names = FALSE
+) |> lt() |>
+  lt_header("Type 8 exact boundaries (futility is inactive at the final analysis)")
+```
+
+Harm calibration retains the efficacy and harm stops but ignores
+separate futility. Hence the harm cutoffs are the same as for type 6.
+The probabilities reported for the type 8 design, however, assume
+monitoring ends at futility, so harm can be detected less often than
+without the futility rule:
+
+``` r
+
+compare <- data.frame(
+  `True HR` = c(1, .8),
+  `Type 6 harm` = colSums(sparse_exact$upper$prob),
+  `Type 8 harm` = colSums(sparse8_exact$harm$prob),
+  `Type 8 futility` = colSums(sparse8_exact$futility$prob),
+  check.names = FALSE
+)
+stopifnot(identical(sparse_exact$upper$bound, sparse8_exact$harm$bound))
+compare |> lt() |> lt_format(columns = 2:4, decimals = 3) |>
+  lt_header("Harm and futility stopping probabilities with and without futility")
+```
+
+Ending monitoring at futility reduces later harm detection: under HR = 1
+the harm probability falls from 7.8% to 5.7%. Capping and discreteness
+can also make achieved spending lower than the specified spending.
+
+### What the probabilities mean
+
+Several error rates are easy to confuse:
+
+- **Efficacy Type I error** is calculated ignoring non-binding harm and
+  futility stops. It is controlled at the one-sided \\\alpha = 0.025\\
+  (up to discreteness).
+- **False harm signals** are crossings of the harm boundary when HR = 1.
+  The total 0.1 is a target under the null calibration that retains
+  efficacy and harm stops; the achieved probability is lower because of
+  integer counts, and lower still when monitoring ends at futility.
+- **Missed clinically important harm** is the chance of no harm signal
+  when the true HR is, for example, 1.5. This is large with 40 planned
+  deaths (see the next subsection).
+- **Design \\\beta\\ versus achieved power.** A design \\\beta\\
+  calibrates futility spending. With a fixed number of deaths, the
+  achieved \\\beta\\ under the planning HR is reported separately and
+  can be far from the design value.
+
+### Sensitivity to excess mortality
+
+For balanced exposure and uncommon events, approximate the probability
+that a death is in the experimental arm by \\p = HR/(1 + HR)\\, where
+\\HR = \lambda_E/\lambda_C\\. More generally the corresponding
+conditional Poisson model uses \\p = HR\\r/(1 + HR\\r)\\ with exposure
+ratio \\r\\. The recursion below is exact for independent binomial event
+increments with constant \\p\\, **not automatically exact for arbitrary
+censored survival data**. Risk set imbalance, differential censoring, or
+changing hazards can invalidate the simple mapping from randomization
+ratio and HR. Such settings need appropriate survival model calculations
+or simulation.
+
+``` r
+
+harm_hr <- c(1, 1.25, 1.5, 2)
+harm_oc <- gsBinomialExact(
+  k = sparse_exact$k, theta = harm_hr / (1 + harm_hr),
+  n.I = sparse_exact$n.I,
+  a = sparse_exact$lower$bound, b = sparse_exact$upper$bound
+)
+data.frame(
+  `True mortality HR` = harm_hr,
+  `Probability of a harm signal` = colSums(harm_oc$upper$prob),
+  check.names = FALSE
+) |> lt() |> lt_format(columns = 2, decimals = 3) |>
+  lt_header("Probability of a harm signal by mortality hazard ratio")
+```
+
+Even at HR = 1.5, the chance of a signal is only 38.8% in this example.
+Failure to cross the boundary therefore cannot establish that a
+clinically important mortality increase has been excluded. Increasing
+harm spending can improve sensitivity, but also increases false signals;
+it cannot replace information from additional deaths and follow-up. A
+non-binding designation concerns efficacy alpha calculations, not the
+clinical importance of reviewing a signal.
+
+### Detecting harm versus ruling out harm
+
+A harm monitoring test asks whether data provide evidence of excess
+mortality relative to HR = 1. A reassurance objective instead asks
+whether the data can exclude a prespecified unacceptable HR, such as
+1.5. The latter value is an illustration, not a universal safety margin.
+One approach is to require an appropriately constructed upper confidence
+bound to fall below that margin.
+
+To illustrate the lack of precision, suppose a **single fixed analysis**
+has 20 deaths in each arm. Under the same binomial model, transform a
+one-sided 95% upper bound for the experimental share into an upper HR
+bound:
+
+``` r
+
+p_upper <- binom.test(20, 40, alternative = "less", conf.level = .95)$conf.int[2]
+hr_upper <- p_upper / (1 - p_upper)
+data.frame(
+  `Experimental deaths` = 20, `Control deaths` = 20,
+  `One-sided 95% upper HR bound` = hr_upper,
+  check.names = FALSE
+) |> lt() |> lt_format(columns = 3, decimals = 2) |>
+  lt_header("Mortality precision at a single fixed analysis")
+```
+
+Despite a balanced observed count, this upper bound exceeds 1.5. This is
+a fixed analysis precision illustration, **not a sequentially adjusted
+interval** for the monitored trial. Repeated or stopping-selected
+reassurance assessments require an interval or test valid for that
+monitoring plan. A vignette example must not turn “no harm signal” into
+a claim of safety: the harm margin, precision, event target, follow-up,
+and operating characteristics for ruling out harm all need their own
+justification. The next section constructs intervals valid across the
+monitoring plan.
+
+### Exact repeated confidence intervals and spending clocks
+
+[`repeatedCIBinomialExact()`](https://keaven.github.io/gsDesign/reference/repeatedCIBinomialExact.md)
+inverts the exact sequential tests in both directions to obtain repeated
+confidence intervals at every review. Efficacy is reported as \\1 -
+HR\\, so the hazard ratio limits are `1 - conf.high` (lower) and
+`1 - conf.low` (upper). Both tails use the same specified spending
+function, spending times and count ordering; the upper tail is the
+mirror image of the lower tail with experimental and control counts
+exchanged. That mirrored tail is not the design’s beta-spending futility
+rule.
+
+A central 80% interval has 0.10 in each tail. Specifying
+`sfu = sfLDPocock` with `conf.level = 0.8` gives Pocock spending with
+0.10 per tail **without modifying the monitoring design**, which retains
+its separate efficacy (0.025) and harm (0.10) specifications. Matching
+the harm total `astar = 0.1` is a nominal-budget interpretation: it does
+not mean the numerical cutoffs are equal, because the stopping
+conventions differ. The design’s 0.025 efficacy and 0.10 harm
+allocations do not form a central 80% interval themselves, and its
+futility rule is not the mirrored interval tail.
+
+#### OS-event and calendar clocks at fixed calendar reviews
+
+Suppose reviews are scheduled at fixed calendar times: the expected
+times to 15%, 57.5% and 100% of planned deaths. The observed number of
+deaths then varies, and can be zero, unchanged between reviews, or
+beyond plan. The OS-event clock spends at
+`min(observed deaths / planned final deaths, 1)`; the calendar clock
+spends at `min(elapsed time / planned final calendar time, 1)`. Both use
+the original planned denominator, never a future realized final count or
+time. The OS information always determines the probability calculation.
+Event-based spending makes the interim HR thresholds predictable from
+the observed death counts, whereas calendar spending does not depend on
+them. At the scheduled final review use `finalReview` to spend the
+remaining budget; neither the last supplied review nor an early crossing
+triggers that override, and earlier spending is unchanged. Full spending
+is a target: discreteness can leave an achieved shortfall.
+
+``` r
+
+reviews_deaths <- c(5, 19, 37)
+reviews_exp <- c(3, 9, 17)
+calendar_clock <- sparse$T / tail(sparse$T, 1)
+ci_os <- repeatedCIBinomialExact(
+  sparse, n.I = reviews_deaths, x = reviews_exp,
+  conf.level = .8, sfu = sfLDPocock,
+  usTime = reviews_deaths / 40
+)
+ci_calendar <- repeatedCIBinomialExact(
+  sparse, n.I = reviews_deaths, x = reviews_exp,
+  conf.level = .8, sfu = sfLDPocock,
+  usTime = calendar_clock, finalReview = 3
+)
+ci_hr <- function(ci, clock) data.frame(
+  Clock = clock, Review = ci$Analysis, Deaths = ci$n.I,
+  `Experimental deaths` = ci$x,
+  `Estimated HR` = 1 - ci$estimate,
+  `Lower HR limit` = 1 - ci$conf.high,
+  `Upper HR limit` = 1 - ci$conf.low,
+  check.names = FALSE
+)
+rbind(ci_hr(ci_os, "OS events"), ci_hr(ci_calendar, "Calendar")) |>
+  lt() |> lt_format(columns = 5:7, decimals = 2) |>
+  lt_header("Repeated 80% intervals (Pocock, 0.10 per tail) with two clocks")
+```
+
+A review with no deaths is handled directly: the estimate is `NA` and
+the interval is uninformative, as are zero or unchanged event increments
+and reviews after spending has reached its total.
+
+``` r
+
+zero <- repeatedCIBinomialExact(
+  sparse, n.I = c(0, 5, 19, 19), x = c(0, 3, 9, 9),
+  conf.level = .8, sfu = sfLDPocock,
+  usTime = c(.15, calendar_clock[1:2], 1), finalReview = 4
+)
+data.frame(
+  Review = zero$Analysis, Deaths = zero$n.I,
+  `Lower HR limit` = 1 - zero$conf.high,
+  `Upper HR limit` = 1 - zero$conf.low,
+  check.names = FALSE
+) |> lt() |> lt_format(columns = 3:4, decimals = 2) |>
+  lt_header("Zero-death and unchanged-count reviews")
+```
+
+The same `usTime`, `finalReview`, `sfu` and `sfupar` arguments are
+available in
+[`sequentialCIBinomialExact()`](https://keaven.github.io/gsDesign/reference/sequentialCIBinomialExact.md),
+[`repeatedPValueBinomialExact()`](https://keaven.github.io/gsDesign/reference/repeatedPValueBinomialExact.md)
+and
+[`sequentialPValueBinomialExact()`](https://keaven.github.io/gsDesign/reference/sequentialPValueBinomialExact.md).
+Omitting them retains event-based spending with the design’s upper
+spending function.
+
+#### Gaps in the values not rejected
+
+Exact cutoffs are integers, and probability left unspent at one review
+is carried forward. Raising the candidate HR can raise an earlier
+cutoff, which spends more there and lowers a later cutoff. The cutoffs
+are therefore not monotone in the candidate HR, and the values not
+rejected can contain small gaps.
+[`repeatedCIBinomialExact()`](https://keaven.github.io/gsDesign/reference/repeatedCIBinomialExact.md)
+reports the smallest and largest values not rejected (the convex hull),
+found by tracing every change in the integer cutoffs. This can only
+widen the interval and increase coverage, and any value outside the
+interval is rejected by the sequential test at that value. The converse
+does not hold:
+
+``` r
+
+gap <- repeatedCIBinomialExact(
+  sparse, n.I = c(6, 23, 40), x = c(3, 10, 18),
+  conf.level = .9, sfu = sfLDPocock, usTime = event_fraction
+)
+round(c(
+  `Lower HR limit` = 1 - gap$conf.high[3],
+  `Upper HR limit` = 1 - gap$conf.low[3]
+), 3)
+#> Lower HR limit Upper HR limit 
+#>          0.428          1.551
+```
+
+With 18 of 40 deaths at the final review, the test with 0.05 in each
+tail rejects every HR from about 1.485 to 1.526 but not 1.527 to 1.550.
+The upper limit is therefore 1.55, although HR = 1.5 is rejected. A
+claim about a prespecified value, such as excluding a harm margin,
+should rest on the sequential test at that value rather than on the
+interval limit. Gaps tend to be widest at reviews with little or no new
+spending, where the cutoff uses only probability left unspent earlier.
+Repeated p-values follow the same convention on the alpha scale: the
+reported p-value is the largest level at which the count does not cross,
+so the count crosses at every larger level.
+
+#### Coverage evidence from the harm-spending paper
+
+A companion simulation (1,725,000 trials: 200,000 at HR = 1 and 125,000
+at each of HR = 0.8, 1.5 and 2, for each planned final death count 20,
+40 and 80) evaluated stopped repeated 80% intervals with OS-event and
+calendar clocks, with and without a separate futility rule. Coverage is
+the probability that every interval from the first review through and
+including the stopping review contains the true HR; post-stop analyses
+are excluded.
+
+- The minimum asymptotic simultaneous coverage was 79.89% (95% Monte
+  Carlo limits 79.71%–80.07%).
+- Exact intervals were conservative in the evaluated cells. They were
+  computed by bisection between non-rejected and rejected values; the
+  convex hull limits reported by the package contain those intervals, so
+  their coverage is at least as high.
+- Adding futility increased simultaneous coverage by 2.43–4.96
+  percentage points, because it truncates an otherwise identical
+  interval path. That is higher coverage, not better harm detection:
+  stopping at futility can reduce the chance of detecting harm later.
+
+These full-grid results are archived in the `gsHarmSpendingPaper`
+repository and are not rerun when this vignette is built. They apply to
+the studied unstratified proportional-hazards scenarios. The calendar
+reviews do not simulate joint PFS/OS triggering, and interval coverage
+does not validate every analytical power forecast. Three references
+should not be conflated: logrank asymptotics, Chan–Bohidar
+conditional-binomial methods (Chan and Bohidar 1998) and
+repeated-confidence-interval inversion (Jennison and Turnbull 1984; Coe
+and Tamhane 1993). Exactness is conditional on the binomial increment
+model. A boundary crossing is a prespecified signal for DMC review; it
+is not itself a decision to stop.
 
 ## Relationship to types 5 and 6
 
@@ -95,9 +531,10 @@ spending times, active lower/harm looks, information fractions, and
 efficacy bounds; harm must not be capped at futility. Types 6 and 8
 retain matching efficacy bounds because lower stopping is non-binding.
 Additional binding futility in type 7 can change the efficacy bounds, so
-equality with type 5 is not unconditional. Types 5/6 also default to
-`astar = 1 - alpha`, whereas types 7/8 default to `astar = 0.1`; specify
-the same value explicitly.
+equality with type 5 is not unconditional. All four types default to
+`astar = 0.1`. Before version 4.0.0, types 5/6 defaulted to
+`astar = 1 - alpha`. The input `astar = 0` still selects that value,
+with a deprecation warning; specify `astar = 1 - alpha` instead.
 
 ## Design with non-binding bounds (`test.type = 8`)
 
@@ -118,16 +555,16 @@ with:
   1, 2, 3, 4, and 5 from start of enrollment.
 
 The `astar` parameter controls the total spending for the harm bound
-under \\H_0\\. The defaults are `astar = 0.1` (also selected by input
-`astar = 0`) and `sfharm = sfLDPocock`. We specify these explicitly
-below for clarity. The 10% target describes harm crossing under \\H_0\\
-**if futility stopping is ignored**, while still accounting for earlier
-efficacy and harm stops. Actual harm stopping can be less frequent when
-futility is followed. The existing cap that keeps harm at or below an
-active futility boundary can reduce spending at that look. The joint
-calibration carries the shortfall to later active harm looks, where the
-cumulative target is sought again. Full spending is not guaranteed if
-later caps or the absence of further active harm looks prevent recovery.
+under \\H_0\\. The defaults are `astar = 0.1` and `sfharm = sfLDPocock`.
+We specify these explicitly below for clarity. The 10% target describes
+harm crossing under \\H_0\\ **if futility stopping is ignored**, while
+still accounting for earlier efficacy and harm stops. Actual harm
+stopping can be less frequent when futility is followed. The existing
+cap that keeps harm at or below an active futility boundary can reduce
+spending at that look. The joint calibration carries the shortfall to
+later active harm looks, where the cumulative target is sought again.
+Full spending is not guaranteed if later caps or the absence of further
+active harm looks prevent recovery.
 
 ### Spending function specification
 
@@ -228,7 +665,8 @@ bounds |>
 
 - If \\Z \>\\ efficacy bound: Stop for efficacy (reject \\H_0\\).
 - If futility bound \\\< Z \leq\\ efficacy bound: Continue the trial.
-- If harm bound \\\< Z \leq\\ futility bound: Stop for futility.
+- If harm bound \\\< Z \leq\\ futility bound: Consider stopping for
+  futility.
 - If \\Z \leq\\ harm bound: Stop for harm.
 
 When both lower bounds are active, the harm bound is always at or below
@@ -585,170 +1023,6 @@ futility and harm bounds are non-binding. They are not supported for
 non-binding sequential p-value framework used for Maurer–Bretz graphical
 multiple testing.
 
-## Sparse-event mortality monitoring
-
-### A harm bound without a separate futility bound
-
-Consider a randomized trial with a primary efficacy endpoint other than
-OS, such as progression-free survival, and relatively few expected
-deaths. A prespecified mortality harm signal can be useful without
-requiring a separate rule for stopping because OS benefit appears
-unlikely. This is a hypothetical illustration, not an FDA-specified
-disease scenario or recommended protocol.
-
-Use `test.type = 6`: its lower Z-bound spends under the null hypothesis
-and is **non-binding for efficacy Type I error**. Here we interpret that
-lower bound as harm; there is no additional beta spending futility
-bound. For type 6 the inputs are `astar = 0.1` and `sfl = sfLDPocock`,
-**not** `sfharm`. They must be supplied explicitly: type 6 retains its
-general-purpose defaults of `astar = 1 - alpha` (selected by input 0)
-and HSD lower spending. The lower boundary is stored in `lower`, even if
-a generic summary labels it as futility. Its clinical interpretation in
-this example is harm.
-
-We plan analyses at 6, 23, and 40 total deaths, with 1:1 randomization,
-enrollment of 100 participants per month for 16 months, no dropout, and
-a constant control mortality hazard of 0.001 per month. An HR of 0.8 is
-used only as a planning scenario for the expected timing and power, not
-as evidence of mortality benefit.
-[`gsSurvPower()`](https://keaven.github.io/gsDesign/reference/gsSurvPower.md)
-evaluates this fixed event schedule; it does not increase the event
-target to obtain 90% OS power.
-
-``` r
-
-sparse <- gsSurvPower(
-  k = 3, test.type = 6,
-  alpha = .025, sided = 1,
-  astar = .1, sfl = sfLDPocock,
-  targetEvents = c(6, 23, 40),
-  lambdaC = .001, hr = .8, hr0 = 1,
-  gamma = 100, R = 16, ratio = 1, eta = 0
-)
-# Use the planned final event count as the explicit spending denominator.
-event_fraction <- sparse$n.I / tail(sparse$n.I, 1)
-sparse_exact <- toBinomialExact(
-  sparse, usTime = event_fraction, lsTime = event_fraction
-)
-```
-
-The example retains an OS efficacy boundary to illustrate non-binding
-harm monitoring alongside an alpha-controlled efficacy test. It does not
-allocate alpha to another primary endpoint or supply a multiple endpoint
-testing strategy. If OS is solely a safety endpoint, the efficacy
-stopping rules and operating characteristics should be specified
-accordingly rather than claiming an OS efficacy objective that the trial
-does not have.
-
-### Integer death count boundaries
-
-In the exact binomial representation the direction reverses: a high
-count of experimental arm deaths signals harm. `upper$bound` is
-therefore the harm cutoff, while `lower$bound` is the efficacy cutoff.
-The probabilities account for stopping at any earlier active boundary.
-
-``` r
-
-data.frame(
-  `Total deaths` = sparse_exact$n.I,
-  `Experimental deaths for harm (at least)` = sparse_exact$upper$bound,
-  `Cumulative harm probability under HR=1` =
-    cumsum(sparse_exact$upper$prob[, 1]),
-  check.names = FALSE
-) |> lt() |> lt_format(columns = 3, decimals = 4) |>
-  lt_header("Exact harm boundaries and cumulative null crossing probabilities")
-```
-
-``` r
-
-
-# Efficacy Type I error is evaluated ignoring the non-binding harm boundary.
-efficacy_without_harm <- gsBinomialExact(
-  k = sparse_exact$k, theta = .5, n.I = sparse_exact$n.I,
-  a = sparse_exact$lower$bound, b = sparse_exact$n.I + 1L
-)
-stopifnot(sum(efficacy_without_harm$lower$prob) <= sparse$alpha + 1e-10)
-```
-
-At the first look, a signal requires all six deaths to be in the
-experimental arm. At later looks the cumulative cutoff is applied only
-if no earlier stopping boundary has been crossed. The total null harm
-crossing probability is 7.8%, below the 10% target because only integer
-death counts are available. The efficacy Type I error without harm
-stopping is 1.96%, below 2.5%.
-
-### Sensitivity to excess mortality
-
-For balanced exposure and uncommon events, approximate the probability
-that a death is in the experimental arm by \\p = HR/(1 + HR)\\, where
-\\HR = \lambda_E/\lambda_C\\. More generally the corresponding
-conditional Poisson model uses \\p = HR\\r/(1 + HR\\r)\\ with exposure
-ratio \\r\\. The recursion below is exact for independent binomial event
-increments with constant \\p\\, **not automatically exact for arbitrary
-censored survival data**. Risk set imbalance, differential censoring, or
-changing hazards can invalidate the simple mapping from randomization
-ratio and HR. Such settings need appropriate survival model calculations
-or simulation.
-
-``` r
-
-harm_hr <- c(1, 1.25, 1.5, 2)
-harm_oc <- gsBinomialExact(
-  k = sparse_exact$k, theta = harm_hr / (1 + harm_hr),
-  n.I = sparse_exact$n.I,
-  a = sparse_exact$lower$bound, b = sparse_exact$upper$bound
-)
-data.frame(
-  `True mortality HR` = harm_hr,
-  `Probability of a harm signal` = colSums(harm_oc$upper$prob),
-  check.names = FALSE
-) |> lt() |> lt_format(columns = 2, decimals = 3) |>
-  lt_header("Probability of a harm signal by mortality hazard ratio")
-```
-
-Even at HR = 1.5, the chance of a signal is only 38.8% in this example.
-Failure to cross the boundary therefore cannot establish that a
-clinically important mortality increase has been excluded. Increasing
-harm spending can improve sensitivity, but also increases false signals;
-it cannot replace information from additional deaths and follow-up. A
-non-binding designation concerns efficacy alpha calculations, not the
-clinical importance of reviewing a signal.
-
-### Detecting harm versus ruling out harm
-
-A harm monitoring test asks whether data provide evidence of excess
-mortality relative to HR = 1. A reassurance objective instead asks
-whether the data can exclude a prespecified unacceptable HR, such as
-1.5. The latter value is an illustration, not a universal safety margin.
-One approach is to require an appropriately constructed upper confidence
-bound to fall below that margin.
-
-To illustrate the lack of precision, suppose a **single fixed analysis**
-has 20 deaths in each arm. Under the same binomial model, transform a
-one-sided 95% upper bound for the experimental share into an upper HR
-bound:
-
-``` r
-
-p_upper <- binom.test(20, 40, alternative = "less", conf.level = .95)$conf.int[2]
-hr_upper <- p_upper / (1 - p_upper)
-data.frame(
-  `Experimental deaths` = 20, `Control deaths` = 20,
-  `One-sided 95% upper HR bound` = hr_upper,
-  check.names = FALSE
-) |> lt() |> lt_format(columns = 3, decimals = 2) |>
-  lt_header("Mortality precision at a single fixed analysis")
-```
-
-Despite a balanced observed count, this upper bound exceeds 1.5. This is
-a fixed analysis precision illustration, **not a sequentially adjusted
-interval** for the monitored trial. Repeated or stopping-selected
-reassurance assessments require an interval or test valid for that
-monitoring plan. A vignette example must not turn “no harm signal” into
-a claim of safety: the harm margin, precision, event target, follow-up,
-and operating characteristics for ruling out harm all need their own
-justification.
-
 ## Practical considerations
 
 ### Choice of spending functions
@@ -882,6 +1156,18 @@ is one option to address the regulatory expectation for OS harm
 monitoring, but other approaches may also be considered.
 
 ## References
+
+Chan, Ivan SF, and Norman R Bohidar. 1998. “Exact Power and Sample Size
+for Vaccine Efficacy Studies.” *Communications in Statistics-Theory and
+Methods* 27 (6): 1305–22.
+
+Coe, Paul R., and Ajit C. Tamhane. 1993. “Exact Repeated Confidence
+Intervals for Bernoulli Parameters in a Group Sequential Clinical
+Trial.” *Controlled Clinical Trials* 14 (1): 19–29.
+
+Jennison, Christopher, and Bruce W. Turnbull. 1984. “Repeated Confidence
+Intervals for Group Sequential Clinical Trials.” *Controlled Clinical
+Trials* 5 (1): 33–45.
 
 Proschan, Michael A., K. K. Gordon Lan, and Janet Turk Wittes. 2006.
 *Statistical Monitoring of Clinical Trials: A Unified Approach*.

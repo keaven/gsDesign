@@ -92,7 +92,11 @@ completed analyses, using [repeatedPValueBinomialExact()].</p>
 <span>  interval <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1e-20</span>, <span class="fl">0.9999</span><span class="op">)</span>,</span>
 <span>  tol <span class="op">=</span> <span class="fl">1e-08</span>,</span>
 <span>  maxiter <span class="op">=</span> <span class="fl">100</span>,</span>
-<span>  check <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  check <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  usTime <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  finalReview <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  sfu <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  sfupar <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -105,14 +109,15 @@ completed analyses, using [repeatedPValueBinomialExact()].</p>
 
 
 <dt id="arg-n-i">n.I<a class="anchor" aria-label="anchor" href="#arg-n-i"></a></dt>
-<dd><p>Increasing integer total event counts at completed analyses. If
-`NULL`, the planned integer event counts from `toInteger(gsD)` are used.
-This must have at most 1 value greater than or equal to planned
-final events (`gsD$maxn.IPlan` if available, otherwise `max(gsD$n.I)`).</p></dd>
+<dd><p>Non-decreasing non-negative integer total event counts at
+completed reviews. Zero events and unchanged counts between reviews are
+allowed. If `NULL`, the planned integer event counts from
+`toInteger(gsD)` are used.</p></dd>
 
 
 <dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>Integer experimental arm event counts at the analyses in `n.I`.</p></dd>
+<dd><p>Integer experimental arm event counts at the reviews in `n.I`.
+These must be non-decreasing and cannot increase by more than `n.I`.</p></dd>
 
 
 <dt id="arg-interval">interval<a class="anchor" aria-label="anchor" href="#arg-interval"></a></dt>
@@ -121,17 +126,46 @@ values outside this interval are truncated to the nearest endpoint.</p></dd>
 
 
 <dt id="arg-tol">tol<a class="anchor" aria-label="anchor" href="#arg-tol"></a></dt>
-<dd><p>Relative tolerance for the monotone bisection search on the
-alpha scale.</p></dd>
+<dd><p>Relative tolerance on the alpha scale for locating each change
+in the exact bounds.</p></dd>
 
 
 <dt id="arg-maxiter">maxiter<a class="anchor" aria-label="anchor" href="#arg-maxiter"></a></dt>
-<dd><p>Maximum number of bisection iterations for each analysis.</p></dd>
+<dd><p>Maximum number of bisection iterations for locating each
+change in the exact bounds.</p></dd>
 
 
 <dt id="arg-check">check<a class="anchor" aria-label="anchor" href="#arg-check"></a></dt>
 <dd><p>Logical. If `TRUE`, checks the monotonicity of the alpha-indexed
-integer efficacy bounds on a coarse grid and warns if it is violated.</p></dd>
+integer efficacy bounds on a coarse grid and warns if it is violated.
+Non-monotone bounds do not invalidate the p-values (see Details).</p></dd>
+
+
+<dt id="arg-ustime">usTime<a class="anchor" aria-label="anchor" href="#arg-ustime"></a></dt>
+<dd><p>Optional non-decreasing spending times (length of `n.I`)
+in `[0, 1]` (larger values are set to 1) for the upper (efficacy)
+spending function, for example elapsed calendar time over the planned
+final calendar time. If `NULL` (default), spending uses
+`min(n.I / planned final events, 1)`, where planned final events are
+`gsD$maxn.IPlan` if available, otherwise `max(gsD$n.I)`. Use the original
+planned denominator, not a realized future final count or time.</p></dd>
+
+
+<dt id="arg-finalreview">finalReview<a class="anchor" aria-label="anchor" href="#arg-finalreview"></a></dt>
+<dd><p>Optional integer index of the scheduled final review.
+Spending time is set to 1 at that review and any later ones, so the
+remaining spending is a target there (discreteness can leave achieved
+spending below it). Only the scheduled final review triggers this; the
+last supplied review or an earlier boundary crossing does not. This is
+the analog of `maxSpend` in [toBinomialExact()]. If `NULL` (default),
+no override is applied.</p></dd>
+
+
+<dt id="arg-sfu-sfupar">sfu, sfupar<a class="anchor" aria-label="anchor" href="#arg-sfu-sfupar"></a></dt>
+<dd><p>Optional spending function and parameter for the
+inference spending, replacing `gsD$upper$sf` and `gsD$upper$param`
+without modifying `gsD`. If `sfu` is given without `sfupar`, the
+parameter is `NULL`.</p></dd>
 
 </dl></div>
     <div class="section level2">
