@@ -84,8 +84,10 @@ calculations, matching the convention of \code{gsSurv()} and
 when available.}
 
 \item{astar}{Total lower bound spending for types 5 or 6, or harm spending
-for types 7 or 8. Without a reference design, 0 selects \code{1 - alpha / sided}
-for types 5 or 6 and \code{0.1} for types 7 or 8. Harm calibration ignores
+for types 7 or 8. Without a reference design, the default is \code{0.1}.
+The input 0 is deprecated: it selects \code{1 - alpha / sided} for types
+5 or 6 and \code{0.1} for types 7 or 8 with a warning, and is planned to
+become an error in a future release. Harm calibration ignores
 futility stopping; reported stopping probabilities include it. With a
 reference design, its stored value is used unless overridden.}
 
@@ -351,7 +353,10 @@ substantially from the design beta.
 }
 Test types 5 and 6 spend lower bound probability under the null rather than
 beta under the alternative. Harm spending for test types 7 and 8 is also a
-separate null-based calculation.
+separate null-based calculation. For fixed-size overall survival harm
+monitoring, \code{\link{toBinomialExact}} converts the design to integer
+event count bounds, and \code{\link{repeatedCIBinomialExact}} computes exact
+repeated confidence intervals with event- or calendar-based spending.
 
 \strong{Analysis timing:}
 Analysis times are determined by per-analysis criteria. The scalar

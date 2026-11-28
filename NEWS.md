@@ -12,10 +12,16 @@
   be below the spending targets. This also applies to type 8 exact binomial
   conversion. Harm remains capped at futility where both are active
   (@keaven, #352).
-- Harm designs now default to total spending `astar = 0.1` (also selected by
-  input `astar = 0`) and `sfharm = sfLDPocock`, including survival interfaces.
-  Types 5 and 6 retain their `astar = 0` convention of `1 - alpha`.
-  Explicit harm spending choices are preserved (@keaven, #352).
+- `astar` now defaults to 0.1 in `gsDesign()`, `gsSurv()`, `gsSurvCalendar()`
+  and `gsSurvPower()`, and harm designs default to `sfharm = sfLDPocock`. For
+  types 5 and 6 this replaces the earlier default lower bound spending of
+  `1 - alpha`, under which the lower and upper bounds meet at the final
+  analysis; specify `astar = 1 - alpha` to reproduce earlier designs. The
+  input `astar = 0` is deprecated: for types 5 to 8 it still selects
+  `1 - alpha` for types 5 and 6 and 0.1 for types 7 and 8, with a warning,
+  and is planned to become an error in a future release. It is ignored
+  without a warning for types 1 to 4. Explicit spending choices are preserved
+  (@keaven, #352, #371).
 - Median follow-up now refers to all planned participants, with dropout and
   optional event stopping. Use `medianFollowUp()` for a forward calculation;
   `minMedianFollowUp()` now solves for cutoff time with a named `target`.
@@ -68,6 +74,21 @@
 - `toBinomialExact()` supports fixed survival designs and single observed event
   counts for them; `gsBinomialExact()` supports one-analysis probabilities
   (@keaven, #222).
+- Exact repeated and sequential confidence intervals and p-values
+  (`repeatedCIBinomialExact()`, `sequentialCIBinomialExact()`,
+  `repeatedPValueBinomialExact()`, `sequentialPValueBinomialExact()`) gain
+  `usTime` (explicit spending clock, such as calendar time), `finalReview`
+  (scheduled final review that spends the remaining budget, without altering
+  earlier spending) and `sfu`/`sfupar` (inference spending, for example Pocock
+  with `conf.level = 0.8`, without modifying the design). Defaults and existing
+  results are unchanged. Reviews may now have zero events, unchanged counts or
+  flat spending, including repeated reviews after full spending; inconsistent
+  count histories are rejected. Exact lower bounds are computed by a single
+  convolution rather than repeated `gsBinomialExact()` calls. Exact repeated
+  confidence limits are the smallest and largest values not rejected (the
+  convex hull), found by tracing every change in the integer bounds, so an
+  interval never excludes a value its sequential test does not reject
+  (@keaven, #371).
 
 ### Numerical integration
 
@@ -114,6 +135,12 @@
 
 ### Design calculations
 
+- `repeatedPValueBinomialExact()` and `sequentialPValueBinomialExact()` now
+  return the largest alpha level at which the observed count does not cross,
+  so the count crosses at every larger level. Exact bounds need not be
+  monotone in alpha, and the previous bisection could stop inside a gap,
+  returning a p-value at or below a level whose test did not reject. Results
+  are unchanged where the bounds are monotone (@keaven, #371).
 - `gsSurv()` and `gsSurvCalendar()` now forward the numerical integration
   grid parameter `r` to their internal `gsDesign()` calls, including the
   follow-up duration search in `gsSurv()` when both `T` and `minfup` are
@@ -129,6 +156,11 @@
   and fixed `gsDensity()` for one-sided designs (@nanxstats, #242, #321).
 - Exact binomial conversion preserves skipped futility looks without invalid
   provisional boundaries during beta spending calibration (@keaven, #333).
+- `toBinomialExact()` uses the final planned event count `n.I[k]` when
+  `maxn.IPlan` is unset (`0`), as for `gsSurvPower()` designs with integer
+  `targetEvents`. Previously, default spending times and the `observedEvents`
+  check used `0` as the planned final count, so conversion failed
+  (@keaven, #372).
 - Survival interim event calculations now use the experimental arm dropout
   rate for experimental events, keeping calendar calibration consistent when
   dropout differs between arms (@keaven, #345).
@@ -228,9 +260,23 @@
   harm detection sensitivity, and a fixed analysis precision illustration.
   Distinguished detecting harm from ruling it out and corrected the FDA
   reference to the August 2025 draft guidance (@keaven, #352).
+- Restructured the harm monitoring vignette to lead with fixed-size OS harm
+  monitoring (type 6 without separate futility, then type 8 with optional
+  futility). Added approximate HRs at the exact cutoffs, error-rate
+  definitions, repeated 80% intervals (0.10 per tail) with OS-event and
+  calendar spending clocks, a summary of the paper's coverage experiment and
+  its limits, and pointers from the `gsDesign()`, `gsSurvPower()` and
+  `toBinomialExact()` help (@keaven, #371).
 
 ## Testing
 
+- Added exact inference tests for spending clocks: explicit event-time
+  equivalence, calendar spending, scheduled-final behavior, zero/flat
+  histories checked by path enumeration, mirrored tails and history
+  validation. Added convex hull checks for non-monotone bounds in the
+  candidate value and in alpha, and reproduced the harm paper's type 6/8
+  exact bounds, null probabilities and repeated 80% intervals
+  (@keaven, #371).
 - Reduced default test suite runtime by using smaller stress test grids,
   fewer Monte Carlo iterations, and toy exact binomial p-value event counts.
   Set `GSDESIGN_RUN_STRESS_TESTS=true` to run the larger stress test settings

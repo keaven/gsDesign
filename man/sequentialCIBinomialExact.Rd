@@ -10,26 +10,57 @@ sequentialCIBinomialExact(
   x = NULL,
   conf.level = 0.95,
   tol = 1e-08,
-  maxiter = 100
+  maxiter = 100,
+  usTime = NULL,
+  finalReview = NULL,
+  sfu = NULL,
+  sfupar = NULL
 )
 }
 \arguments{
 \item{gsD}{A \code{gsSurv} object with non-binding \code{test.type} 1, 4,
 6, or 8.}
 
-\item{n.I}{Increasing integer total event counts at completed analyses. If
-\code{NULL}, planned integer event counts from \code{toInteger(gsD)} are
-used.}
+\item{n.I}{Non-decreasing non-negative integer total event counts at
+completed reviews. Zero events and unchanged counts between reviews are
+allowed. If \code{NULL}, planned integer event counts from
+\code{toInteger(gsD)} are used.}
 
-\item{x}{Integer experimental arm event counts at the analyses in
+\item{x}{Integer experimental arm event counts at the reviews in
+\code{n.I}. These must be non-decreasing and cannot increase by more than
 \code{n.I}.}
 
 \item{conf.level}{Two-sided confidence level.}
 
-\item{tol}{Absolute tolerance for bisection on the conditional binomial
-event probability scale.}
+\item{tol}{Absolute tolerance on the conditional binomial event
+probability scale for locating each change in the exact bounds.}
 
-\item{maxiter}{Maximum bisection iterations for each confidence limit.}
+\item{maxiter}{Maximum bisection iterations for locating each change in the
+exact bounds.}
+
+\item{usTime}{Optional non-decreasing spending times (length of \code{n.I})
+in \eqn{[0, 1]} (larger values are set to 1) for the inference spending
+function, for example elapsed calendar time over the planned final
+calendar time. If \code{NULL} (default), spending uses
+\code{min(n.I / planned final events, 1)}, where planned final events are
+\code{gsD$maxn.IPlan} if available, otherwise \code{max(gsD$n.I)}. Use
+the original planned denominator, never a realized future final count or
+time.}
+
+\item{finalReview}{Optional integer index of the scheduled final review.
+Spending time is set to 1 at that review and any later ones, so the
+remaining spending is a target there; discreteness can leave achieved
+spending below it. Only the scheduled final review triggers this: neither
+the last supplied review nor an earlier boundary crossing does, and
+earlier spending is unchanged. This is the analog of \code{maxSpend} in
+\code{\link{toBinomialExact}}. If \code{NULL} (default), no override is
+applied.}
+
+\item{sfu, sfupar}{Optional spending function and parameter used for both
+confidence interval tails, replacing \code{gsD$upper$sf} and
+\code{gsD$upper$param} without modifying \code{gsD}. For example,
+\code{sfu = sfLDPocock} gives Pocock spending. If \code{sfu} is given
+without \code{sfupar}, the parameter is \code{NULL}.}
 }
 \value{
 A data frame with one row per completed analysis containing the

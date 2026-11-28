@@ -1,4 +1,4 @@
-test_that("harm defaults are 0.1 and Lan-DeMets Pocock only for harm designs", {
+test_that("astar defaults to 0.1 and Lan-DeMets Pocock only for harm designs", {
   for (tt in 7:8) {
     x <- gsDesign(test.type = tt)
     expect_equal(x$astar, .1)
@@ -11,8 +11,46 @@ test_that("harm defaults are 0.1 and Lan-DeMets Pocock only for harm designs", {
   }
   for (tt in 5:6) {
     x <- gsDesign(test.type = tt)
-    expect_equal(x$astar, 1 - x$alpha)
+    expect_equal(x$astar, .1)
+    expect_equal(cumsum(x$lower$spend), x$lower$sf(.1, x$timing, x$lower$param)$spend)
+    # The deprecated input 0 keeps the earlier default of 1 - alpha.
+    expect_warning(
+      legacy <- gsDesign(test.type = tt, astar = 0),
+      class = "gsDesign_astar_zero_deprecated"
+    )
+    expect_equal(legacy$astar, 1 - legacy$alpha)
+    expect_equal(legacy$lower$bound, gsDesign(test.type = tt, astar = .975)$lower$bound)
   }
+})
+
+test_that("astar = 0 is deprecated with one warning only where astar is used", {
+  count_warnings <- function(expr) {
+    n <- 0
+    withCallingHandlers(
+      expr,
+      gsDesign_astar_zero_deprecated = function(w) {
+        n <<- n + 1
+        invokeRestart("muffleWarning")
+      }
+    )
+    n
+  }
+  for (tt in 1:4) {
+    expect_no_warning(gsDesign(test.type = tt, astar = 0))
+  }
+  # gsSurv() searches follow-up with repeated gsDesign() calls.
+  expect_equal(count_warnings(x <- gsSurv(
+    k = 3, test.type = 6, astar = 0, gamma = 30, R = 12, T = NULL, minfup = NULL
+  )), 1)
+  expect_equal(x$astar, .975)
+  expect_equal(count_warnings(y <- gsSurvPower(
+    k = 3, test.type = 6, astar = 0, gamma = 30, R = 12,
+    targetEvents = c(60, 120, 180)
+  )), 1)
+  expect_equal(y$astar, .975)
+  expect_equal(count_warnings(gsSurvCalendar(test.type = 8, astar = 0)), 1)
+  # Stored designs carry a resolved astar, so replays do not warn.
+  expect_no_warning(toInteger(gsDesign(test.type = 5, astar = .975, n.fix = 100), ratio = 1))
 })
 
 test_that("harm designs without interim futility match paired null-spending lower bounds", {
@@ -276,4 +314,23 @@ test_that("sparse-event type 6 vignette has valid exact non-binding harm bounds"
   expect_true(all(diff(colSums(oc$upper$prob)) > 0))
   p_upper <- binom.test(20, 40, alternative = "less", conf.level = .95)$conf.int[2]
   expect_gt(p_upper / (1 - p_upper), 1.5)
+})
+
+test_that("sparse-event type 8 exact bounds reproduce the harm paper", {
+  x <- gsSurvPower(
+    k = 3, test.type = 8, alpha = .025, sided = 1,
+    astar = .1, sfharm = sfLDPocock,
+    sfl = sfHSD, sflpar = -2, testLower = c(TRUE, TRUE, FALSE),
+    targetEvents = c(6, 23, 40),
+    lambdaC = .001, hr = .8, hr0 = 1,
+    gamma = 100, R = 16, ratio = 1, eta = 0
+  )
+  event_fraction <- x$n.I / tail(x$n.I, 1)
+  exact <- toBinomialExact(x, usTime = event_fraction, lsTime = event_fraction)
+  # Reference values: gsHarmSpendingPaper boundaries_and_spending.csv.
+  expect_equal(exact$lower$bound, c(-1, 4, 13))
+  expect_equal(exact$futility$bound[1:2], c(6, 12))
+  expect_equal(exact$harm$bound, c(6, 16, 26))
+  expect_equal(sum(exact$harm$prob[, 1]), 0.057488243384796, tolerance = 1e-9)
+  expect_equal(sum(exact$futility$prob[, 1]), 0.443840503692627, tolerance = 1e-9)
 })

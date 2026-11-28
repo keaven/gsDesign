@@ -39,14 +39,14 @@ testthat::test_that(desc = "Test: checking for test.type=4,n.fix=1 ", code = {
 
 
 testthat::test_that(desc = "Test: checking for test.type=5,n.fix=1 ", code = {
-  x <- gsDesign(k = 5, test.type = 5, n.fix = 1)
+  x <- gsDesign(k = 5, test.type = 5, n.fix = 1, astar = 0.975)
   local_edition(3) # use 3rd edition of testthat for this testcase
   expect_snapshot_output(x = print.gsDesign(x))
 })
 
 
 testthat::test_that(desc = "Test: checking for test.type=6,n.fix=1", code = {
-  x <- gsDesign(k = 5, test.type = 6, n.fix = 1)
+  x <- gsDesign(k = 5, test.type = 6, n.fix = 1, astar = 0.975)
   local_edition(3) # use 3rd edition of testthat for this testcase
   expect_snapshot_output(x = print.gsDesign(x))
 })

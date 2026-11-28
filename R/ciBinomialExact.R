@@ -71,19 +71,47 @@ ciBinomialExact <- function(
 #'
 #' @param gsD A \code{gsSurv} object with non-binding \code{test.type} 1, 4,
 #'   6, or 8.
-#' @param n.I Increasing integer total event counts at completed analyses. If
-#'   \code{NULL}, planned integer event counts from \code{toInteger(gsD)} are
-#'   used.
-#' @param x Integer experimental arm event counts at the analyses in
+#' @param n.I Non-decreasing non-negative integer total event counts at
+#'   completed reviews. Zero events and unchanged counts between reviews are
+#'   allowed. If \code{NULL}, planned integer event counts from
+#'   \code{toInteger(gsD)} are used.
+#' @param x Integer experimental arm event counts at the reviews in
+#'   \code{n.I}. These must be non-decreasing and cannot increase by more than
 #'   \code{n.I}.
 #' @param conf.level Two-sided confidence level.
-#' @param tol Absolute tolerance for bisection on the conditional binomial
-#'   event probability scale.
-#' @param maxiter Maximum bisection iterations for each confidence limit.
+#' @param tol Absolute tolerance on the conditional binomial event
+#'   probability scale for locating each change in the exact bounds.
+#' @param maxiter Maximum bisection iterations for locating each change in the
+#'   exact bounds.
+#' @param usTime Optional non-decreasing spending times (length of \code{n.I})
+#'   in \eqn{[0, 1]} (larger values are set to 1) for the inference spending
+#'   function, for example elapsed calendar time over the planned final
+#'   calendar time. If \code{NULL} (default), spending uses
+#'   \code{min(n.I / planned final events, 1)}, where planned final events are
+#'   \code{gsD$maxn.IPlan} if available, otherwise \code{max(gsD$n.I)}. Use
+#'   the original planned denominator, never a realized future final count or
+#'   time.
+#' @param finalReview Optional integer index of the scheduled final review.
+#'   Spending time is set to 1 at that review and any later ones, so the
+#'   remaining spending is a target there; discreteness can leave achieved
+#'   spending below it. Only the scheduled final review triggers this: neither
+#'   the last supplied review nor an earlier boundary crossing does, and
+#'   earlier spending is unchanged. This is the analog of \code{maxSpend} in
+#'   \code{\link{toBinomialExact}}. If \code{NULL} (default), no override is
+#'   applied.
+#' @param sfu,sfupar Optional spending function and parameter used for both
+#'   confidence interval tails, replacing \code{gsD$upper$sf} and
+#'   \code{gsD$upper$param} without modifying \code{gsD}. For example,
+#'   \code{sfu = sfLDPocock} gives Pocock spending. If \code{sfu} is given
+#'   without \code{sfupar}, the parameter is \code{NULL}.
 #'
-#' @return A data frame with one row per completed analysis containing the
+#' @return A data frame with one row per completed review containing the
 #'   observed counts, efficacy estimate, repeated confidence limits, confidence
-#'   level, and one-sided tail level.
+#'   level, and one-sided tail level. The scale is efficacy, which equals
+#'   \code{1 - HR} for the experimental-to-control hazard ratio \code{HR};
+#'   hazard ratio limits are \code{1 - conf.high} (lower) and
+#'   \code{1 - conf.low} (upper). With no events, the estimate is \code{NA}
+#'   and the interval is uninformative (\code{-Inf} to 1).
 #'
 #' @details
 #' A two-sided interval with confidence level \code{1 - alpha} uses the same
@@ -95,7 +123,29 @@ ciBinomialExact <- function(
 #'
 #' Non-binding futility and harm are ignored in both directions. Coverage is
 #' generally conservative because the exact rejection regions are discrete.
-#' Spending time remains relative to the planned final event count.
+#'
+#' Because probability left unspent by an integer bound is carried forward,
+#' the exact bounds are not monotone in the candidate efficacy, and the values
+#' not rejected can contain small gaps. The limits are the smallest and
+#' largest values not rejected (the convex hull), found by tracing every
+#' change in the bounds. This can only widen the interval and increase
+#' coverage. An interval that excludes a value therefore implies that the
+#' sequential test at that value rejects it. However, the test can reject a
+#' value inside the interval, so the prespecified test governs a claim about a
+#' particular value. Gaps tend to be largest at reviews with little or no new
+#' spending, where the bound uses only probability left unspent earlier; the
+#' interval can then be much wider than the main range of values not rejected.
+#' By default, spending time remains relative to the planned final event count.
+#' With \code{conf.level = 0.8}, each tail has 0.10, so \code{sfu = sfLDPocock}
+#' gives the Pocock-spending central 80\% interval without changing the
+#' monitoring design's separate efficacy and harm specifications. Matching a
+#' harm total of \code{astar = 0.1} is a nominal-budget interpretation; the
+#' numerical cutoffs differ from the design's because stopping conventions
+#' differ.
+#'
+#' Reviews with no events, no new events, or spending time already at 1 are
+#' supported. Spending is then flat and previously computed bounds carry
+#' forward.
 #'
 #' This follows the repeated confidence interval construction of Jennison and
 #' Turnbull (1984), using exact Bernoulli ordering as in Coe and Tamhane (1993).
@@ -123,6 +173,14 @@ ciBinomialExact <- function(
 #' counts <- toBinomialExact(design)$n.I
 #' \donttest{
 #' repeatedCIBinomialExact(design, counts, x = c(12, 23, 38))
+#'
+#' # Central 80% interval with Pocock spending (0.10 per tail) on a calendar
+#' # clock at fixed reviews; full remaining spending at the scheduled final one
+#' repeatedCIBinomialExact(
+#'   design, n.I = c(0, 20, 31, 31), x = c(0, 8, 12, 12),
+#'   conf.level = 0.8, sfu = sfLDPocock,
+#'   usTime = c(0.15, 0.575, 0.9, 0.95), finalReview = 4
+#' )
 #' }
 repeatedCIBinomialExact <- function(
     gsD,
@@ -130,7 +188,11 @@ repeatedCIBinomialExact <- function(
     x = NULL,
     conf.level = 0.95,
     tol = 1e-8,
-    maxiter = 100) {
+    maxiter = 100,
+    usTime = NULL,
+    finalReview = NULL,
+    sfu = NULL,
+    sfupar = NULL) {
   observed <- validateExactSequentialCIInputs(
     gsD = gsD,
     n.I = n.I,
@@ -144,54 +206,29 @@ repeatedCIBinomialExact <- function(
   ratio <- gsD$ratio
   tail_alpha <- (1 - conf.level) / 2
 
-  cache <- new.env(parent = emptyenv())
-  rejection <- function(p, direction) {
-    key <- paste(direction, format(p, digits = 17), sep = ":")
-    if (exists(key, envir = cache, inherits = FALSE)) {
-      return(get(key, envir = cache, inherits = FALSE))
-    }
-    candidate <- gsD
-    if (direction == "lower") {
-      candidate$hr0 <- p / (ratio * (1 - p))
-      candidate$ratio <- ratio
-      events <- x
-    } else {
-      candidate$hr0 <- (1 - p) / p
-      candidate$ratio <- 1
-      events <- n.I - x
-    }
-    bound <- binomialExactLowerBound(
-      gsD = candidate,
-      n.I = n.I,
-      alpha = tail_alpha
-    )
-    value <- events <= bound
-    assign(key, value, envir = cache)
-    value
-  }
-
-  p_lower <- vapply(seq_along(x), function(j) {
-    exactCIAcceptanceEndpoint(
-      accept = function(p) !rejection(p, "upper")[j],
-      increasing = TRUE,
-      tol = tol,
-      maxiter = maxiter
-    )
-  }, numeric(1))
+  # Both tails use the lower count test at null event probability theta:
+  # theta = p for experimental counts and theta = 1 - p for control counts.
+  spend_at <- exactSpendFunction(
+    gsD = gsD,
+    n.I = n.I,
+    spendingTime = usTime,
+    finalReview = finalReview,
+    sfu = sfu,
+    sfupar = sfupar
+  )
+  target <- exactSpendTarget(spend_at(tail_alpha))
   p_upper <- vapply(seq_along(x), function(j) {
-    exactCIAcceptanceEndpoint(
-      accept = function(p) !rejection(p, "lower")[j],
-      increasing = FALSE,
-      tol = tol,
-      maxiter = maxiter
-    )
+    exactThetaSup(n.I, target, j, x[j], tol = tol, maxiter = maxiter)
+  }, numeric(1))
+  p_lower <- vapply(seq_along(x), function(j) {
+    1 - exactThetaSup(n.I, target, j, n.I[j] - x[j], tol = tol, maxiter = maxiter)
   }, numeric(1))
 
   data.frame(
     Analysis = seq_along(x),
     n.I = n.I,
     x = x,
-    estimate = efficacyFromEventProbability(x / n.I, ratio),
+    estimate = efficacyFromEventProbability(ifelse(n.I > 0, x / n.I, NA_real_), ratio),
     conf.low = efficacyFromEventProbability(p_upper, ratio),
     conf.high = efficacyFromEventProbability(p_lower, ratio),
     conf.level = conf.level,
@@ -240,14 +277,22 @@ sequentialCIBinomialExact <- function(
     x = NULL,
     conf.level = 0.95,
     tol = 1e-8,
-    maxiter = 100) {
+    maxiter = 100,
+    usTime = NULL,
+    finalReview = NULL,
+    sfu = NULL,
+    sfupar = NULL) {
   out <- repeatedCIBinomialExact(
     gsD = gsD,
     n.I = n.I,
     x = x,
     conf.level = conf.level,
     tol = tol,
-    maxiter = maxiter
+    maxiter = maxiter,
+    usTime = usTime,
+    finalReview = finalReview,
+    sfu = sfu,
+    sfupar = sfupar
   )
   out$conf.low <- cummax(out$conf.low)
   out$conf.high <- cummin(out$conf.high)
@@ -290,19 +335,14 @@ validateExactSequentialCIInputs <- function(gsD, n.I, x, conf.level, tol, maxite
   }
   if (is.null(n.I)) n.I <- toInteger(gsD)$n.I
   if (!is.numeric(n.I) || length(n.I) != length(x) || any(!is.finite(n.I)) ||
-      any(n.I != floor(n.I)) || any(n.I <= 0) || any(diff(n.I) <= 0)) {
-    stop("n.I must contain increasing positive integers with the same length as x", call. = FALSE)
+      any(n.I != floor(n.I)) || any(n.I < 0)) {
+    stop("n.I must contain non-negative integers with the same length as x", call. = FALSE)
   }
   if (any(x > n.I)) stop("x cannot exceed n.I", call. = FALSE)
-  planned_final <- if (!is.null(gsD$maxn.IPlan) && gsD$maxn.IPlan > 0) {
-    gsD$maxn.IPlan
-  } else {
-    max(toInteger(gsD)$n.I)
-  }
-  if (sum(n.I >= planned_final) > 1) {
-    stop("n.I must have at most 1 value >= planned final events", call. = FALSE)
-  }
-  validateExactCIInputs(x = x[1], n = n.I[1], ratio = gsD$ratio, conf.level = conf.level)
+  validateExactCountHistory(n.I = n.I, x = x)
+  validateExactCIInputs(
+    x = 0, n = 1, ratio = gsD$ratio, conf.level = conf.level
+  )
   if (!is.numeric(tol) || length(tol) != 1 || !is.finite(tol) || tol <= 0) {
     stop("tol must be a positive scalar", call. = FALSE)
   }
@@ -311,32 +351,4 @@ validateExactSequentialCIInputs <- function(gsD, n.I, x, conf.level, tol, maxite
     stop("maxiter must be a positive integer", call. = FALSE)
   }
   list(n.I = as.integer(n.I), x = as.integer(x))
-}
-
-exactCIAcceptanceEndpoint <- function(accept, increasing, tol, maxiter) {
-  eps <- sqrt(.Machine$double.eps)
-  lo <- eps
-  hi <- 1 - eps
-  accept_lo <- accept(lo)
-  accept_hi <- accept(hi)
-
-  if (increasing) {
-    if (accept_lo) return(0)
-    if (!accept_hi) return(1)
-    for (iter in seq_len(maxiter)) {
-      mid <- (lo + hi) / 2
-      if (accept(mid)) hi <- mid else lo <- mid
-      if (hi - lo <= tol) break
-    }
-    return(hi)
-  }
-
-  if (!accept_lo) return(0)
-  if (accept_hi) return(1)
-  for (iter in seq_len(maxiter)) {
-    mid <- (lo + hi) / 2
-    if (accept(mid)) lo <- mid else hi <- mid
-    if (hi - lo <= tol) break
-  }
-  lo
 }

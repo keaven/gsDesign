@@ -23,7 +23,7 @@ test_that("gsDesign handles spending function inputs and test types", {
   expect_equal(length(x$lower$spend), 3)
 
   x <- gsDesign(
-    k = 3, test.type = 5, astar = 0,
+    k = 3, test.type = 5, astar = 0.975,
     sfu = sfHSD, sfupar = -4,
     sfl = sfHSD, sflpar = -2
   )
