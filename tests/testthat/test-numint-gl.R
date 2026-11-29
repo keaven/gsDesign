@@ -12,12 +12,38 @@ with_gl <- function(expr) {
   force(expr)
 }
 
+# Set the option and environment variable for one expression; NULL unsets the
+# option and NA unsets the environment variable.
+with_quadrature <- function(option, env, expr) {
+  old_option <- options(gsDesign.quadrature = option)
+  old_env <- Sys.getenv("GSDESIGN_QUADRATURE", unset = NA)
+  if (is.na(env)) Sys.unsetenv("GSDESIGN_QUADRATURE") else Sys.setenv(GSDESIGN_QUADRATURE = env)
+  on.exit({
+    options(old_option)
+    if (is.na(old_env)) Sys.unsetenv("GSDESIGN_QUADRATURE") else Sys.setenv(GSDESIGN_QUADRATURE = old_env)
+  }, add = TRUE)
+  force(expr)
+}
+
 testthat::test_that("the quadrature option is validated", {
-  testthat::expect_equal(gsQuadratureMethod(), 0L)
-  testthat::expect_equal(with_gl(gsQuadratureMethod()), 1L)
-  old <- options(gsDesign.quadrature = "simpson")
-  on.exit(options(old), add = TRUE)
-  testthat::expect_error(gsQuadratureMethod(), "gsDesign.quadrature")
+  testthat::expect_equal(with_quadrature(NULL, NA, gsQuadratureMethod()), 0L)
+  testthat::expect_equal(with_quadrature("gl", NA, gsQuadratureMethod()), 1L)
+  testthat::expect_error(with_quadrature("simpson", NA, gsQuadratureMethod()), "option gsDesign.quadrature")
+})
+
+testthat::test_that("GSDESIGN_QUADRATURE selects the method when the option is unset", {
+  testthat::expect_equal(with_quadrature(NULL, "gl", gsQuadratureMethod()), 1L)
+  testthat::expect_equal(with_quadrature(NULL, " GL ", gsQuadratureMethod()), 1L)
+  testthat::expect_equal(with_quadrature(NULL, "", gsQuadratureMethod()), 0L)
+  testthat::expect_equal(with_quadrature("jt", "gl", gsQuadratureMethod()), 0L)
+  testthat::expect_error(
+    with_quadrature(NULL, "simpson", gsQuadratureMethod()),
+    "environment variable GSDESIGN_QUADRATURE"
+  )
+  from_env <- with_quadrature(NULL, "gl", gsDesign(k = 3, test.type = 4))
+  from_option <- with_quadrature("gl", NA, gsDesign(k = 3, test.type = 4))
+  testthat::expect_identical(from_env$upper$bound, from_option$upper$bound)
+  testthat::expect_identical(from_env$n.I, from_option$n.I)
 })
 
 testthat::test_that("Gauss-Legendre quadrature matches exact multivariate normal probabilities", {
