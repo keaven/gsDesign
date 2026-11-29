@@ -212,6 +212,9 @@
 
 ### General
 
+- The README cites the second edition of Jennison and Turnbull, *Group
+  Sequential and Adaptive Methods for Clinical Trials* (2026), alongside the
+  2000 first edition (@keaven).
 - Added a historical vignette covering the package's statistical foundations,
   contributors, software modernization, and recent development (@keaven, #304).
 - Updated package vignettes to use **lt** consistently for formatted data frame
