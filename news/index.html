@@ -112,6 +112,7 @@
 <div class="section level4">
 <h4 id="numerical-integration-4-0-0">Numerical integration<a class="anchor" aria-label="anchor" href="#numerical-integration-4-0-0"></a></h4>
 <ul><li>Added opt-in Gauss-Legendre quadrature for boundary crossing calculations via <code>options(gsDesign.quadrature = "gl")</code>. The node count adapts to the continuation region and neighboring information increments, with <code>r</code> controlling resolution. Research benchmarks show faster calculations and smaller integration errors. The default Jennison and Turnbull grid (<code>"jt"</code>) is unchanged; see the numerical integration section of <code><a href="../reference/gsDesign.html">?gsDesign</a></code> (<a href="https://github.com/nanxstats" class="external-link">@nanxstats</a>, <a href="https://github.com/keaven/gsDesign/issues/323" class="external-link">#323</a>).</li>
+<li>When the option is unset, the environment variable <code>GSDESIGN_QUADRATURE</code> selects the quadrature method, for example for test or reverse dependency runs. Gauss-Legendre quadrature is planned to become the default in a future release (<a href="https://github.com/keaven/gsDesign/issues/376" class="external-link">#376</a>); set <code>options(gsDesign.quadrature = "jt")</code> to keep current results (<a href="https://github.com/keaven" class="external-link">@keaven</a>, <a href="https://github.com/keaven/gsDesign/issues/376" class="external-link">#376</a>).</li>
 </ul></div>
 </div>
 <div class="section level3">

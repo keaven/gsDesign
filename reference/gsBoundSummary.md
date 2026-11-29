@@ -615,7 +615,7 @@ xprint(xtable::xtable(gsBoundSummary(xOR, deltaname = "OR", logdelta = TRUE),
   caption = "Table caption."
 ))
 #> % latex table generated in R 4.6.2 by xtable 1.8-8 package
-#> % Sat Nov 28 19:57:04 2026
+#> % Sun Nov 29 11:09:59 2026
 #> \begin{table}[ht]
 #> \centering
 #> \begin{tabular}{llrr}
