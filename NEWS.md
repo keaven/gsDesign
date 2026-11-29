@@ -99,6 +99,11 @@
   smaller integration errors. The default Jennison and Turnbull grid
   (`"jt"`) is unchanged; see the numerical integration section of `?gsDesign`
   (@nanxstats, #323).
+- When the option is unset, the environment variable `GSDESIGN_QUADRATURE`
+  selects the quadrature method, for example for test or reverse dependency
+  runs. Gauss-Legendre quadrature is planned to become the default in a
+  future release (#376); set `options(gsDesign.quadrature = "jt")` to keep
+  current results (@keaven, #376).
 
 ## Performance
 

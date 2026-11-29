@@ -425,6 +425,13 @@ with differences from the default grid within the accuracy of that grid.
 The rule uses at most 992 nodes, so extremely small information increments
 can reduce accuracy. \code{normalGrid()} always returns the Jennison and
 Turnbull grid.
+
+When the option is unset, the environment variable
+\code{GSDESIGN_QUADRATURE} (\code{"jt"} or \code{"gl"}) selects the method,
+for example for a whole test or reverse dependency check run. The option
+takes precedence. Gauss-Legendre quadrature is planned to become the
+default in a future release; set \code{options(gsDesign.quadrature = "jt")}
+to keep the current grid and reproduce current results.
 }
 
 \section{Harm monitoring}{
