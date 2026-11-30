@@ -124,10 +124,16 @@ reference:
   - eEvents
   - medianFollowUp
   - plotMinMedianFollowUp
+- title: Inference After Group Sequential Testing
+  desc: >
+    Sequential p-values and median-unbiased estimates that adjust for repeated
+    analyses. Exact binomial versions are listed with exact binomial monitoring.
+  contents:
+  - sequentialPValue
+  - sequentialMedianEstimate
 - title: Low-Level Boundary Computation and Input Checking
   contents:
   - gsBound
-  - sequentialPValue
   - checkLengths
 
 articles:
