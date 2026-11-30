@@ -1,16 +1,33 @@
 # Median-unbiased estimation after group sequential testing
 
-Computes the sequential median-unbiased estimate of Liu and Anderson
-(2008) at each completed analysis of a group sequential design, together
-with the sequential confidence bounds that define it. The estimate
-adjusts for repeated analyses using a spending function: most often the
-efficacy spending function, but harm or futility spending, or another
-spending function, can be used instead.
+`sequentialMedianEstimate()` computes the sequential median-unbiased
+estimate of Liu and Anderson (2008) at each completed analysis of a
+group sequential design, together with the sequential confidence bounds
+that define it. The estimate adjusts for repeated analyses using a
+spending function: most often the efficacy spending function, but harm
+or futility spending, or another spending function, can be used instead.
+`repeatedMedianEstimate()` computes the corresponding repeated bounds
+and estimate at each analysis, from which the sequential versions are
+derived.
 
 ## Usage
 
 ``` r
 sequentialMedianEstimate(
+  gsD,
+  n.I = NULL,
+  Z,
+  bound = c("upper", "harm", "lower"),
+  sf = NULL,
+  sfpar = NULL,
+  spendingTime = NULL,
+  conf.level = NULL,
+  scale = c("natural", "theta"),
+  tol = 1e-08,
+  r = NULL
+)
+
+repeatedMedianEstimate(
   gsD,
   n.I = NULL,
   Z,
@@ -75,9 +92,9 @@ sequentialMedianEstimate(
 
 - conf.level:
 
-  Optional two-sided confidence level. If supplied, sequential
-  confidence bounds with `(1 - conf.level) / 2` in each tail are also
-  returned.
+  Optional two-sided confidence level. If supplied, sequential (or, for
+  `repeatedMedianEstimate()`, repeated) confidence bounds with
+  `(1 - conf.level) / 2` in each tail are also returned.
 
 - scale:
 
@@ -103,39 +120,51 @@ sequentialMedianEstimate(
 
 A data frame with one row per completed analysis containing `Analysis`,
 `n.I`, `Z`, `spending_time`, `critical_value` (\\c_j(1/2)\\), the
-conventional `estimate`, the sequential bounds `lower` and `upper` at
-one half in each tail, and the `median_unbiased` estimate. If
-`conf.level` is supplied, `conf.low`, `conf.high` and `conf.level` are
-added. Estimates and bounds are on the scale given by the attribute
+conventional `estimate`, the sequential (or repeated) bounds `lower` and
+`upper` at one half in each tail, and their midpoint `median_unbiased`.
+If `conf.level` is supplied, `conf.low`, `conf.high` and `conf.level`
+are added. Estimates and bounds are on the scale given by the attribute
 `"scale"`: `"HR"`, `"delta"` or `"theta"`.
 
 ## Details
 
-Let \\c_i(\mu)\\ be critical values at the observed information \\I_i\\
-for an upper bound with cumulative spending \\\mu f(t_i) / f(1)\\, where
-\\f\\ is the selected spending function and \\t_i\\ the spending time;
-other bounds are ignored, as for non-binding bounds. With conventional
-estimates \\\hat\theta_i = Z_i/\sqrt{I_i}\\, the sequential confidence
-bounds at analysis \\j\\ are \$\$L_j(\mu) = \max\_{i \le
-j}\\\hat\theta_i - c_i(\mu)/\sqrt{I_i}\\,\quad U_j(\mu) = \min\_{i \le
-j}\\\hat\theta_i + c_i(\mu)/\sqrt{I_i}\\.\$\$ Under the joint normal
-model, \\P\_\theta\\L_j(\mu) \ge \theta\\\\ is the spending by analysis
-\\j\\, and similarly for \\U_j\\. Liu and Anderson show that these
-probabilities remain upper bounds at any stopping time that depends on
-the accumulating data. The median-unbiased estimate is the midpoint
-\\\\L_j(1/2) + U_j(1/2)\\/2\\, the center of the sequential interval
-with one half in each tail, which has confidence level zero. At an
-analysis fixed in advance it is median-unbiased, because it is
-equivariant under shifts of \\\theta\\ and its error is symmetric about
-zero.
+**Repeated and sequential bounds.** Let \\c_i(\mu)\\ be critical values
+at the observed information \\I_i\\ for an upper bound with cumulative
+spending \\\mu f(t_i) / f(1)\\, where \\f\\ is the selected spending
+function and \\t_i\\ the spending time; other bounds are ignored, as for
+non-binding bounds. With conventional estimates \\\hat\theta_i =
+Z_i/\sqrt{I_i}\\, the repeated confidence bounds at analysis \\i\\ are
+\\\hat\theta_i \mp c_i(\mu)/\sqrt{I_i}\\: the values not rejected at
+analysis \\i\\, as in the repeated confidence intervals of Jennison and
+Turnbull. The sequential confidence bounds at analysis \\j\\ are their
+running maximum and minimum, the values not rejected at any analysis \\i
+\le j\\: \$\$L_j(\mu) = \max\_{i \le j}\\\hat\theta_i -
+c_i(\mu)/\sqrt{I_i}\\,\quad U_j(\mu) = \min\_{i \le j}\\\hat\theta_i +
+c_i(\mu)/\sqrt{I_i}\\.\$\$ This mirrors repeated and sequential
+p-values: the sequential p-value is the minimum of the repeated
+p-values, and the sequential interval is the intersection of the
+repeated intervals. Under the joint normal model, \\P\_\theta\\L_j(\mu)
+\ge \theta\\\\ is the spending by analysis \\j\\, and similarly for
+\\U_j\\. Liu and Anderson show that these probabilities remain upper
+bounds at any stopping time that depends on the accumulating data. The
+median-unbiased estimate is the midpoint \\\\L_j(1/2) + U_j(1/2)\\/2\\,
+the center of the sequential interval with one half in each tail, which
+has confidence level zero. At an analysis fixed in advance it is
+median-unbiased, because it is equivariant under shifts of \\\theta\\
+and its error is symmetric about zero.
 
-The estimate equals the conventional estimate at the first analysis and
-whenever the current analysis sets both bounds. Otherwise it retains
-evidence from earlier analyses. The bounds at one half can cross
-(`lower > upper`); the midpoint remains defined. An analysis with no new
-spending, such as one after the spending time has reached 1, has an
-infinite critical value and does not change the bounds. If no spending
-has occurred, the bounds are infinite and the estimate is `NA`.
+The midpoint of the repeated bounds at one half is the conventional
+estimate, because the repeated interval is symmetric about it. It is
+median-unbiased at an analysis fixed in advance but does not adjust for
+stopping that depends on the data. The sequential estimate equals the
+conventional estimate at the first analysis and whenever the current
+analysis sets both bounds. Otherwise it retains evidence from earlier
+analyses. The bounds at one half can cross (`lower > upper`); the
+midpoint remains defined. An analysis with no new spending, such as one
+after the spending time has reached 1, has an infinite critical value
+and does not change the sequential bounds; its repeated bounds are
+infinite and its repeated estimate is `NA`. If no spending has occurred,
+the sequential bounds are infinite and the estimate is `NA`.
 
 The selected spending function's total (`alpha`, `beta` or `astar`) is
 not used: only its shape and the spending times. For beta-spending
@@ -168,6 +197,8 @@ Applications to Clinical Trials*. Boca Raton: Chapman and Hall.
 ## See also
 
 [`sequentialPValue()`](https://keaven.github.io/gsDesign/reference/sequentiaPValue.md),
+[`sequentialMedianEstimateBinomialExact()`](https://keaven.github.io/gsDesign/reference/sequentialMedianEstimateBinomialExact.md)
+for exact binomial versions,
 [`sequentialCIBinomialExact()`](https://keaven.github.io/gsDesign/reference/sequentialCIBinomialExact.md),
 [`gsBoundSummary()`](https://keaven.github.io/gsDesign/reference/gsBoundSummary.md)
 
@@ -205,4 +236,17 @@ sequentialMedianEstimate(
 #> 1       0.7877977 0.5669860  1.094604        0.9
 #> 2       0.7725922 0.6009824  0.993205        0.9
 #> 3       0.7836447 0.6502338  0.944428        0.9
+# Repeated bounds and repeated 90% confidence intervals; the repeated
+# estimate is the conventional estimate
+repeatedMedianEstimate(
+  x, n.I = c(180, 265, 356), Z = c(1.6, 2.1, 2.3), conf.level = 0.9
+)
+#>   Analysis n.I   Z spending_time critical_value  estimate     lower     upper
+#> 1        1 180 1.6     0.5054200      0.4049675 0.7877977 0.7416462 0.8368211
+#> 2        2 265 2.1     0.7440905      0.3880684 0.7725922 0.7366211 0.8103198
+#> 3        3 356 2.3     0.9996084      0.3312313 0.7836447 0.7566080 0.8116476
+#>   median_unbiased  conf.low conf.high conf.level
+#> 1       0.7877977 0.5409298 1.1473305        0.9
+#> 2       0.7725922 0.6022068 0.9911856        0.9
+#> 3       0.7836447 0.6531016 0.9402811        0.9
 ```

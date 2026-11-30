@@ -225,6 +225,10 @@ rare-event trials.
   : Exact binomial repeated p-values for a group sequential design
 - [`sequentialPValueBinomialExact()`](https://keaven.github.io/gsDesign/reference/sequentialPValueBinomialExact.md)
   : Exact binomial sequential p-value for a group sequential design
+- [`sequentialMedianEstimateBinomialExact()`](https://keaven.github.io/gsDesign/reference/sequentialMedianEstimateBinomialExact.md)
+  [`repeatedMedianEstimateBinomialExact()`](https://keaven.github.io/gsDesign/reference/sequentialMedianEstimateBinomialExact.md)
+  : Exact binomial median-unbiased estimation for group sequential
+  designs
 - [`simBinomialSeasonalExact()`](https://keaven.github.io/gsDesign/reference/simBinomialSeasonalExact.md)
   : Simulate exact binomial seasonal monitoring scenarios
 
@@ -279,13 +283,14 @@ event count and hazard ratio conversions are documented in
 
 ## Inference After Group Sequential Testing
 
-Sequential p-values and median-unbiased estimates that adjust for
-repeated analyses. Exact binomial versions are listed with exact
-binomial monitoring.
+Sequential p-values, and repeated and sequential median-unbiased
+estimates, that adjust for repeated analyses. Exact binomial versions
+are listed with exact binomial monitoring.
 
 - [`sequentialPValue()`](https://keaven.github.io/gsDesign/reference/sequentiaPValue.md)
   : Sequential p-value computation
 - [`sequentialMedianEstimate()`](https://keaven.github.io/gsDesign/reference/sequentialMedianEstimate.md)
+  [`repeatedMedianEstimate()`](https://keaven.github.io/gsDesign/reference/sequentialMedianEstimate.md)
   : Median-unbiased estimation after group sequential testing
 
 ## Low-Level Boundary Computation and Input Checking

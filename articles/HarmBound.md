@@ -526,6 +526,44 @@ median-unbiased estimate, 1.76, retains evidence from the second review.
 At the third review the sequential bounds with one half in each tail
 cross; their midpoint remains defined.
 
+[`repeatedMedianEstimate()`](https://keaven.github.io/gsDesign/reference/sequentialMedianEstimate.md)
+gives the repeated bounds at each review alone. Under the normal
+approximation their midpoint is the conventional estimate, which does
+not adjust for stopping. The sequential bounds are the running maximum
+and minimum of the repeated bounds.
+
+The exact binomial version,
+[`sequentialMedianEstimateBinomialExact()`](https://keaven.github.io/gsDesign/reference/sequentialMedianEstimateBinomialExact.md),
+inverts the exact sequential tests used for the repeated confidence
+intervals above, with one half in each tail and the harm spending
+function in both tails. It takes the midpoint on the log hazard ratio
+scale and is approximately median-unbiased, because the counts are
+discrete.
+
+``` r
+
+mue_exact <- sequentialMedianEstimateBinomialExact(
+  sparse, n.I = mue_deaths, x = mue_exp, sfu = sfLDPocock, scale = "HR"
+)
+data.frame(
+  Review = mue$Analysis, Deaths = mue$n.I,
+  `Normal: conventional` = mue$estimate,
+  `Normal: median-unbiased` = mue$median_unbiased,
+  `Exact: conventional` = mue_exact$estimate,
+  `Exact: median-unbiased` = mue_exact$median_unbiased,
+  check.names = FALSE
+) |> lt() |> lt_format(columns = 3:6, decimals = 2) |>
+  lt_header("Normal and exact binomial hazard ratio estimates using harm spending")
+```
+
+The two versions differ most at the first review, with 6 deaths. The
+normal approximation of the log hazard ratio is poor there: its
+conventional estimate is 3.79, while the exact conventional estimate,
+5/1 = 5, is the observed ratio of deaths. Little spending has been
+released at the first review, so the exact interval is wide and
+asymmetric and its midpoint lies above the conventional estimate. By the
+final review the two median-unbiased estimates agree closely.
+
 The harm spending paper evaluated this estimate under the normal model.
 With a true HR of 2 and each estimate taken at the first harm signal, or
 at the final review without a signal, the conventional estimate lay

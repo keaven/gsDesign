@@ -163,6 +163,18 @@
   reports on the natural or standardized scale
   ([@keaven](https://github.com/keaven),
   [\#378](https://github.com/keaven/gsDesign/issues/378)).
+- Added
+  [`repeatedMedianEstimate()`](https://keaven.github.io/gsDesign/reference/sequentialMedianEstimate.md)
+  for the repeated bounds, from which the sequential bounds are the
+  running maximum and minimum; it also gives normal-theory repeated
+  confidence intervals. Added
+  [`repeatedMedianEstimateBinomialExact()`](https://keaven.github.io/gsDesign/reference/sequentialMedianEstimateBinomialExact.md)
+  and
+  [`sequentialMedianEstimateBinomialExact()`](https://keaven.github.io/gsDesign/reference/sequentialMedianEstimateBinomialExact.md)
+  for exact binomial versions, which invert the exact sequential tests
+  with one half in each tail and take the midpoint on the log hazard
+  ratio scale ([@keaven](https://github.com/keaven),
+  [\#381](https://github.com/keaven/gsDesign/issues/381)).
 
 #### Numerical integration
 
@@ -434,8 +446,10 @@
 #### Harm monitoring
 
 - Added a median-unbiased hazard ratio example using harm spending to
-  the harm monitoring vignette ([@keaven](https://github.com/keaven),
-  [\#378](https://github.com/keaven/gsDesign/issues/378)).
+  the harm monitoring vignette, with normal and exact binomial versions
+  ([@keaven](https://github.com/keaven),
+  [\#378](https://github.com/keaven/gsDesign/issues/378),
+  [\#381](https://github.com/keaven/gsDesign/issues/381)).
 - Streamlined the harm monitoring vignette with titled tables, decimal
   probabilities, and a direct comparison of actual harm stopping,
   no-futility harm crossing, and null spending. Removed redundant output

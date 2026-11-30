@@ -778,6 +778,58 @@ fades at the third. The conventional estimate falls to 1.65, while the
 median-unbiased estimate, 1.76, retains evidence from the second review.
 At the third review the sequential bounds with one half in each tail
 cross; their midpoint remains defined.</p>
+<p><code><a href="../reference/sequentialMedianEstimate.html">repeatedMedianEstimate()</a></code> gives the repeated bounds at
+each review alone. Under the normal approximation their midpoint is the
+conventional estimate, which does not adjust for stopping. The
+sequential bounds are the running maximum and minimum of the repeated
+bounds.</p>
+<p>The exact binomial version,
+<code><a href="../reference/sequentialMedianEstimateBinomialExact.html">sequentialMedianEstimateBinomialExact()</a></code>, inverts the exact
+sequential tests used for the repeated confidence intervals above, with
+one half in each tail and the harm spending function in both tails. It
+takes the midpoint on the log hazard ratio scale and is approximately
+median-unbiased, because the counts are discrete.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">mue_exact</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sequentialMedianEstimateBinomialExact.html">sequentialMedianEstimateBinomialExact</a></span><span class="op">(</span></span>
+<span>  <span class="va">sparse</span>, n.I <span class="op">=</span> <span class="va">mue_deaths</span>, x <span class="op">=</span> <span class="va">mue_exp</span>, sfu <span class="op">=</span> <span class="va">sfLDPocock</span>, scale <span class="op">=</span> <span class="st">"HR"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  Review <span class="op">=</span> <span class="va">mue</span><span class="op">$</span><span class="va">Analysis</span>, Deaths <span class="op">=</span> <span class="va">mue</span><span class="op">$</span><span class="va">n.I</span>,</span>
+<span>  `Normal: conventional` <span class="op">=</span> <span class="va">mue</span><span class="op">$</span><span class="va">estimate</span>,</span>
+<span>  `Normal: median-unbiased` <span class="op">=</span> <span class="va">mue</span><span class="op">$</span><span class="va">median_unbiased</span>,</span>
+<span>  `Exact: conventional` <span class="op">=</span> <span class="va">mue_exact</span><span class="op">$</span><span class="va">estimate</span>,</span>
+<span>  `Exact: median-unbiased` <span class="op">=</span> <span class="va">mue_exact</span><span class="op">$</span><span class="va">median_unbiased</span>,</span>
+<span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_format.html" class="external-link">lt_format</a></span><span class="op">(</span>columns <span class="op">=</span> <span class="fl">3</span><span class="op">:</span><span class="fl">6</span>, decimals <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_header.html" class="external-link">lt_header</a></span><span class="op">(</span><span class="st">"Normal and exact binomial hazard ratio estimates using harm spending"</span><span class="op">)</span></span></code></pre></div>
+<script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
+{
+  "data": {
+    "Review": [1, 2, 3],
+    "Deaths": [6, 23, 40],
+    "Normal: conventional": [3.79366789468318, 2.18717049195032, 1.64872127070013],
+    "Normal: median-unbiased": [3.79366789468318, 2.18717049195032, 1.76398470435568],
+    "Exact: conventional": [5, 2.28571428571429, 1.66666666666667],
+    "Exact: median-unbiased": [7.06140610568299, 2.25768795762854, 1.74235323751371]
+  },
+  "ops": [
+    {
+      "type": "fmt_number",
+      "columns": ["Normal: conventional", "Normal: median-unbiased", "Exact: conventional", "Exact: median-unbiased"],
+      "decimals": 2
+    }
+  ],
+  "header": {
+    "title": "Normal and exact binomial hazard ratio estimates using harm spending"
+  }
+}
+})</script><p>The two versions differ most at the first review, with 6 deaths. The
+normal approximation of the log hazard ratio is poor there: its
+conventional estimate is 3.79, while the exact conventional estimate,
+5/1 = 5, is the observed ratio of deaths. Little spending has been
+released at the first review, so the exact interval is wide and
+asymmetric and its midpoint lies above the conventional estimate. By the
+final review the two median-unbiased estimates agree closely.</p>
 <p>The harm spending paper evaluated this estimate under the normal
 model. With a true HR of 2 and each estimate taken at the first harm
 signal, or at the final review without a signal, the conventional
@@ -903,7 +955,7 @@ function with <span class="math inline">\(\gamma = -2\)</span> (moderate
 <strong>Harm bound</strong>: Lan-DeMets Pocock
 (<code>sfLDPocock</code>) spending function (spending under <span class="math inline">\(H_0\)</span> for detecting harm).</li>
 </ul>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x8</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gsSurvCalendar.html">gsSurvCalendar</a></span><span class="op">(</span></span>
 <span>  test.type <span class="op">=</span> <span class="fl">8</span>,</span>
 <span>  alpha <span class="op">=</span> <span class="fl">0.0125</span>,</span>
@@ -924,7 +976,7 @@ function with <span class="math inline">\(\gamma = -2\)</span> (moderate
 </h3>
 <p>The <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> method provides a concise description of
 the design:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/strwrap.html" class="external-link">strwrap</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">x8</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">65</span><span class="op">)</span>, sep <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Asymmetric two-sided group sequential design with non-binding</span></span>
 <span><span class="co">#&gt; futility and harm bounds, 5 analyses, time-to-event outcome with</span></span>
@@ -955,7 +1007,7 @@ trial may be unlikely to succeed if it continues. Crossing the harm
 bound is a stronger indication that the treatment may be harmful, and
 the trial should be at least paused with a recommendation to review the
 safety and other endpoint data.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/gsBoundSummary.html">gsBoundSummary</a></span><span class="op">(</span><span class="va">x8</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_header.html" class="external-link">lt_header</a></span><span class="op">(</span><span class="st">"Non-binding design: boundary summary"</span><span class="op">)</span></span></code></pre></div>
@@ -980,7 +1032,7 @@ safety and other endpoint data.</p>
 <p>The design has five analyses at calendar times of 12, 24, 36, 48, and
 60 months. At each analysis, the test statistic (Z-value) is compared
 against three boundaries:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bounds</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  Analysis <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="va">x8</span><span class="op">$</span><span class="va">k</span>,</span>
 <span>  Month <span class="op">=</span> <span class="va">x8</span><span class="op">$</span><span class="cn">T</span>,</span>
@@ -1038,7 +1090,7 @@ comparison, we also show harm crossing when futility is ignored and the
 cumulative harm spending target. The target is defined under <span class="math inline">\(H_0\)</span> only; under <span class="math inline">\(H_1\)</span>, the no-futility column describes a
 hypothetical procedure, not a spending target or an actual stopping
 probability.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">harm_no_futility</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gsProbability.html">gsProbability</a></span><span class="op">(</span></span>
 <span>  k <span class="op">=</span> <span class="va">x8</span><span class="op">$</span><span class="va">k</span>, theta <span class="op">=</span> <span class="va">x8</span><span class="op">$</span><span class="va">theta</span>, n.I <span class="op">=</span> <span class="va">x8</span><span class="op">$</span><span class="va">n.I</span>,</span>
 <span>  a <span class="op">=</span> <span class="va">x8</span><span class="op">$</span><span class="va">harm</span><span class="op">$</span><span class="va">bound</span>, b <span class="op">=</span> <span class="va">x8</span><span class="op">$</span><span class="va">upper</span><span class="op">$</span><span class="va">bound</span></span>
@@ -1125,7 +1177,7 @@ still included.</p>
 at IA1, and tests futility only at IA1. It uses the new harm defaults.
 We compare the target spending, harm crossing without futility, and
 actual harm stopping:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">xh</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gsDesign.html">gsDesign</a></span><span class="op">(</span></span>
 <span>  test.type <span class="op">=</span> <span class="fl">8</span>, timing <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.5</span>, <span class="fl">.75</span><span class="op">)</span>,</span>
 <span>  testUpper <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="cn">TRUE</span>, <span class="cn">TRUE</span><span class="op">)</span>,</span>
@@ -1196,7 +1248,7 @@ the design’s probability arrays.</p>
 <p>To inspect calibration separately, request the optional
 <code>P(Cross, no futility)</code> rows by omitting
 <code>"No futility"</code> from <code>exclude</code>:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/gsBoundSummary.html">gsBoundSummary</a></span><span class="op">(</span></span>
 <span>  <span class="va">xh</span>, exclude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"B-value"</span>, <span class="st">"Spending"</span>, <span class="st">"CP"</span>, <span class="st">"CP H1"</span>, <span class="st">"PP"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1258,7 +1310,7 @@ even though it was ignored for harm calibration.</p>
 <p>The default plot shows Z-value boundaries at each analysis. Three
 boundaries are displayed: efficacy (upper), futility (lower), and harm
 (below futility).</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">x8</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
 <img src="HarmBound_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="Z-value boundaries for non-binding harm bound design" width="80%"><p class="caption">
@@ -1284,7 +1336,7 @@ futility-only, and harm outcomes add without double counting. When the
 underlying treatment effect favors control, the high probability of
 crossing the harm bound indicates that the harm bound is sensitive and
 serves its intended purpose.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">x8</span>, plottype <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
 <img src="HarmBound_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="Boundary crossing probabilities for non-binding harm bound design" width="80%"><p class="caption">
@@ -1298,7 +1350,7 @@ Boundary crossing probabilities for non-binding harm bound design
 <p>The effect size plot (<code>plottype = 3</code>) shows the
 approximate treatment effect at each boundary. For survival designs,
 this is expressed as the approximate hazard ratio at the boundary.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">x8</span>, plottype <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
 <img src="HarmBound_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="Approximate treatment effect at boundaries" width="80%"><p class="caption">
@@ -1313,7 +1365,7 @@ Approximate treatment effect at boundaries
 three spending functions: <span class="math inline">\(\alpha\)</span>
 (efficacy), <span class="math inline">\(\beta\)</span> (futility), and
 harm.</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">x8</span>, plottype <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
 <img src="HarmBound_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="Spending functions for non-binding harm bound design" width="80%"><p class="caption">
@@ -1333,7 +1385,7 @@ for visual assessment of treatment effect trends across interim
 analyses: departures from linearity may suggest non-proportional hazards
 or other changes in treatment effect over time. Three boundary lines are
 shown: efficacy, futility, and harm.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">x8</span>, plottype <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
 <img src="HarmBound_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="B-values at boundaries" width="80%"><p class="caption">
@@ -1358,7 +1410,7 @@ but at the cost of inflated Type I error if the stopping rule is not
 strictly followed.</p>
 <p>We first create a binding design with <span class="math inline">\(\alpha = 0.0125\)</span> to compare with the
 non-binding design above:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x7</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gsSurvCalendar.html">gsSurvCalendar</a></span><span class="op">(</span></span>
 <span>  test.type <span class="op">=</span> <span class="fl">7</span>,</span>
 <span>  alpha <span class="op">=</span> <span class="fl">0.0125</span>,</span>
@@ -1376,7 +1428,7 @@ non-binding design above:</p>
 <div class="section level3">
 <h3 id="comparing-binding-and-non-binding">Comparing binding and non-binding<a class="anchor" aria-label="anchor" href="#comparing-binding-and-non-binding"></a>
 </h3>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  Bound <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Efficacy"</span>, <span class="st">"Futility"</span>, <span class="st">"Harm"</span><span class="op">)</span>,</span>
 <span>  `Binding (type 7)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -1411,7 +1463,7 @@ non-binding design above:</p>
 for <code>test.type = 7</code> (639) is also slightly smaller than for
 <code>test.type = 8</code> (657), reflecting the assumption that the
 trial will stop at the lower bounds.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/gsBoundSummary.html">gsBoundSummary</a></span><span class="op">(</span><span class="va">x7</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_header.html" class="external-link">lt_header</a></span><span class="op">(</span><span class="st">"Binding design: boundary summary"</span><span class="op">)</span></span></code></pre></div>
@@ -1443,7 +1495,7 @@ that analysis, including cumulative crossing probability, is
 <code>NA</code>. Here we show the non-binding design (<code>x8</code>)
 with efficacy bounds for both <span class="math inline">\(\alpha =
 0.0125\)</span> (the design level) and <span class="math inline">\(\alpha = 0.025\)</span>:</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/gsBoundSummary.html">gsBoundSummary</a></span><span class="op">(</span><span class="va">x8</span>, alpha <span class="op">=</span> <span class="fl">0.025</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_header.html" class="external-link">lt_header</a></span><span class="op">(</span><span class="st">"Non-binding design: efficacy bounds at alternate alpha levels"</span><span class="op">)</span></span></code></pre></div>
@@ -1512,7 +1564,7 @@ a false harm signal under the null. It does not mean increasing futility
 spending (<code>beta</code>), which has a different purpose and is
 calibrated under the design alternative. Inspect the actual thresholds
 for the intended timing and number of analyses. For example:</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">harm_nominal</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">k</span>, <span class="va">astar</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gsDesign.html">gsDesign</a></span><span class="op">(</span>k <span class="op">=</span> <span class="va">k</span>, test.type <span class="op">=</span> <span class="fl">8</span>, astar <span class="op">=</span> <span class="va">astar</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
