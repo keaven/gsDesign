@@ -97,6 +97,13 @@
   confidence bounds that define it. It uses efficacy spending by default, or
   harm, futility or a supplied spending function, with optional spending
   times, and reports on the natural or standardized scale (@keaven, #378).
+- Added `repeatedMedianEstimate()` for the repeated bounds, from which the
+  sequential bounds are the running maximum and minimum; it also gives
+  normal-theory repeated confidence intervals. Added
+  `repeatedMedianEstimateBinomialExact()` and
+  `sequentialMedianEstimateBinomialExact()` for exact binomial versions, which
+  invert the exact sequential tests with one half in each tail and take the
+  midpoint on the log hazard ratio scale (@keaven, #381).
 
 ### Numerical integration
 
@@ -267,7 +274,8 @@
 ### Harm monitoring
 
 - Added a median-unbiased hazard ratio example using harm spending to the
-  harm monitoring vignette (@keaven, #378).
+  harm monitoring vignette, with normal and exact binomial versions
+  (@keaven, #378, #381).
 - Streamlined the harm monitoring vignette with titled tables, decimal
   probabilities, and a direct comparison of actual harm stopping,
   no-futility harm crossing, and null spending. Removed redundant output

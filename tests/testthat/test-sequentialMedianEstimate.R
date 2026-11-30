@@ -179,3 +179,44 @@ test_that("inputs are validated", {
   expect_error(sequentialMedianEstimate(design, Z = 1, sf = "sfLDOF"), "spending function")
   expect_equal(sequentialMedianEstimate(design, Z = 1:2)$n.I, design$n.I[1:2])
 })
+
+test_that("repeated estimates are the conventional estimate and give the sequential bounds", {
+  design <- gsDesign(k = 4, test.type = 4, sfu = sfHSD, sfupar = -2)
+  n.I <- design$n.I
+  z <- c(1.2, .4, 2.3, 1.9)
+  rep_theta <- repeatedMedianEstimate(design, Z = z, conf.level = .9, scale = "theta")
+  seq_theta <- sequentialMedianEstimate(design, Z = z, conf.level = .9, scale = "theta")
+  expect_equal(rep_theta$median_unbiased, rep_theta$estimate)
+  expect_equal(rep_theta$upper - rep_theta$estimate, rep_theta$estimate - rep_theta$lower)
+  expect_equal(seq_theta$lower, cummax(rep_theta$lower))
+  expect_equal(seq_theta$upper, cummin(rep_theta$upper))
+  expect_equal(seq_theta$conf.low, cummax(rep_theta$conf.low))
+  expect_equal(seq_theta$conf.high, cummin(rep_theta$conf.high))
+
+  # Repeated confidence bounds have simultaneous one-sided coverage equal to
+  # the spending: some repeated lower bound exceeds theta exactly when
+  # Z_i - theta sqrt(I_i) >= c_i(mu) for some i.
+  c_level <- (rep_theta$estimate - rep_theta$conf.low) * sqrt(n.I)
+  crossing <- gsProbability(k = 4, theta = 0, n.I = n.I, a = rep(-Inf, 4), b = c_level)
+  expect_equal(cumsum(crossing$upper$prob[, 1]), sfHSD(.05, n.I / max(n.I), -2)$spend,
+               tolerance = 1e-7)
+
+  surv <- gsSurv(
+    k = 3, test.type = 4, timing = c(.5, .75), lambdaC = log(2) / 12,
+    hr = .7, eta = .01, gamma = 10, R = 12, T = 36, minfup = 24
+  )
+  hr <- repeatedMedianEstimate(surv, Z = c(1.5, 2, 2.4), conf.level = .9)
+  expect_equal(attr(hr, "scale"), "HR")
+  expect_true(all(hr$conf.low < hr$lower & hr$lower < hr$estimate))
+  expect_true(all(hr$estimate < hr$upper & hr$upper < hr$conf.high))
+})
+
+test_that("repeated estimates are undefined at analyses without new spending", {
+  design <- gsDesign(k = 3, test.type = 1, sfu = sfLDPocock)
+  out <- repeatedMedianEstimate(
+    design, Z = c(1, 2.5, .5), spendingTime = c(.5, 1, 1.2), scale = "theta"
+  )
+  expect_equal(c(out$lower[3], out$upper[3]), c(-Inf, Inf))
+  expect_true(is.na(out$median_unbiased[3]))
+  expect_equal(out$median_unbiased[1:2], out$estimate[1:2])
+})

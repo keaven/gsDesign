@@ -106,6 +106,7 @@ reference:
   - gsCPBinomialExact
   - repeatedPValueBinomialExact
   - sequentialPValueBinomialExact
+  - sequentialMedianEstimateBinomialExact
   - simBinomialSeasonalExact
 - title: Time-to-Event Design and Power
   desc: >
@@ -126,8 +127,9 @@ reference:
   - plotMinMedianFollowUp
 - title: Inference After Group Sequential Testing
   desc: >
-    Sequential p-values and median-unbiased estimates that adjust for repeated
-    analyses. Exact binomial versions are listed with exact binomial monitoring.
+    Sequential p-values, and repeated and sequential median-unbiased
+    estimates, that adjust for repeated analyses. Exact binomial versions are
+    listed with exact binomial monitoring.
   contents:
   - sequentialPValue
   - sequentialMedianEstimate
