@@ -2,9 +2,24 @@
 % Please edit documentation in R/sequentialMedianEstimate.R
 \name{sequentialMedianEstimate}
 \alias{sequentialMedianEstimate}
+\alias{repeatedMedianEstimate}
 \title{Median-unbiased estimation after group sequential testing}
 \usage{
 sequentialMedianEstimate(
+  gsD,
+  n.I = NULL,
+  Z,
+  bound = c("upper", "harm", "lower"),
+  sf = NULL,
+  sfpar = NULL,
+  spendingTime = NULL,
+  conf.level = NULL,
+  scale = c("natural", "theta"),
+  tol = 1e-08,
+  r = NULL
+)
+
+repeatedMedianEstimate(
   gsD,
   n.I = NULL,
   Z,
@@ -54,8 +69,9 @@ information is \code{gsD$maxn.IPlan} if available, otherwise
 \code{max(gsD$n.I)}.}
 
 \item{conf.level}{Optional two-sided confidence level. If supplied,
-sequential confidence bounds with \code{(1 - conf.level) / 2} in each
-tail are also returned.}
+sequential (or, for \code{repeatedMedianEstimate()}, repeated)
+confidence bounds with \code{(1 - conf.level) / 2} in each tail are also
+returned.}
 
 \item{scale}{\code{"natural"} (default) reports estimates and bounds on the
 natural parameter scale used by \code{\link{gsBoundSummary}()}; for
@@ -72,29 +88,42 @@ estimate is \code{Z / sqrt(n.I)}.}
 A data frame with one row per completed analysis containing
   \code{Analysis}, \code{n.I}, \code{Z}, \code{spending_time},
   \code{critical_value} (\eqn{c_j(1/2)}), the conventional \code{estimate},
-  the sequential bounds \code{lower} and \code{upper} at one half in each
-  tail, and the \code{median_unbiased} estimate. If \code{conf.level} is
-  supplied, \code{conf.low}, \code{conf.high} and \code{conf.level} are
-  added. Estimates and bounds are on the scale given by the attribute
-  \code{"scale"}: \code{"HR"}, \code{"delta"} or \code{"theta"}.
+  the sequential (or repeated) bounds \code{lower} and \code{upper} at one
+  half in each tail, and their midpoint \code{median_unbiased}. If
+  \code{conf.level} is supplied, \code{conf.low}, \code{conf.high} and
+  \code{conf.level} are added. Estimates and bounds are on the scale given
+  by the attribute \code{"scale"}: \code{"HR"}, \code{"delta"} or
+  \code{"theta"}.
 }
 \description{
-Computes the sequential median-unbiased estimate of Liu and Anderson (2008)
-at each completed analysis of a group sequential design, together with the
-sequential confidence bounds that define it. The estimate adjusts for
-repeated analyses using a spending function: most often the efficacy
-spending function, but harm or futility spending, or another spending
-function, can be used instead.
+\code{sequentialMedianEstimate()} computes the sequential median-unbiased
+estimate of Liu and Anderson (2008) at each completed analysis of a group
+sequential design, together with the sequential confidence bounds that
+define it. The estimate adjusts for repeated analyses using a spending
+function: most often the efficacy spending function, but harm or futility
+spending, or another spending function, can be used instead.
+\code{repeatedMedianEstimate()} computes the corresponding repeated bounds
+and estimate at each analysis, from which the sequential versions are
+derived.
 }
 \details{
+\strong{Repeated and sequential bounds.}
 Let \eqn{c_i(\mu)} be critical values at the observed information
 \eqn{I_i} for an upper bound with cumulative spending
 \eqn{\mu f(t_i) / f(1)}, where \eqn{f} is the selected spending function and
 \eqn{t_i} the spending time; other bounds are ignored, as for non-binding
 bounds. With conventional estimates \eqn{\hat\theta_i = Z_i/\sqrt{I_i}}, the
-sequential confidence bounds at analysis \eqn{j} are
+repeated confidence bounds at analysis \eqn{i} are
+\eqn{\hat\theta_i \mp c_i(\mu)/\sqrt{I_i}}: the values not rejected at
+analysis \eqn{i}, as in the repeated confidence intervals of Jennison and
+Turnbull. The sequential confidence bounds at analysis \eqn{j} are their
+running maximum and minimum, the values not rejected at any analysis
+\eqn{i \le j}:
 \deqn{L_j(\mu) = \max_{i \le j}\{\hat\theta_i - c_i(\mu)/\sqrt{I_i}\},\quad
 U_j(\mu) = \min_{i \le j}\{\hat\theta_i + c_i(\mu)/\sqrt{I_i}\}.}
+This mirrors repeated and sequential p-values: the sequential p-value is
+the minimum of the repeated p-values, and the sequential interval is the
+intersection of the repeated intervals.
 Under the joint normal model, \eqn{P_\theta\{L_j(\mu) \ge \theta\}} is the
 spending by analysis \eqn{j}, and similarly for \eqn{U_j}. Liu and Anderson
 show that these probabilities remain upper bounds at any stopping time that
@@ -105,13 +134,19 @@ At an analysis fixed in advance it is median-unbiased, because it is
 equivariant under shifts of \eqn{\theta} and its error is symmetric about
 zero.
 
-The estimate equals the conventional estimate at the first analysis and
-whenever the current analysis sets both bounds. Otherwise it retains
-evidence from earlier analyses. The bounds at one half can cross
+The midpoint of the repeated bounds at one half is the conventional
+estimate, because the repeated interval is symmetric about it. It is
+median-unbiased at an analysis fixed in advance but does not adjust for
+stopping that depends on the data. The sequential estimate equals the
+conventional estimate at the first analysis and whenever the current
+analysis sets both bounds. Otherwise it retains evidence from earlier
+analyses. The bounds at one half can cross
 (\code{lower > upper}); the midpoint remains defined. An analysis with no
 new spending, such as one after the spending time has reached 1, has an
-infinite critical value and does not change the bounds. If no spending has
-occurred, the bounds are infinite and the estimate is \code{NA}.
+infinite critical value and does not change the sequential bounds; its
+repeated bounds are infinite and its repeated estimate is \code{NA}. If no
+spending has occurred, the sequential bounds are infinite and the estimate
+is \code{NA}.
 
 The selected spending function's total (\code{alpha}, \code{beta} or
 \code{astar}) is not used: only its shape and the spending times. For
@@ -147,6 +182,11 @@ sequentialMedianEstimate(
   x, n.I = c(180, 265, 356), Z = c(1.6, 2.1, 2.3),
   bound = "lower", conf.level = 0.9
 )
+# Repeated bounds and repeated 90\% confidence intervals; the repeated
+# estimate is the conventional estimate
+repeatedMedianEstimate(
+  x, n.I = c(180, 265, 356), Z = c(1.6, 2.1, 2.3), conf.level = 0.9
+)
 }
 \references{
 Liu Q and Anderson KM (2008). On adaptive extensions of group sequential
@@ -158,6 +198,7 @@ Applications to Clinical Trials}. Boca Raton: Chapman and Hall.
 }
 \seealso{
 \code{\link{sequentialPValue}()},
-  \code{\link{sequentialCIBinomialExact}()},
+  \code{\link{sequentialMedianEstimateBinomialExact}()} for exact binomial
+  versions, \code{\link{sequentialCIBinomialExact}()},
   \code{\link{gsBoundSummary}()}
 }
