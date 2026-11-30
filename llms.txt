@@ -362,13 +362,22 @@ event count and hazard ratio conversions are documented in
 - [`plotMinMedianFollowUp()`](https://keaven.github.io/gsDesign/reference/plotMinMedianFollowUp.md)
   : Plot median follow-up across all planned participants
 
+## Inference After Group Sequential Testing
+
+Sequential p-values and median-unbiased estimates that adjust for
+repeated analyses. Exact binomial versions are listed with exact
+binomial monitoring.
+
+- [`sequentialPValue()`](https://keaven.github.io/gsDesign/reference/sequentiaPValue.md)
+  : Sequential p-value computation
+- [`sequentialMedianEstimate()`](https://keaven.github.io/gsDesign/reference/sequentialMedianEstimate.md)
+  : Median-unbiased estimation after group sequential testing
+
 ## Low-Level Boundary Computation and Input Checking
 
 - [`gsBound()`](https://keaven.github.io/gsDesign/reference/gsBound.md)
   [`gsBound1()`](https://keaven.github.io/gsDesign/reference/gsBound.md)
   : Boundary derivation - low level
-- [`sequentialPValue()`](https://keaven.github.io/gsDesign/reference/sequentiaPValue.md)
-  : Sequential p-value computation
 - [`checkLengths()`](https://keaven.github.io/gsDesign/reference/checkScalar.md)
   [`checkRange()`](https://keaven.github.io/gsDesign/reference/checkScalar.md)
   [`checkScalar()`](https://keaven.github.io/gsDesign/reference/checkScalar.md)

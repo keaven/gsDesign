@@ -152,6 +152,18 @@
   sequential test does not reject ([@keaven](https://github.com/keaven),
   [\#371](https://github.com/keaven/gsDesign/issues/371)).
 
+#### Estimation
+
+- Added
+  [`sequentialMedianEstimate()`](https://keaven.github.io/gsDesign/reference/sequentialMedianEstimate.md)
+  for the median-unbiased estimate of Liu and Anderson (2008) after
+  group sequential testing, with the sequential confidence bounds that
+  define it. It uses efficacy spending by default, or harm, futility or
+  a supplied spending function, with optional spending times, and
+  reports on the natural or standardized scale
+  ([@keaven](https://github.com/keaven),
+  [\#378](https://github.com/keaven/gsDesign/issues/378)).
+
 #### Numerical integration
 
 - Added opt-in Gauss-Legendre quadrature for boundary crossing
@@ -421,6 +433,9 @@
 
 #### Harm monitoring
 
+- Added a median-unbiased hazard ratio example using harm spending to
+  the harm monitoring vignette ([@keaven](https://github.com/keaven),
+  [\#378](https://github.com/keaven/gsDesign/issues/378)).
 - Streamlined the harm monitoring vignette with titled tables, decimal
   probabilities, and a direct comparison of actual harm stopping,
   no-futility harm crossing, and null spending. Removed redundant output

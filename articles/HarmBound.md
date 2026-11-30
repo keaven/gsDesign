@@ -485,6 +485,57 @@ Repeated p-values follow the same convention on the alpha scale: the
 reported p-value is the largest level at which the count does not cross,
 so the count crosses at every larger level.
 
+#### Median-unbiased estimate of the hazard ratio
+
+A point estimate taken at a harm signal tends to overstate the hazard
+ratio, because a signal requires a large observed effect.
+[`sequentialMedianEstimate()`](https://keaven.github.io/gsDesign/reference/sequentialMedianEstimate.md)
+gives the median-unbiased estimate of Liu and Anderson (2008). It is the
+midpoint of sequential lower and upper confidence bounds computed with
+one half in each tail. With `bound = "harm"`, these use the harm
+spending function: the lower bound of this type 6 design, Lan-DeMets
+Pocock. The calculation uses the normal approximation. Here the Z-values
+are approximated from death counts as \\(D/2 - x)/\sqrt{D/4}\\, with
+positive values favoring the experimental arm; in practice use the
+observed logrank Z-values.
+
+``` r
+
+mue_deaths <- c(6, 23, 40)
+mue_exp <- c(5, 16, 25)
+mue <- sequentialMedianEstimate(
+  sparse, n.I = mue_deaths,
+  Z = (mue_deaths / 2 - mue_exp) / sqrt(mue_deaths / 4),
+  bound = "harm"
+)
+data.frame(
+  Review = mue$Analysis, Deaths = mue$n.I, `Experimental deaths` = mue_exp,
+  `Conventional HR` = mue$estimate,
+  `Sequential lower` = mue$lower, `Sequential upper` = mue$upper,
+  `Median-unbiased HR` = mue$median_unbiased,
+  check.names = FALSE
+) |> lt() |> lt_format(columns = 4:7, decimals = 2) |>
+  lt_header("Median-unbiased hazard ratio estimates using harm spending")
+```
+
+The estimate equals the conventional estimate at the first review and
+whenever the current review sets both sequential bounds. Here the excess
+seen at the second review, where 16 of 23 deaths reach the harm cutoff,
+fades at the third. The conventional estimate falls to 1.65, while the
+median-unbiased estimate, 1.76, retains evidence from the second review.
+At the third review the sequential bounds with one half in each tail
+cross; their midpoint remains defined.
+
+The harm spending paper evaluated this estimate under the normal model.
+With a true HR of 2 and each estimate taken at the first harm signal, or
+at the final review without a signal, the conventional estimate lay
+above the true value in 61% of paths and the median-unbiased estimate in
+56%. Overestimation was reduced but not removed. The estimate is for
+reporting: comparing it, or the conventional estimate, with a threshold
+at every review is an unadjusted test. Efficacy spending
+(`bound = "upper"`, the default) and futility spending
+(`bound = "lower"`) are also available.
+
 #### Coverage evidence from the harm-spending paper
 
 A companion simulation (1,725,000 trials: 200,000 at HR = 1 and 125,000
@@ -1168,6 +1219,10 @@ Trial.” *Controlled Clinical Trials* 14 (1): 19–29.
 Jennison, Christopher, and Bruce W. Turnbull. 1984. “Repeated Confidence
 Intervals for Group Sequential Clinical Trials.” *Controlled Clinical
 Trials* 5 (1): 33–45.
+
+Liu, Qing, and Keaven M Anderson. 2008. “On Adaptive Extensions of Group
+Sequential Trials for Clinical Investigations.” *Journal of the American
+Statistical Association* 103 (484): 1621–30.
 
 Proschan, Michael A., K. K. Gordon Lan, and Janet Turk Wittes. 2006.
 *Statistical Monitoring of Clinical Trials: A Unified Approach*.

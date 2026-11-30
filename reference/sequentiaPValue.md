@@ -90,6 +90,11 @@ Maurer, Willi, and Frank Bretz. "Multiple testing in group sequential
 trials using graphical approaches." *Statistics in Biopharmaceutical
 Research* 5.4 (2013): 311-320.;
 
+## See also
+
+[`sequentialMedianEstimate()`](https://keaven.github.io/gsDesign/reference/sequentialMedianEstimate.md)
+for a median-unbiased estimate after group sequential testing.
+
 ## Author
 
 Keaven Anderson
