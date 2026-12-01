@@ -188,14 +188,6 @@
   [`?gsDesign`](https://keaven.github.io/gsDesign/reference/gsDesign.md)
   ([@nanxstats](https://github.com/nanxstats),
   [\#323](https://github.com/keaven/gsDesign/issues/323)).
-- When the option is unset, the environment variable
-  `GSDESIGN_QUADRATURE` selects the quadrature method, for example for
-  test or reverse dependency runs. Gauss-Legendre quadrature is planned
-  to become the default in a future release
-  ([\#376](https://github.com/keaven/gsDesign/issues/376)); set
-  `options(gsDesign.quadrature = "jt")` to keep current results
-  ([@keaven](https://github.com/keaven),
-  [\#376](https://github.com/keaven/gsDesign/issues/376)).
 
 ### Performance
 

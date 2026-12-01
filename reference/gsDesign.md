@@ -594,13 +594,6 @@ extremely small information increments can reduce accuracy.
 [`normalGrid()`](https://keaven.github.io/gsDesign/reference/normalGrid.md)
 always returns the Jennison and Turnbull grid.
 
-When the option is unset, the environment variable `GSDESIGN_QUADRATURE`
-(`"jt"` or `"gl"`) selects the method, for example for a whole test or
-reverse dependency check run. The option takes precedence.
-Gauss-Legendre quadrature is planned to become the default in a future
-release; set `options(gsDesign.quadrature = "jt")` to keep the current
-grid and reproduce current results.
-
 ## Harm monitoring
 
 For types 7 and 8, harm spending is calibrated under the null as if
