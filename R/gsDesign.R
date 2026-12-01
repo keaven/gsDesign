@@ -1,17 +1,10 @@
 # gsQuadratureMethod: integer code of the quadrature scheme selected by the
-# option "gsDesign.quadrature" ("jt", the default, or "gl") or, when the
-# option is unset, the environment variable GSDESIGN_QUADRATURE; passed to the
-# C entry points. See ?gsDesign, section "Numerical integration".
+# option "gsDesign.quadrature" ("jt", the default, or "gl"); passed to the C
+# entry points. See ?gsDesign, section "Numerical integration".
 gsQuadratureMethod <- function() {
-  method <- getOption("gsDesign.quadrature")
-  source <- "option gsDesign.quadrature"
-  if (is.null(method)) {
-    method <- tolower(trimws(Sys.getenv("GSDESIGN_QUADRATURE")))
-    if (!nzchar(method)) method <- "jt"
-    source <- "environment variable GSDESIGN_QUADRATURE"
-  }
+  method <- getOption("gsDesign.quadrature", "jt")
   if (!is.character(method) || length(method) != 1 || !(method %in% c("jt", "gl"))) {
-    stop(source, " must be \"jt\" (Jennison and Turnbull grid) or \"gl\" (Gauss-Legendre)")
+    stop("option gsDesign.quadrature must be \"jt\" (Jennison and Turnbull grid) or \"gl\" (Gauss-Legendre)")
   }
   if (method == "gl") 1L else 0L
 }
@@ -439,13 +432,6 @@ gsBound1 <- function(theta, I, a, probhi, tol = 0.000001, r = 18, printerr = 0) 
 #' The rule uses at most 992 nodes, so extremely small information increments
 #' can reduce accuracy. \code{normalGrid()} always returns the Jennison and
 #' Turnbull grid.
-#'
-#' When the option is unset, the environment variable
-#' \code{GSDESIGN_QUADRATURE} (\code{"jt"} or \code{"gl"}) selects the method,
-#' for example for a whole test or reverse dependency check run. The option
-#' takes precedence. Gauss-Legendre quadrature is planned to become the
-#' default in a future release; set \code{options(gsDesign.quadrature = "jt")}
-#' to keep the current grid and reproduce current results.
 #'
 #' @section Harm monitoring:
 #' For types 7 and 8, harm spending is calibrated under the null as if futility
