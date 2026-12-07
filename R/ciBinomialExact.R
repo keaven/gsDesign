@@ -137,9 +137,9 @@ ciBinomialExact <- function(
 #' interval can then be much wider than the main range of values not rejected.
 #' By default, spending time remains relative to the planned final event count.
 #' With \code{conf.level = 0.8}, each tail has 0.10, so \code{sfu = sfLDPocock}
-#' gives the Pocock-spending central 80\% interval without changing the
+#' gives the central 80\% interval with Pocock spending, without changing the
 #' monitoring design's separate efficacy and harm specifications. Matching a
-#' harm total of \code{astar = 0.1} is a nominal-budget interpretation; the
+#' harm total of \code{astar = 0.1} is a nominal budget interpretation; the
 #' numerical cutoffs differ from the design's because stopping conventions
 #' differ.
 #'

@@ -88,7 +88,7 @@ Liu, Qing, and Keaven M. Anderson. "On adaptive extensions of group sequential t
 Maurer, Willi, and Frank Bretz. "Multiple testing in group sequential trials using graphical approaches." \emph{Statistics in Biopharmaceutical Research} 5.4 (2013): 311-320.;
 }
 \seealso{
-\code{\link{sequentialMedianEstimate}()} for a median-unbiased
+\code{\link{sequentialMedianEstimate}()} for a median unbiased
   estimate after group sequential testing.
 }
 \author{

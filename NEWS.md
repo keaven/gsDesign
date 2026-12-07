@@ -92,14 +92,14 @@
 
 ### Estimation
 
-- Added `sequentialMedianEstimate()` for the median-unbiased estimate of Liu
+- Added `sequentialMedianEstimate()` for the median unbiased estimate of Liu
   and Anderson (2008) after group sequential testing, with the sequential
   confidence bounds that define it. It uses efficacy spending by default, or
   harm, futility or a supplied spending function, with optional spending
   times, and reports on the natural or standardized scale (@keaven, #378).
 - Added `repeatedMedianEstimate()` for the repeated bounds, from which the
   sequential bounds are the running maximum and minimum; it also gives
-  normal-theory repeated confidence intervals. Added
+  normal theory repeated confidence intervals. Added
   `repeatedMedianEstimateBinomialExact()` and
   `sequentialMedianEstimateBinomialExact()` for exact binomial versions, which
   invert the exact sequential tests with one half in each tail and take the
@@ -166,7 +166,7 @@
   `NULL`. Previously, multi-look survival designs silently used the default
   `r = 18` and out of range values were not rejected. `toInteger()` and
   `toBinomialExact()` now retain the input design's `r` when rebuilding the
-  design, and single-look `gsSurv()` designs validate `r` as `gsDesign()`
+  design, and single look `gsSurv()` designs validate `r` as `gsDesign()`
   does (@nanxstats, #369, #370).
 - Guarded the Newton boundary search against `0/0` updates and separated its
   iteration limit and finite iterate clamp from the absent bound values
@@ -183,7 +183,7 @@
 - Survival interim event calculations now use the experimental arm dropout
   rate for experimental events, keeping calendar calibration consistent when
   dropout differs between arms (@keaven, #345).
-- Types 7 and 8 now use one joint cumulative-spending calibration routine.
+- Types 7 and 8 now use one joint cumulative spending calibration routine.
   Harm spending lost to a futility cap is carried to later active harm looks,
   and changing only final harm or futility monitoring does not change interim
   bounds. Capped designs can consequently differ from earlier calculations
@@ -223,8 +223,8 @@
 ### General
 
 - The README cites the second edition of Jennison and Turnbull, *Group
-  Sequential and Adaptive Methods for Clinical Trials* (2026), alongside the
-  2000 first edition (@keaven).
+  Sequential and Adaptive Methods for Clinical Trials* (2025), alongside the
+  2000 first edition (@keaven, #379).
 - Added a historical vignette covering the package's statistical foundations,
   contributors, software modernization, and recent development (@keaven, #304).
 - Updated package vignettes to use **lt** consistently for formatted data frame
@@ -268,7 +268,7 @@
 
 ### Harm monitoring
 
-- Added a median-unbiased hazard ratio example using harm spending to the
+- Added a median unbiased hazard ratio example using harm spending to the
   harm monitoring vignette, with normal and exact binomial versions
   (@keaven, #378, #381).
 - Streamlined the harm monitoring vignette with titled tables, decimal
@@ -285,18 +285,18 @@
   harm detection sensitivity, and a fixed analysis precision illustration.
   Distinguished detecting harm from ruling it out and corrected the FDA
   reference to the August 2025 draft guidance (@keaven, #352).
-- Restructured the harm monitoring vignette to lead with fixed-size OS harm
+- Restructured the harm monitoring vignette to lead with fixed size OS harm
   monitoring (type 6 without separate futility, then type 8 with optional
-  futility). Added approximate HRs at the exact cutoffs, error-rate
-  definitions, repeated 80% intervals (0.10 per tail) with OS-event and
+  futility). Added approximate HRs at the exact cutoffs, error rate
+  definitions, repeated 80% intervals (0.10 per tail) with OS event and
   calendar spending clocks, a summary of the paper's coverage experiment and
   its limits, and pointers from the `gsDesign()`, `gsSurvPower()` and
   `toBinomialExact()` help (@keaven, #371).
 
 ## Testing
 
-- Added exact inference tests for spending clocks: explicit event-time
-  equivalence, calendar spending, scheduled-final behavior, zero/flat
+- Added exact inference tests for spending clocks: explicit event time
+  equivalence, calendar spending, scheduled final review behavior, zero/flat
   histories checked by path enumeration, mirrored tails and history
   validation. Added convex hull checks for non-monotone bounds in the
   candidate value and in alpha, and reproduced the harm paper's type 6/8

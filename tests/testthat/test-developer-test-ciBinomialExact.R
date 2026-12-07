@@ -107,7 +107,7 @@ test_that("default repeated exact intervals are unchanged", {
   expect_equal(result$conf.high, c(0.9345737, 0.8562642, 0.7471530), tolerance = 1e-6)
 })
 
-test_that("explicit event-time spending reproduces the default and calendar spending differs", {
+test_that("explicit event time spending reproduces the default and calendar spending differs", {
   design <- doc_ci_design()
   counts <- c(31, 48, 68)
   x <- c(12, 23, 38)

@@ -825,7 +825,7 @@ gsBoundSummary0 <- function(
 #' by default through \code{exclude = "No futility"}. These rows contain
 #' only Harm values: crossing probabilities at the fixed design boundaries
 #' with futility stopping ignored, retaining earlier harm and efficacy stops.
-#' Under the null, these describe the harm-calibration probability, which may
+#' Under the null, these describe the harm calibration probability, which may
 #' fall below cumulative spending when a cap binds; any shortfall is carried
 #' to later active harm looks. Under other parameter values, they describe
 #' a hypothetical monitoring procedure, not a calibration target or the
@@ -882,7 +882,7 @@ gsBoundSummary0 <- function(
 #' summary produced; see details or examples for a list of all possible output
 #' values. A value of \code{NULL} produces all available summaries.
 #' The default includes \code{"No futility"}, suppressing the optional
-#' harm-calibration rows; omit this entry to request them.
+#' harm calibration rows; omit this entry to request them.
 #' Excluded conditional and predictive power quantities are not computed.
 #' @param add.to.row Optional row additions passed to \code{xtable::print.xtable()}.
 #' The no-futility explanation, when present, is appended to these additions.

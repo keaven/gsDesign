@@ -439,14 +439,14 @@ Reported \code{harm$prob}, power, expected information, and ordinary
 rules are followed. Thus actual harm probabilities may be smaller than
 \code{cumsum(harm$spend)}. Where both lower bounds are active, harm is capped
 at futility to retain their ordering. All type 7 and 8 designs use the
-joint cumulative-spending calibration: a shortfall caused by capping is
+joint cumulative spending calibration: a shortfall caused by capping is
 carried forward to later active harm analyses. Capping may still prevent
 full spending if the remaining active analyses cannot attain the target.
 Optional \code{P(Cross, no futility)} rows in \code{gsBoundSummary()}
 describe the calibration procedure separately; see that function for
 their interpretation and how to request them.
 
-Types 5 and 7 use the same null-spending construction for the lower and
+Types 5 and 7 use the same null spending construction for the lower and
 harm bounds, respectively; the corresponding non-binding pair is 6 and 8.
 Match \code{astar}, \code{sfl}/\code{sflpar} to
 \code{sfharm}/\code{sfharmparam}, spending times, active lower/harm looks,

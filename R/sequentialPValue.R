@@ -59,7 +59,7 @@
 #'                     sfu=x$upper$sf,sfupar=x$upper$param)
 #' # Check that we are at bound for 1 (or more) analysis and did not exceed bound for others
 #' gsBoundSummary(xupdate,logdelta=TRUE,Nname="Events",deltaname="HR")
-#' @seealso \code{\link{sequentialMedianEstimate}()} for a median-unbiased
+#' @seealso \code{\link{sequentialMedianEstimate}()} for a median unbiased
 #'   estimate after group sequential testing.
 #' @rdname sequentiaPValue
 #' @details 

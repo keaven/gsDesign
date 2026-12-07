@@ -131,7 +131,7 @@ test_that("toBinomialExact() retains the r of the input design when rebuilding",
   expect_true(all(rec$r == 4L))
 })
 
-test_that("single-look gsSurv() validates and retains r", {
+test_that("single look gsSurv() validates and retains r", {
   expect_identical(gsSurv(k = 1, r = 40)$r, 40L)
   expect_error(gsSurv(k = 1, r = 0), "interval")
   expect_error(gsSurv(k = 1, r = 81), "interval")

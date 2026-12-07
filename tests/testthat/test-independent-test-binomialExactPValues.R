@@ -294,7 +294,7 @@ test_that("exact lower bounds with zero events, flat counts and flat spending ar
   expect_equal(flat[3], flat[2])
 })
 
-test_that("event-time spending times reproduce the default and calendar clocks differ", {
+test_that("event time spending times reproduce the default and calendar clocks differ", {
   design <- surv_design_exact_p_toy()
   counts <- exact_pvalue_counts
   event_clock <- counts / max(counts)
