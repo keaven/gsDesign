@@ -1,6 +1,6 @@
 # Changelog
 
-## gsDesign 4.0.0 (October 2026)
+## gsDesign 4.0.0 (December 2026)
 
 ### Breaking changes
 
@@ -14,13 +14,6 @@
   ([@nanxstats](https://github.com/nanxstats),
   [\#242](https://github.com/keaven/gsDesign/issues/242),
   [\#321](https://github.com/keaven/gsDesign/issues/321)).
-- Harm spending for `test.type = 7` and `8` is now calibrated ignoring
-  futility stopping, while retaining efficacy stopping. Reported harm
-  probabilities still assume all active stopping rules are followed and
-  can be below the spending targets. This also applies to type 8 exact
-  binomial conversion. Harm remains capped at futility where both are
-  active ([@keaven](https://github.com/keaven),
-  [\#352](https://github.com/keaven/gsDesign/issues/352)).
 - `astar` now defaults to 0.1 in
   [`gsDesign()`](https://keaven.github.io/gsDesign/reference/gsDesign.md),
   [`gsSurv()`](https://keaven.github.io/gsDesign/reference/nSurv.md),
@@ -38,6 +31,13 @@
   are preserved ([@keaven](https://github.com/keaven),
   [\#352](https://github.com/keaven/gsDesign/issues/352),
   [\#371](https://github.com/keaven/gsDesign/issues/371)).
+- Harm spending for `test.type = 7` and `8` is now calibrated ignoring
+  futility stopping, while retaining efficacy stopping. Reported harm
+  probabilities still assume all active stopping rules are followed and
+  can be below the spending targets. This also applies to type 8 exact
+  binomial conversion. Harm remains capped at futility where both are
+  active ([@keaven](https://github.com/keaven),
+  [\#352](https://github.com/keaven/gsDesign/issues/352)).
 - Median follow-up now refers to all planned participants, with dropout
   and optional event stopping. Use
   [`medianFollowUp()`](https://keaven.github.io/gsDesign/reference/medianFollowUp.md)
@@ -124,13 +124,6 @@
   formatting for exact binomial spending designs
   ([@keaven](https://github.com/keaven),
   [\#316](https://github.com/keaven/gsDesign/issues/316)).
-- [`toBinomialExact()`](https://keaven.github.io/gsDesign/reference/toBinomialExact.md)
-  supports fixed survival designs and single observed event counts for
-  them;
-  [`gsBinomialExact()`](https://keaven.github.io/gsDesign/reference/gsBinomialExact.md)
-  supports one-analysis probabilities
-  ([@keaven](https://github.com/keaven),
-  [\#222](https://github.com/keaven/gsDesign/issues/222)).
 - Exact repeated and sequential confidence intervals and p-values
   ([`repeatedCIBinomialExact()`](https://keaven.github.io/gsDesign/reference/repeatedCIBinomialExact.md),
   [`sequentialCIBinomialExact()`](https://keaven.github.io/gsDesign/reference/sequentialCIBinomialExact.md),
@@ -151,6 +144,13 @@
   in the integer bounds, so an interval never excludes a value its
   sequential test does not reject ([@keaven](https://github.com/keaven),
   [\#371](https://github.com/keaven/gsDesign/issues/371)).
+- [`toBinomialExact()`](https://keaven.github.io/gsDesign/reference/toBinomialExact.md)
+  supports fixed survival designs and single observed event counts for
+  them;
+  [`gsBinomialExact()`](https://keaven.github.io/gsDesign/reference/gsBinomialExact.md)
+  supports one-analysis probabilities
+  ([@keaven](https://github.com/keaven),
+  [\#222](https://github.com/keaven/gsDesign/issues/222)).
 
 #### Estimation
 
@@ -210,27 +210,6 @@
 
 ### Bug fixes
 
-#### Spending calibration
-
-- [`gsCPFutilitySpending()`](https://keaven.github.io/gsDesign/reference/gsCPFutilitySpending.md)
-  inherits the reference design’s futility spending function when `sfl`
-  is omitted; explicit overrides remain supported
-  ([@keaven](https://github.com/keaven),
-  [\#318](https://github.com/keaven/gsDesign/issues/318)).
-- PP, CA, CPOS, and POS futility calibration now inherit the reference
-  futility spending function by default, matching CP calibration. This
-  fixes multi-target PP calibration with a two-parameter reference
-  family; explicit spending overrides and the one-parameter requirement
-  for POS remain supported ([@keaven](https://github.com/keaven),
-  [\#354](https://github.com/keaven/gsDesign/issues/354)).
-- Futility calibration retries unsuccessful deferred survival searches
-  with full reconstruction and preserves internal `sfLinear` warm starts
-  near spending limits. Starting diagnostics remain available when the
-  backward sweep is skipped, and scalar root searches bracket
-  consecutive valid grid points even when an intermediate grid point is
-  infeasible ([@keaven](https://github.com/keaven),
-  [\#356](https://github.com/keaven/gsDesign/issues/356)).
-
 #### Design calculations
 
 - [`varBinomial()`](https://keaven.github.io/gsDesign/reference/varBinomial.md)
@@ -241,16 +220,32 @@
   Previously it used the opposite sign, giving an incorrect variance
   ([@chenyangsu](https://github.com/chenyangsu),
   [\#374](https://github.com/keaven/gsDesign/issues/374)).
-- [`repeatedPValueBinomialExact()`](https://keaven.github.io/gsDesign/reference/repeatedPValueBinomialExact.md)
-  and
-  [`sequentialPValueBinomialExact()`](https://keaven.github.io/gsDesign/reference/sequentialPValueBinomialExact.md)
-  now return the largest alpha level at which the observed count does
-  not cross, so the count crosses at every larger level. Exact bounds
-  need not be monotone in alpha, and the previous bisection could stop
-  inside a gap, returning a p-value at or below a level whose test did
-  not reject. Results are unchanged where the bounds are monotone
+- Types 7 and 8 now use one joint cumulative spending calibration
+  routine. Harm spending lost to a futility cap is carried to later
+  active harm looks, and changing only final harm or futility monitoring
+  does not change interim bounds. Capped designs can consequently differ
+  from earlier calculations ([@keaven](https://github.com/keaven),
+  [\#366](https://github.com/keaven/gsDesign/issues/366),
+  [\#367](https://github.com/keaven/gsDesign/issues/367)).
+- Updated the R interfaces and convergence checks to handle infinite
+  bounds, and fixed
+  [`gsDensity()`](https://keaven.github.io/gsDesign/reference/gsDensity.md)
+  for one-sided designs ([@nanxstats](https://github.com/nanxstats),
+  [\#242](https://github.com/keaven/gsDesign/issues/242),
+  [\#321](https://github.com/keaven/gsDesign/issues/321)).
+- Guarded the Newton boundary search against `0/0` updates and separated
+  its iteration limit and finite iterate clamp from the absent bound
+  values ([@nanxstats](https://github.com/nanxstats),
+  [\#242](https://github.com/keaven/gsDesign/issues/242),
+  [\#321](https://github.com/keaven/gsDesign/issues/321)).
+
+#### Survival designs
+
+- Survival interim event calculations now use the experimental arm
+  dropout rate for experimental events, keeping calendar calibration
+  consistent when dropout differs between arms
   ([@keaven](https://github.com/keaven),
-  [\#371](https://github.com/keaven/gsDesign/issues/371)).
+  [\#345](https://github.com/keaven/gsDesign/issues/345)).
 - [`gsSurv()`](https://keaven.github.io/gsDesign/reference/nSurv.md) and
   [`gsSurvCalendar()`](https://keaven.github.io/gsDesign/reference/gsSurvCalendar.md)
   now forward the numerical integration grid parameter `r` to their
@@ -272,21 +267,19 @@
   does ([@nanxstats](https://github.com/nanxstats),
   [\#369](https://github.com/keaven/gsDesign/issues/369),
   [\#370](https://github.com/keaven/gsDesign/issues/370)).
-- Guarded the Newton boundary search against `0/0` updates and separated
-  its iteration limit and finite iterate clamp from the absent bound
-  values ([@nanxstats](https://github.com/nanxstats),
-  [\#242](https://github.com/keaven/gsDesign/issues/242),
-  [\#321](https://github.com/keaven/gsDesign/issues/321)).
-- Updated the R interfaces and convergence checks to handle infinite
-  bounds, and fixed
-  [`gsDensity()`](https://keaven.github.io/gsDesign/reference/gsDensity.md)
-  for one-sided designs ([@nanxstats](https://github.com/nanxstats),
-  [\#242](https://github.com/keaven/gsDesign/issues/242),
-  [\#321](https://github.com/keaven/gsDesign/issues/321)).
-- Exact binomial conversion preserves skipped futility looks without
-  invalid provisional boundaries during beta spending calibration
+
+#### Exact binomial designs
+
+- [`repeatedPValueBinomialExact()`](https://keaven.github.io/gsDesign/reference/repeatedPValueBinomialExact.md)
+  and
+  [`sequentialPValueBinomialExact()`](https://keaven.github.io/gsDesign/reference/sequentialPValueBinomialExact.md)
+  now return the largest alpha level at which the observed count does
+  not cross, so the count crosses at every larger level. Exact bounds
+  need not be monotone in alpha, and the previous bisection could stop
+  inside a gap, returning a p-value at or below a level whose test did
+  not reject. Results are unchanged where the bounds are monotone
   ([@keaven](https://github.com/keaven),
-  [\#333](https://github.com/keaven/gsDesign/issues/333)).
+  [\#371](https://github.com/keaven/gsDesign/issues/371)).
 - [`toBinomialExact()`](https://keaven.github.io/gsDesign/reference/toBinomialExact.md)
   uses the final planned event count `n.I[k]` when `maxn.IPlan` is unset
   (`0`), as for
@@ -295,18 +288,31 @@
   times and the `observedEvents` check used `0` as the planned final
   count, so conversion failed ([@keaven](https://github.com/keaven),
   [\#372](https://github.com/keaven/gsDesign/issues/372)).
-- Survival interim event calculations now use the experimental arm
-  dropout rate for experimental events, keeping calendar calibration
-  consistent when dropout differs between arms
+- Exact binomial conversion preserves skipped futility looks without
+  invalid provisional boundaries during beta spending calibration
   ([@keaven](https://github.com/keaven),
-  [\#345](https://github.com/keaven/gsDesign/issues/345)).
-- Types 7 and 8 now use one joint cumulative spending calibration
-  routine. Harm spending lost to a futility cap is carried to later
-  active harm looks, and changing only final harm or futility monitoring
-  does not change interim bounds. Capped designs can consequently differ
-  from earlier calculations ([@keaven](https://github.com/keaven),
-  [\#366](https://github.com/keaven/gsDesign/issues/366),
-  [\#367](https://github.com/keaven/gsDesign/issues/367)).
+  [\#333](https://github.com/keaven/gsDesign/issues/333)).
+
+#### Spending calibration
+
+- [`gsCPFutilitySpending()`](https://keaven.github.io/gsDesign/reference/gsCPFutilitySpending.md)
+  inherits the reference design’s futility spending function when `sfl`
+  is omitted; explicit overrides remain supported
+  ([@keaven](https://github.com/keaven),
+  [\#318](https://github.com/keaven/gsDesign/issues/318)).
+- PP, CA, CPOS, and POS futility calibration now inherit the reference
+  futility spending function by default, matching CP calibration. This
+  fixes multi-target PP calibration with a two-parameter reference
+  family; explicit spending overrides and the one-parameter requirement
+  for POS remain supported ([@keaven](https://github.com/keaven),
+  [\#354](https://github.com/keaven/gsDesign/issues/354)).
+- Futility calibration retries unsuccessful deferred survival searches
+  with full reconstruction and preserves internal `sfLinear` warm starts
+  near spending limits. Starting diagnostics remain available when the
+  backward sweep is skipped, and scalar root searches bracket
+  consecutive valid grid points even when an intermediate grid point is
+  infeasible ([@keaven](https://github.com/keaven),
+  [\#356](https://github.com/keaven/gsDesign/issues/356)).
 
 #### Summaries, printing, and plots
 
@@ -364,35 +370,6 @@
 
 ### Documentation
 
-#### General
-
-- The README cites the second edition of Jennison and Turnbull, *Group
-  Sequential and Adaptive Methods for Clinical Trials* (2025), alongside
-  the 2000 first edition ([@keaven](https://github.com/keaven),
-  [\#379](https://github.com/keaven/gsDesign/issues/379)).
-- Added a historical vignette covering the package’s statistical
-  foundations, contributors, software modernization, and recent
-  development ([@keaven](https://github.com/keaven),
-  [\#304](https://github.com/keaven/gsDesign/issues/304)).
-- Updated package vignettes to use **lt** consistently for formatted
-  data frame and matrix output, with compact row spacing for long tables
-  and no significant changes to the rendered HTML tables
-  ([@yihui](https://github.com/yihui),
-  [\#282](https://github.com/keaven/gsDesign/issues/282)).
-- Reorganized the pkgdown reference index by workflow, highlighting
-  spending calibration and keeping shared help topics together. The
-  Articles menu now lists every article directly under category headings
-  ([@keaven](https://github.com/keaven),
-  [\#354](https://github.com/keaven/gsDesign/issues/354)).
-- Reduced rendered HTML size in selected vignettes with figures by
-  switching from the base R SVG device to PNG device with optimized
-  parameters ([@nanxstats](https://github.com/nanxstats),
-  [\#325](https://github.com/keaven/gsDesign/issues/325),
-  [\#344](https://github.com/keaven/gsDesign/issues/344)).
-- Remastered the hex sticker logo with a reproducible parametric logo
-  generation script ([@nanxstats](https://github.com/nanxstats),
-  [\#327](https://github.com/keaven/gsDesign/issues/327)).
-
 #### Spending calibration
 
 - Added a futility spending calibration vignette comparing all six
@@ -403,6 +380,21 @@
   calibrated spending curves with interpretation of effects at the
   bounds ([@keaven](https://github.com/keaven),
   [\#318](https://github.com/keaven/gsDesign/issues/318)).
+- Added a separate vignette comparing conditional assurance and
+  unconditional POS spending calibration, including the Dragalin fixed
+  information benchmark and operating characteristic checks
+  ([@keaven](https://github.com/keaven),
+  [\#330](https://github.com/keaven/gsDesign/issues/330)).
+- Added an effect spending vignette using the public interface for joint
+  boundaries, risk differences and HRs explicitly scaled to events
+  ([@keaven](https://github.com/keaven),
+  [\#331](https://github.com/keaven/gsDesign/issues/331)).
+- Clarified that all six spending calibrators hold analysis information
+  fractions (`x$timing`) fixed, separately from spending times. Defined
+  CP targets in the argument documentation as total future efficacy
+  probabilities and added a verified two-target example
+  ([@keaven](https://github.com/keaven),
+  [\#346](https://github.com/keaven/gsDesign/issues/346)).
 - Documented all
   [`gsCPFutilitySpending()`](https://keaven.github.io/gsDesign/reference/gsCPFutilitySpending.md)
   solver controls, defaults, and spending family restrictions, with a
@@ -420,36 +412,21 @@
   The example uses `sfLDOF` efficacy spending and futility testing only
   at IA 1 ([@keaven](https://github.com/keaven),
   [\#318](https://github.com/keaven/gsDesign/issues/318)).
-- Added a separate vignette comparing conditional assurance and
-  unconditional POS spending calibration, including the Dragalin fixed
-  information benchmark and operating characteristic checks
-  ([@keaven](https://github.com/keaven),
-  [\#330](https://github.com/keaven/gsDesign/issues/330)).
-- Added an effect spending vignette using the public interface for joint
-  boundaries, risk differences and HRs explicitly scaled to events
-  ([@keaven](https://github.com/keaven),
-  [\#331](https://github.com/keaven/gsDesign/issues/331)).
-- Clarified that all six spending calibrators hold analysis information
-  fractions (`x$timing`) fixed, separately from spending times. Defined
-  CP targets in the argument documentation as total future efficacy
-  probabilities and added a verified two-target example
-  ([@keaven](https://github.com/keaven),
-  [\#346](https://github.com/keaven/gsDesign/issues/346)).
 
 #### Harm monitoring
 
-- Added a median unbiased hazard ratio example using harm spending to
-  the harm monitoring vignette, with normal and exact binomial versions
-  ([@keaven](https://github.com/keaven),
-  [\#378](https://github.com/keaven/gsDesign/issues/378),
-  [\#381](https://github.com/keaven/gsDesign/issues/381)).
-- Streamlined the harm monitoring vignette with titled tables, decimal
-  probabilities, and a direct comparison of actual harm stopping,
-  no-futility harm crossing, and null spending. Removed redundant output
-  and marked the worked binding design as optional
-  ([@keaven](https://github.com/keaven),
-  [\#366](https://github.com/keaven/gsDesign/issues/366),
-  [\#367](https://github.com/keaven/gsDesign/issues/367)).
+- Restructured the harm monitoring vignette to lead with fixed size OS
+  harm monitoring (type 6 without separate futility, then type 8 with
+  optional futility). Added approximate HRs at the exact cutoffs, error
+  rate definitions, repeated 80% intervals (0.10 per tail) with OS event
+  and calendar spending clocks, a summary of the paper’s coverage
+  experiment and its limits, and pointers from the
+  [`gsDesign()`](https://keaven.github.io/gsDesign/reference/gsDesign.md),
+  [`gsSurvPower()`](https://keaven.github.io/gsDesign/reference/gsSurvPower.md)
+  and
+  [`toBinomialExact()`](https://keaven.github.io/gsDesign/reference/toBinomialExact.md)
+  help ([@keaven](https://github.com/keaven),
+  [\#371](https://github.com/keaven/gsDesign/issues/371)).
 - Explained harm calibration versus actual stopping probabilities in the
   help and harm/selective monitoring vignettes, with a worked
   skipped-look example. Documented the 0.1/Pocock rationale, nominal
@@ -463,21 +440,69 @@
   corrected the FDA reference to the August 2025 draft guidance
   ([@keaven](https://github.com/keaven),
   [\#352](https://github.com/keaven/gsDesign/issues/352)).
-- Restructured the harm monitoring vignette to lead with fixed size OS
-  harm monitoring (type 6 without separate futility, then type 8 with
-  optional futility). Added approximate HRs at the exact cutoffs, error
-  rate definitions, repeated 80% intervals (0.10 per tail) with OS event
-  and calendar spending clocks, a summary of the paper’s coverage
-  experiment and its limits, and pointers from the
-  [`gsDesign()`](https://keaven.github.io/gsDesign/reference/gsDesign.md),
-  [`gsSurvPower()`](https://keaven.github.io/gsDesign/reference/gsSurvPower.md)
-  and
-  [`toBinomialExact()`](https://keaven.github.io/gsDesign/reference/toBinomialExact.md)
-  help ([@keaven](https://github.com/keaven),
-  [\#371](https://github.com/keaven/gsDesign/issues/371)).
+- Added a median unbiased hazard ratio example using harm spending to
+  the harm monitoring vignette, with normal and exact binomial versions
+  ([@keaven](https://github.com/keaven),
+  [\#378](https://github.com/keaven/gsDesign/issues/378),
+  [\#381](https://github.com/keaven/gsDesign/issues/381)).
+- Streamlined the harm monitoring vignette with titled tables, decimal
+  probabilities, and a direct comparison of actual harm stopping,
+  no-futility harm crossing, and null spending. Removed redundant output
+  and marked the worked binding design as optional
+  ([@keaven](https://github.com/keaven),
+  [\#366](https://github.com/keaven/gsDesign/issues/366),
+  [\#367](https://github.com/keaven/gsDesign/issues/367)).
+
+#### General
+
+- Added a historical vignette covering the package’s statistical
+  foundations, contributors, software modernization, and recent
+  development ([@keaven](https://github.com/keaven),
+  [\#304](https://github.com/keaven/gsDesign/issues/304)).
+- Updated package vignettes to use **lt** consistently for formatted
+  data frame and matrix output, with compact row spacing for long tables
+  and no significant changes to the rendered HTML tables
+  ([@yihui](https://github.com/yihui),
+  [\#282](https://github.com/keaven/gsDesign/issues/282)).
+- Reorganized the pkgdown reference index by workflow, highlighting
+  spending calibration and keeping shared help topics together. The
+  Articles menu now lists every article directly under category headings
+  ([@keaven](https://github.com/keaven),
+  [\#354](https://github.com/keaven/gsDesign/issues/354)).
+- The README cites the second edition of Jennison and Turnbull, *Group
+  Sequential and Adaptive Methods for Clinical Trials* (2025), alongside
+  the 2000 first edition ([@keaven](https://github.com/keaven),
+  [\#379](https://github.com/keaven/gsDesign/issues/379)).
+- Reduced rendered HTML size in selected vignettes with figures by
+  switching from the base R SVG device to PNG device with optimized
+  parameters ([@nanxstats](https://github.com/nanxstats),
+  [\#325](https://github.com/keaven/gsDesign/issues/325),
+  [\#344](https://github.com/keaven/gsDesign/issues/344)).
+- Remastered the hex sticker logo with a reproducible parametric logo
+  generation script ([@nanxstats](https://github.com/nanxstats),
+  [\#327](https://github.com/keaven/gsDesign/issues/327)).
 
 ### Testing
 
+- Added regression fixtures, multivariate normal reference checks, and
+  print snapshots for the numerical integration routines and their R
+  interfaces ([@nanxstats](https://github.com/nanxstats),
+  [\#242](https://github.com/keaven/gsDesign/issues/242),
+  [\#320](https://github.com/keaven/gsDesign/issues/320)).
+- Added harm calibration checks against an independent boundary solver
+  and bivariate integration, plus default propagation, selective bound,
+  and exact binomial checks. Regenerated only the four affected harm
+  design numerical fixtures for the intentional new calibration and
+  defaults ([@keaven](https://github.com/keaven),
+  [\#352](https://github.com/keaven/gsDesign/issues/352)).
+- Verified survival CP calibration retains the 0.1/Pocock harm defaults
+  and harm calibration independent of futility stopping
+  ([@keaven](https://github.com/keaven),
+  [\#345](https://github.com/keaven/gsDesign/issues/345)).
+- Added tests for natural effect calibration, joint boundary targets, HR
+  allocation/direction handling and design replay
+  ([@keaven](https://github.com/keaven),
+  [\#331](https://github.com/keaven/gsDesign/issues/331)).
 - Added exact inference tests for spending clocks: explicit event time
   equivalence, calendar spending, scheduled final review behavior,
   zero/flat histories checked by path enumeration, mirrored tails and
@@ -490,25 +515,6 @@
   fewer Monte Carlo iterations, and toy exact binomial p-value event
   counts. Set `GSDESIGN_RUN_STRESS_TESTS=true` to run the larger stress
   test settings ([@keaven](https://github.com/keaven), 35e606e).
-- Added regression fixtures, multivariate normal reference checks, and
-  print snapshots for the numerical integration routines and their R
-  interfaces ([@nanxstats](https://github.com/nanxstats),
-  [\#242](https://github.com/keaven/gsDesign/issues/242),
-  [\#320](https://github.com/keaven/gsDesign/issues/320)).
-- Added tests for natural effect calibration, joint boundary targets, HR
-  allocation/direction handling and design replay
-  ([@keaven](https://github.com/keaven),
-  [\#331](https://github.com/keaven/gsDesign/issues/331)).
-- Verified survival CP calibration retains the 0.1/Pocock harm defaults
-  and harm calibration independent of futility stopping
-  ([@keaven](https://github.com/keaven),
-  [\#345](https://github.com/keaven/gsDesign/issues/345)).
-- Added harm calibration checks against an independent boundary solver
-  and bivariate integration, plus default propagation, selective bound,
-  and exact binomial checks. Regenerated only the four affected harm
-  design numerical fixtures for the intentional new calibration and
-  defaults ([@keaven](https://github.com/keaven),
-  [\#352](https://github.com/keaven/gsDesign/issues/352)).
 - Updated RTF summary tests to expect no warning when log scale HR
   metadata can be recovered, retaining the existing output snapshots
   ([@keaven](https://github.com/keaven),
