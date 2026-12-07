@@ -1,6 +1,6 @@
-# Median-unbiased estimation after group sequential testing
+# Median unbiased estimation after group sequential testing
 
-`sequentialMedianEstimate()` computes the sequential median-unbiased
+`sequentialMedianEstimate()` computes the sequential median unbiased
 estimate of Liu and Anderson (2008) at each completed analysis of a
 group sequential design, together with the sequential confidence bounds
 that define it. The estimate adjusts for repeated analyses using a
@@ -147,15 +147,15 @@ repeated intervals. Under the joint normal model, \\P\_\theta\\L_j(\mu)
 \ge \theta\\\\ is the spending by analysis \\j\\, and similarly for
 \\U_j\\. Liu and Anderson show that these probabilities remain upper
 bounds at any stopping time that depends on the accumulating data. The
-median-unbiased estimate is the midpoint \\\\L_j(1/2) + U_j(1/2)\\/2\\,
+median unbiased estimate is the midpoint \\\\L_j(1/2) + U_j(1/2)\\/2\\,
 the center of the sequential interval with one half in each tail, which
-has confidence level zero. At an analysis fixed in advance it is
-median-unbiased, because it is equivariant under shifts of \\\theta\\
-and its error is symmetric about zero.
+has confidence level zero. At an analysis fixed in advance it is median
+unbiased, because it is equivariant under shifts of \\\theta\\ and its
+error is symmetric about zero.
 
 The midpoint of the repeated bounds at one half is the conventional
 estimate, because the repeated interval is symmetric about it. It is
-median-unbiased at an analysis fixed in advance but does not adjust for
+median unbiased at an analysis fixed in advance but does not adjust for
 stopping that depends on the data. The sequential estimate equals the
 conventional estimate at the first analysis and whenever the current
 analysis sets both bounds. Otherwise it retains evidence from earlier
@@ -167,7 +167,7 @@ infinite and its repeated estimate is `NA`. If no spending has occurred,
 the sequential bounds are infinite and the estimate is `NA`.
 
 The selected spending function's total (`alpha`, `beta` or `astar`) is
-not used: only its shape and the spending times. For beta-spending
+not used: only its shape and the spending times. For beta spending
 futility bounds this reuses the shape of a function defined under the
 alternative hypothesis. In harm monitoring, harm spending is natural:
 the bounds then share the spending function of the harm monitor.

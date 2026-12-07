@@ -5,7 +5,7 @@ largely as presented in the book Group Sequential Methods with
 Applications to Clinical Trials by Christopher Jennison and Bruce
 Turnbull (Chapman and Hall/CRC, 2000) and its second edition, Group
 Sequential and Adaptive Methods for Clinical Trials (Chapman and
-Hall/CRC, 2026). An easy-to-use [web
+Hall/CRC, 2025). An easy-to-use [web
 interface](https://rinpharma.shinyapps.io/gsdesign/) to both enable
 usage without coding and to generate code to be able to reproduce the
 design; this is being enhanced to support more features on an ongoing
@@ -312,7 +312,7 @@ rare-event trials.
   : Exact binomial sequential p-value for a group sequential design
 - [`sequentialMedianEstimateBinomialExact()`](https://keaven.github.io/gsDesign/reference/sequentialMedianEstimateBinomialExact.md)
   [`repeatedMedianEstimateBinomialExact()`](https://keaven.github.io/gsDesign/reference/sequentialMedianEstimateBinomialExact.md)
-  : Exact binomial median-unbiased estimation for group sequential
+  : Exact binomial median unbiased estimation for group sequential
   designs
 - [`simBinomialSeasonalExact()`](https://keaven.github.io/gsDesign/reference/simBinomialSeasonalExact.md)
   : Simulate exact binomial seasonal monitoring scenarios
@@ -368,7 +368,7 @@ event count and hazard ratio conversions are documented in
 
 ## Inference After Group Sequential Testing
 
-Sequential p-values, and repeated and sequential median-unbiased
+Sequential p-values, and repeated and sequential median unbiased
 estimates, that adjust for repeated analyses. Exact binomial versions
 are listed with exact binomial monitoring.
 
@@ -376,7 +376,7 @@ are listed with exact binomial monitoring.
   : Sequential p-value computation
 - [`sequentialMedianEstimate()`](https://keaven.github.io/gsDesign/reference/sequentialMedianEstimate.md)
   [`repeatedMedianEstimate()`](https://keaven.github.io/gsDesign/reference/sequentialMedianEstimate.md)
-  : Median-unbiased estimation after group sequential testing
+  : Median unbiased estimation after group sequential testing
 
 ## Low-Level Boundary Computation and Input Checking
 

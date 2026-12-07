@@ -156,7 +156,7 @@
 
 - Added
   [`sequentialMedianEstimate()`](https://keaven.github.io/gsDesign/reference/sequentialMedianEstimate.md)
-  for the median-unbiased estimate of Liu and Anderson (2008) after
+  for the median unbiased estimate of Liu and Anderson (2008) after
   group sequential testing, with the sequential confidence bounds that
   define it. It uses efficacy spending by default, or harm, futility or
   a supplied spending function, with optional spending times, and
@@ -166,7 +166,7 @@
 - Added
   [`repeatedMedianEstimate()`](https://keaven.github.io/gsDesign/reference/sequentialMedianEstimate.md)
   for the repeated bounds, from which the sequential bounds are the
-  running maximum and minimum; it also gives normal-theory repeated
+  running maximum and minimum; it also gives normal theory repeated
   confidence intervals. Added
   [`repeatedMedianEstimateBinomialExact()`](https://keaven.github.io/gsDesign/reference/sequentialMedianEstimateBinomialExact.md)
   and
@@ -265,7 +265,7 @@
   and
   [`toBinomialExact()`](https://keaven.github.io/gsDesign/reference/toBinomialExact.md)
   now retain the input design’s `r` when rebuilding the design, and
-  single-look
+  single look
   [`gsSurv()`](https://keaven.github.io/gsDesign/reference/nSurv.md)
   designs validate `r` as
   [`gsDesign()`](https://keaven.github.io/gsDesign/reference/gsDesign.md)
@@ -300,7 +300,7 @@
   consistent when dropout differs between arms
   ([@keaven](https://github.com/keaven),
   [\#345](https://github.com/keaven/gsDesign/issues/345)).
-- Types 7 and 8 now use one joint cumulative-spending calibration
+- Types 7 and 8 now use one joint cumulative spending calibration
   routine. Harm spending lost to a futility cap is carried to later
   active harm looks, and changing only final harm or futility monitoring
   does not change interim bounds. Capped designs can consequently differ
@@ -367,8 +367,9 @@
 #### General
 
 - The README cites the second edition of Jennison and Turnbull, *Group
-  Sequential and Adaptive Methods for Clinical Trials* (2026), alongside
-  the 2000 first edition ([@keaven](https://github.com/keaven)).
+  Sequential and Adaptive Methods for Clinical Trials* (2025), alongside
+  the 2000 first edition ([@keaven](https://github.com/keaven),
+  [\#379](https://github.com/keaven/gsDesign/issues/379)).
 - Added a historical vignette covering the package’s statistical
   foundations, contributors, software modernization, and recent
   development ([@keaven](https://github.com/keaven),
@@ -437,7 +438,7 @@
 
 #### Harm monitoring
 
-- Added a median-unbiased hazard ratio example using harm spending to
+- Added a median unbiased hazard ratio example using harm spending to
   the harm monitoring vignette, with normal and exact binomial versions
   ([@keaven](https://github.com/keaven),
   [\#378](https://github.com/keaven/gsDesign/issues/378),
@@ -462,12 +463,12 @@
   corrected the FDA reference to the August 2025 draft guidance
   ([@keaven](https://github.com/keaven),
   [\#352](https://github.com/keaven/gsDesign/issues/352)).
-- Restructured the harm monitoring vignette to lead with fixed-size OS
+- Restructured the harm monitoring vignette to lead with fixed size OS
   harm monitoring (type 6 without separate futility, then type 8 with
-  optional futility). Added approximate HRs at the exact cutoffs,
-  error-rate definitions, repeated 80% intervals (0.10 per tail) with
-  OS-event and calendar spending clocks, a summary of the paper’s
-  coverage experiment and its limits, and pointers from the
+  optional futility). Added approximate HRs at the exact cutoffs, error
+  rate definitions, repeated 80% intervals (0.10 per tail) with OS event
+  and calendar spending clocks, a summary of the paper’s coverage
+  experiment and its limits, and pointers from the
   [`gsDesign()`](https://keaven.github.io/gsDesign/reference/gsDesign.md),
   [`gsSurvPower()`](https://keaven.github.io/gsDesign/reference/gsSurvPower.md)
   and
@@ -477,12 +478,12 @@
 
 ### Testing
 
-- Added exact inference tests for spending clocks: explicit event-time
-  equivalence, calendar spending, scheduled-final behavior, zero/flat
-  histories checked by path enumeration, mirrored tails and history
-  validation. Added convex hull checks for non-monotone bounds in the
-  candidate value and in alpha, and reproduced the harm paper’s type 6/8
-  exact bounds, null probabilities and repeated 80% intervals
+- Added exact inference tests for spending clocks: explicit event time
+  equivalence, calendar spending, scheduled final review behavior,
+  zero/flat histories checked by path enumeration, mirrored tails and
+  history validation. Added convex hull checks for non-monotone bounds
+  in the candidate value and in alpha, and reproduced the harm paper’s
+  type 6/8 exact bounds, null probabilities and repeated 80% intervals
   ([@keaven](https://github.com/keaven),
   [\#371](https://github.com/keaven/gsDesign/issues/371)).
 - Reduced default test suite runtime by using smaller stress test grids,

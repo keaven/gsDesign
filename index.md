@@ -5,7 +5,7 @@ largely as presented in the book Group Sequential Methods with
 Applications to Clinical Trials by Christopher Jennison and Bruce
 Turnbull (Chapman and Hall/CRC, 2000) and its second edition, Group
 Sequential and Adaptive Methods for Clinical Trials (Chapman and
-Hall/CRC, 2026). An easy-to-use [web
+Hall/CRC, 2025). An easy-to-use [web
 interface](https://rinpharma.shinyapps.io/gsdesign/) to both enable
 usage without coding and to generate code to be able to reproduce the
 design; this is being enhanced to support more features on an ongoing

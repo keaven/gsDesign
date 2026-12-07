@@ -492,7 +492,7 @@ assumptions and can differ substantially from the design beta.
 
 Test types 5 and 6 spend lower bound probability under the null rather
 than beta under the alternative. Harm spending for test types 7 and 8 is
-also a separate null-based calculation. For fixed-size overall survival
+also a separate null-based calculation. For fixed size overall survival
 harm monitoring,
 [`toBinomialExact`](https://keaven.github.io/gsDesign/reference/toBinomialExact.md)
 converts the design to integer event count bounds, and

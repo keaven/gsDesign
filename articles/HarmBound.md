@@ -10,7 +10,7 @@ survival relative to control. This article demonstrates how the
 **gsDesign** package supports group sequential designs with three
 boundaries: an **efficacy** (upper) bound, a **futility** (lower) bound,
 and a **harm** bound, using `test.type = 7` (binding) and
-`test.type = 8` (non-binding). The section [Fixed-size overall survival
+`test.type = 8` (non-binding). The section [Fixed size overall survival
 harm monitoring](#sparse-event-mortality-monitoring) comes first: it
 uses `test.type = 6` (harm without a separate futility rule), then
 `test.type = 8` (adding optional non-binding futility), exact binomial
@@ -49,7 +49,7 @@ use — a principled, straightforward extension of the widely used group
 sequential spending function framework. While we believe this approach
 is understandable, useful, and flexible, other methods for monitoring
 potential harm may also be considered. However, there are limitations
-with this approach. The fixed-size example that follows examines what
+with this approach. The fixed size example that follows examines what
 the approach can and cannot establish when deaths are uncommon. The
 later general examples have higher mortality risk than many cases.
 
@@ -85,15 +85,15 @@ every look. That is, the harm bound flags evidence that the experimental
 treatment may be *worsening* survival — a negative treatment effect on
 the log hazard ratio scale.
 
-## Fixed-size overall survival harm monitoring
+## Fixed size overall survival harm monitoring
 
-This section leads with a fixed-size design that has a planned number of
+This section leads with a fixed size design that has a planned number of
 deaths and sparse events: type 6 without a separate futility rule,
 followed by type 8 with optional non-binding futility. It then shows how
 exact repeated confidence intervals can be computed with an overall
 survival (OS) event clock or a calendar clock. The scenarios are
-hypothetical and the results are bounded to unstratified
-proportional-hazards monitoring.
+hypothetical and the results are bounded to unstratified proportional
+hazards monitoring.
 
 ### Type 6: a harm bound without a separate futility bound
 
@@ -359,25 +359,25 @@ HR\\, so the hazard ratio limits are `1 - conf.high` (lower) and
 `1 - conf.low` (upper). Both tails use the same specified spending
 function, spending times and count ordering; the upper tail is the
 mirror image of the lower tail with experimental and control counts
-exchanged. That mirrored tail is not the design’s beta-spending futility
+exchanged. That mirrored tail is not the design’s beta spending futility
 rule.
 
 A central 80% interval has 0.10 in each tail. Specifying
 `sfu = sfLDPocock` with `conf.level = 0.8` gives Pocock spending with
 0.10 per tail **without modifying the monitoring design**, which retains
 its separate efficacy (0.025) and harm (0.10) specifications. Matching
-the harm total `astar = 0.1` is a nominal-budget interpretation: it does
+the harm total `astar = 0.1` is a nominal budget interpretation: it does
 not mean the numerical cutoffs are equal, because the stopping
 conventions differ. The design’s 0.025 efficacy and 0.10 harm
 allocations do not form a central 80% interval themselves, and its
 futility rule is not the mirrored interval tail.
 
-#### OS-event and calendar clocks at fixed calendar reviews
+#### OS event and calendar clocks at fixed calendar reviews
 
 Suppose reviews are scheduled at fixed calendar times: the expected
 times to 15%, 57.5% and 100% of planned deaths. The observed number of
 deaths then varies, and can be zero, unchanged between reviews, or
-beyond plan. The OS-event clock spends at
+beyond plan. The OS event clock spends at
 `min(observed deaths / planned final deaths, 1)`; the calendar clock
 spends at `min(elapsed time / planned final calendar time, 1)`. Both use
 the original planned denominator, never a future realized final count or
@@ -434,7 +434,7 @@ data.frame(
   `Upper HR limit` = 1 - zero$conf.low,
   check.names = FALSE
 ) |> lt() |> lt_format(columns = 3:4, decimals = 2) |>
-  lt_header("Zero-death and unchanged-count reviews")
+  lt_header("Repeated intervals with zero and unchanged death counts")
 ```
 
 The same `usTime`, `finalReview`, `sfu` and `sfupar` arguments are
@@ -485,12 +485,12 @@ Repeated p-values follow the same convention on the alpha scale: the
 reported p-value is the largest level at which the count does not cross,
 so the count crosses at every larger level.
 
-#### Median-unbiased estimate of the hazard ratio
+#### Median unbiased estimate of the hazard ratio
 
 A point estimate taken at a harm signal tends to overstate the hazard
 ratio, because a signal requires a large observed effect.
 [`sequentialMedianEstimate()`](https://keaven.github.io/gsDesign/reference/sequentialMedianEstimate.md)
-gives the median-unbiased estimate of Liu and Anderson (2008). It is the
+gives the median unbiased estimate of Liu and Anderson (2008). It is the
 midpoint of sequential lower and upper confidence bounds computed with
 one half in each tail. With `bound = "harm"`, these use the harm
 spending function: the lower bound of this type 6 design, Lan-DeMets
@@ -512,17 +512,17 @@ data.frame(
   Review = mue$Analysis, Deaths = mue$n.I, `Experimental deaths` = mue_exp,
   `Conventional HR` = mue$estimate,
   `Sequential lower` = mue$lower, `Sequential upper` = mue$upper,
-  `Median-unbiased HR` = mue$median_unbiased,
+  `Median unbiased HR` = mue$median_unbiased,
   check.names = FALSE
 ) |> lt() |> lt_format(columns = 4:7, decimals = 2) |>
-  lt_header("Median-unbiased hazard ratio estimates using harm spending")
+  lt_header("Median unbiased hazard ratio estimates using harm spending")
 ```
 
 The estimate equals the conventional estimate at the first review and
 whenever the current review sets both sequential bounds. Here the excess
 seen at the second review, where 16 of 23 deaths reach the harm cutoff,
 fades at the third. The conventional estimate falls to 1.65, while the
-median-unbiased estimate, 1.76, retains evidence from the second review.
+median unbiased estimate, 1.76, retains evidence from the second review.
 At the third review the sequential bounds with one half in each tail
 cross; their midpoint remains defined.
 
@@ -537,7 +537,7 @@ The exact binomial version,
 inverts the exact sequential tests used for the repeated confidence
 intervals above, with one half in each tail and the harm spending
 function in both tails. It takes the midpoint on the log hazard ratio
-scale and is approximately median-unbiased, because the counts are
+scale and is approximately median unbiased, because the counts are
 discrete.
 
 ``` r
@@ -548,9 +548,9 @@ mue_exact <- sequentialMedianEstimateBinomialExact(
 data.frame(
   Review = mue$Analysis, Deaths = mue$n.I,
   `Normal: conventional` = mue$estimate,
-  `Normal: median-unbiased` = mue$median_unbiased,
+  `Normal: median unbiased` = mue$median_unbiased,
   `Exact: conventional` = mue_exact$estimate,
-  `Exact: median-unbiased` = mue_exact$median_unbiased,
+  `Exact: median unbiased` = mue_exact$median_unbiased,
   check.names = FALSE
 ) |> lt() |> lt_format(columns = 3:6, decimals = 2) |>
   lt_header("Normal and exact binomial hazard ratio estimates using harm spending")
@@ -562,23 +562,23 @@ conventional estimate is 3.79, while the exact conventional estimate,
 5/1 = 5, is the observed ratio of deaths. Little spending has been
 released at the first review, so the exact interval is wide and
 asymmetric and its midpoint lies above the conventional estimate. By the
-final review the two median-unbiased estimates agree closely.
+final review the two median unbiased estimates agree closely.
 
 The harm spending paper evaluated this estimate under the normal model.
 With a true HR of 2 and each estimate taken at the first harm signal, or
 at the final review without a signal, the conventional estimate lay
-above the true value in 61% of paths and the median-unbiased estimate in
+above the true value in 61% of paths and the median unbiased estimate in
 56%. Overestimation was reduced but not removed. The estimate is for
 reporting: comparing it, or the conventional estimate, with a threshold
 at every review is an unadjusted test. Efficacy spending
 (`bound = "upper"`, the default) and futility spending
 (`bound = "lower"`) are also available.
 
-#### Coverage evidence from the harm-spending paper
+#### Coverage evidence from the harm spending paper
 
 A companion simulation (1,725,000 trials: 200,000 at HR = 1 and 125,000
 at each of HR = 0.8, 1.5 and 2, for each planned final death count 20,
-40 and 80) evaluated stopped repeated 80% intervals with OS-event and
+40 and 80) evaluated stopped repeated 80% intervals with OS event and
 calendar clocks, with and without a separate futility rule. Coverage is
 the probability that every interval from the first review through and
 including the stopping review contains the true HR; post-stop analyses
@@ -595,22 +595,22 @@ are excluded.
   interval path. That is higher coverage, not better harm detection:
   stopping at futility can reduce the chance of detecting harm later.
 
-These full-grid results are archived in the `gsHarmSpendingPaper`
+These full grid results are archived in the `gsHarmSpendingPaper`
 repository and are not rerun when this vignette is built. They apply to
-the studied unstratified proportional-hazards scenarios. The calendar
+the studied unstratified proportional hazards scenarios. The calendar
 reviews do not simulate joint PFS/OS triggering, and interval coverage
 does not validate every analytical power forecast. Three references
-should not be conflated: logrank asymptotics, Chan–Bohidar
-conditional-binomial methods (Chan and Bohidar 1998) and
-repeated-confidence-interval inversion (Jennison and Turnbull 1984; Coe
-and Tamhane 1993). Exactness is conditional on the binomial increment
-model. A boundary crossing is a prespecified signal for DMC review; it
-is not itself a decision to stop.
+should not be conflated: logrank asymptotics, Chan–Bohidar conditional
+binomial methods (Chan and Bohidar 1998) and repeated confidence
+interval inversion (Jennison and Turnbull 1984; Coe and Tamhane 1993).
+Exactness is conditional on the binomial increment model. A boundary
+crossing is a prespecified signal for DMC review; it is not itself a
+decision to stop.
 
 ## Relationship to types 5 and 6
 
 The lower bound for `test.type = 5` and the harm bound for
-`test.type = 7` use the same null-spending construction. The
+`test.type = 7` use the same null spending construction. The
 corresponding non-binding pair is `test.type = 6` and `test.type = 8`.
 Compare `lower$bound` for types 5/6 with `harm$bound` for types 7/8, not
 their separate futility bounds.
@@ -891,10 +891,10 @@ gsBoundSummary(
 
 Only the Harm column is populated in these rows. The values retain
 earlier harm and efficacy stops but ignore futility. Under the null they
-describe the harm-calibration probability; a cap may delay spending to a
+describe the harm calibration probability; a cap may delay spending to a
 later active look or prevent full spending. Under the alternative they
-describe a hypothetical procedure without futility, not the actual
-harm-stop probability or a calibration target. Never add these optional
+describe a hypothetical procedure without futility, not the actual harm
+stopping probability or a calibration target. Never add these optional
 values to ordinary stopping probabilities. The table footnote explains
 the difference and is also available in console, RTF, and LaTeX output
 through

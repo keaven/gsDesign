@@ -93,7 +93,7 @@ Research* 5.4 (2013): 311-320.;
 ## See also
 
 [`sequentialMedianEstimate()`](https://keaven.github.io/gsDesign/reference/sequentialMedianEstimate.md)
-for a median-unbiased estimate after group sequential testing.
+for a median unbiased estimate after group sequential testing.
 
 ## Author
 

@@ -606,16 +606,16 @@ ignored. Reported `harm$prob`, power, expected information, and ordinary
 crossing probabilities assume all active stopping rules are followed.
 Thus actual harm probabilities may be smaller than `cumsum(harm$spend)`.
 Where both lower bounds are active, harm is capped at futility to retain
-their ordering. All type 7 and 8 designs use the joint
-cumulative-spending calibration: a shortfall caused by capping is
-carried forward to later active harm analyses. Capping may still prevent
-full spending if the remaining active analyses cannot attain the target.
-Optional `P(Cross, no futility)` rows in
+their ordering. All type 7 and 8 designs use the joint cumulative
+spending calibration: a shortfall caused by capping is carried forward
+to later active harm analyses. Capping may still prevent full spending
+if the remaining active analyses cannot attain the target. Optional
+`P(Cross, no futility)` rows in
 [`gsBoundSummary()`](https://keaven.github.io/gsDesign/reference/gsBoundSummary.md)
 describe the calibration procedure separately; see that function for
 their interpretation and how to request them.
 
-Types 5 and 7 use the same null-spending construction for the lower and
+Types 5 and 7 use the same null spending construction for the lower and
 harm bounds, respectively; the corresponding non-binding pair is 6 and
 8. Match `astar`, `sfl`/`sflpar` to `sfharm`/`sfharmparam`, spending
 times, active lower/harm looks, and information fractions. The bounds

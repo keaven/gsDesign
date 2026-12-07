@@ -117,11 +117,11 @@ little or no new spending, where the bound uses only probability left
 unspent earlier; the interval can then be much wider than the main range
 of values not rejected. By default, spending time remains relative to
 the planned final event count. With `conf.level = 0.8`, each tail has
-0.10, so `sfu = sfLDPocock` gives the Pocock-spending central 80%
-interval without changing the monitoring design's separate efficacy and
-harm specifications. Matching a harm total of `astar = 0.1` is a
-nominal-budget interpretation; the numerical cutoffs differ from the
-design's because stopping conventions differ.
+0.10, so `sfu = sfLDPocock` gives the central 80% interval with Pocock
+spending, without changing the monitoring design's separate efficacy and
+harm specifications. Matching a harm total of `astar = 0.1` is a nominal
+budget interpretation; the numerical cutoffs differ from the design's
+because stopping conventions differ.
 
 Reviews with no events, no new events, or spending time already at 1 are
 supported. Spending is then flat and previously computed bounds carry

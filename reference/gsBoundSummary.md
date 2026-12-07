@@ -106,7 +106,7 @@ crossing information.
 default through `exclude = "No futility"`. These rows contain only Harm
 values: crossing probabilities at the fixed design boundaries with
 futility stopping ignored, retaining earlier harm and efficacy stops.
-Under the null, these describe the harm-calibration probability, which
+Under the null, these describe the harm calibration probability, which
 may fall below cumulative spending when a cap binds; any shortfall is
 carried to later active harm looks. Under other parameter values, they
 describe a hypothetical monitoring procedure, not a calibration target
@@ -277,8 +277,8 @@ gsCPz(z, i, x, theta = NULL, ylab = NULL, ...)
   A list of test statistics to be excluded from design boundary summary
   produced; see details or examples for a list of all possible output
   values. A value of `NULL` produces all available summaries. The
-  default includes `"No futility"`, suppressing the optional
-  harm-calibration rows; omit this entry to request them. Excluded
+  default includes `"No futility"`, suppressing the optional harm
+  calibration rows; omit this entry to request them. Excluded
   conditional and predictive power quantities are not computed.
 
 - r:
@@ -615,7 +615,7 @@ xprint(xtable::xtable(gsBoundSummary(xOR, deltaname = "OR", logdelta = TRUE),
   caption = "Table caption."
 ))
 #> % latex table generated in R 4.6.2 by xtable 1.8-8 package
-#> % Tue Dec  1 04:15:34 2026
+#> % Mon Dec  7 04:06:07 2026
 #> \begin{table}[ht]
 #> \centering
 #> \begin{tabular}{llrr}

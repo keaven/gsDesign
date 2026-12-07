@@ -122,7 +122,7 @@ demonstrates how the <strong>gsDesign</strong> package supports group
 sequential designs with three boundaries: an <strong>efficacy</strong>
 (upper) bound, a <strong>futility</strong> (lower) bound, and a
 <strong>harm</strong> bound, using <code>test.type = 7</code> (binding)
-and <code>test.type = 8</code> (non-binding). The section <a href="#sparse-event-mortality-monitoring">Fixed-size overall survival
+and <code>test.type = 8</code> (non-binding). The section <a href="#sparse-event-mortality-monitoring">Fixed size overall survival
 harm monitoring</a> comes first: it uses <code>test.type = 6</code>
 (harm without a separate futility rule), then <code>test.type = 8</code>
 (adding optional non-binding futility), exact binomial boundary
@@ -160,7 +160,7 @@ to use — a principled, straightforward extension of the widely used
 group sequential spending function framework. While we believe this
 approach is understandable, useful, and flexible, other methods for
 monitoring potential harm may also be considered. However, there are
-limitations with this approach. The fixed-size example that follows
+limitations with this approach. The fixed size example that follows
 examines what the approach can and cannot establish when deaths are
 uncommon. The later general examples have higher mortality risk than
 many cases.</p>
@@ -212,15 +212,15 @@ treatment effect on the log hazard ratio scale.</p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="sparse-event-mortality-monitoring">Fixed-size overall survival harm monitoring<a class="anchor" aria-label="anchor" href="#sparse-event-mortality-monitoring"></a>
+<h2 id="sparse-event-mortality-monitoring">Fixed size overall survival harm monitoring<a class="anchor" aria-label="anchor" href="#sparse-event-mortality-monitoring"></a>
 </h2>
-<p>This section leads with a fixed-size design that has a planned number
+<p>This section leads with a fixed size design that has a planned number
 of deaths and sparse events: type 6 without a separate futility rule,
 followed by type 8 with optional non-binding futility. It then shows how
 exact repeated confidence intervals can be computed with an overall
 survival (OS) event clock or a calendar clock. The scenarios are
-hypothetical and the results are bounded to unstratified
-proportional-hazards monitoring.</p>
+hypothetical and the results are bounded to unstratified proportional
+hazards monitoring.</p>
 <div class="section level3">
 <h3 id="type-6-a-harm-bound-without-a-separate-futility-bound">Type 6: a harm bound without a separate futility bound<a class="anchor" aria-label="anchor" href="#type-6-a-harm-bound-without-a-separate-futility-bound"></a>
 </h3>
@@ -563,25 +563,25 @@ HR\)</span>, so the hazard ratio limits are <code>1 - conf.high</code>
 (lower) and <code>1 - conf.low</code> (upper). Both tails use the same
 specified spending function, spending times and count ordering; the
 upper tail is the mirror image of the lower tail with experimental and
-control counts exchanged. That mirrored tail is not the design’s
-beta-spending futility rule.</p>
+control counts exchanged. That mirrored tail is not the design’s beta
+spending futility rule.</p>
 <p>A central 80% interval has 0.10 in each tail. Specifying
 <code>sfu = sfLDPocock</code> with <code>conf.level = 0.8</code> gives
 Pocock spending with 0.10 per tail <strong>without modifying the
 monitoring design</strong>, which retains its separate efficacy (0.025)
 and harm (0.10) specifications. Matching the harm total
-<code>astar = 0.1</code> is a nominal-budget interpretation: it does not
+<code>astar = 0.1</code> is a nominal budget interpretation: it does not
 mean the numerical cutoffs are equal, because the stopping conventions
 differ. The design’s 0.025 efficacy and 0.10 harm allocations do not
 form a central 80% interval themselves, and its futility rule is not the
 mirrored interval tail.</p>
 <div class="section level4">
-<h4 id="os-event-and-calendar-clocks-at-fixed-calendar-reviews">OS-event and calendar clocks at fixed calendar reviews<a class="anchor" aria-label="anchor" href="#os-event-and-calendar-clocks-at-fixed-calendar-reviews"></a>
+<h4 id="os-event-and-calendar-clocks-at-fixed-calendar-reviews">OS event and calendar clocks at fixed calendar reviews<a class="anchor" aria-label="anchor" href="#os-event-and-calendar-clocks-at-fixed-calendar-reviews"></a>
 </h4>
 <p>Suppose reviews are scheduled at fixed calendar times: the expected
 times to 15%, 57.5% and 100% of planned deaths. The observed number of
 deaths then varies, and can be zero, unchanged between reviews, or
-beyond plan. The OS-event clock spends at
+beyond plan. The OS event clock spends at
 <code>min(observed deaths / planned final deaths, 1)</code>; the
 calendar clock spends at
 <code>min(elapsed time / planned final calendar time, 1)</code>. Both
@@ -657,7 +657,7 @@ total.</p>
 <span>  `Upper HR limit` <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="va">zero</span><span class="op">$</span><span class="va">conf.low</span>,</span>
 <span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_format.html" class="external-link">lt_format</a></span><span class="op">(</span>columns <span class="op">=</span> <span class="fl">3</span><span class="op">:</span><span class="fl">4</span>, decimals <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_header.html" class="external-link">lt_header</a></span><span class="op">(</span><span class="st">"Zero-death and unchanged-count reviews"</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_header.html" class="external-link">lt_header</a></span><span class="op">(</span><span class="st">"Repeated intervals with zero and unchanged death counts"</span><span class="op">)</span></span></code></pre></div>
 <script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
   "data": {
@@ -674,7 +674,7 @@ total.</p>
     }
   ],
   "header": {
-    "title": "Zero-death and unchanged-count reviews"
+    "title": "Repeated intervals with zero and unchanged death counts"
   }
 }
 })</script><p>The same <code>usTime</code>, <code>finalReview</code>,
@@ -720,11 +720,11 @@ reported p-value is the largest level at which the count does not cross,
 so the count crosses at every larger level.</p>
 </div>
 <div class="section level4">
-<h4 id="median-unbiased-estimate-of-the-hazard-ratio">Median-unbiased estimate of the hazard ratio<a class="anchor" aria-label="anchor" href="#median-unbiased-estimate-of-the-hazard-ratio"></a>
+<h4 id="median-unbiased-estimate-of-the-hazard-ratio">Median unbiased estimate of the hazard ratio<a class="anchor" aria-label="anchor" href="#median-unbiased-estimate-of-the-hazard-ratio"></a>
 </h4>
 <p>A point estimate taken at a harm signal tends to overstate the hazard
 ratio, because a signal requires a large observed effect.
-<code><a href="../reference/sequentialMedianEstimate.html">sequentialMedianEstimate()</a></code> gives the median-unbiased
+<code><a href="../reference/sequentialMedianEstimate.html">sequentialMedianEstimate()</a></code> gives the median unbiased
 estimate of Liu and Anderson <span class="citation">(2008)</span>. It is
 the midpoint of sequential lower and upper confidence bounds computed
 with one half in each tail. With <code>bound = "harm"</code>, these use
@@ -745,10 +745,10 @@ logrank Z-values.</p>
 <span>  Review <span class="op">=</span> <span class="va">mue</span><span class="op">$</span><span class="va">Analysis</span>, Deaths <span class="op">=</span> <span class="va">mue</span><span class="op">$</span><span class="va">n.I</span>, `Experimental deaths` <span class="op">=</span> <span class="va">mue_exp</span>,</span>
 <span>  `Conventional HR` <span class="op">=</span> <span class="va">mue</span><span class="op">$</span><span class="va">estimate</span>,</span>
 <span>  `Sequential lower` <span class="op">=</span> <span class="va">mue</span><span class="op">$</span><span class="va">lower</span>, `Sequential upper` <span class="op">=</span> <span class="va">mue</span><span class="op">$</span><span class="va">upper</span>,</span>
-<span>  `Median-unbiased HR` <span class="op">=</span> <span class="va">mue</span><span class="op">$</span><span class="va">median_unbiased</span>,</span>
+<span>  `Median unbiased HR` <span class="op">=</span> <span class="va">mue</span><span class="op">$</span><span class="va">median_unbiased</span>,</span>
 <span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_format.html" class="external-link">lt_format</a></span><span class="op">(</span>columns <span class="op">=</span> <span class="fl">4</span><span class="op">:</span><span class="fl">7</span>, decimals <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_header.html" class="external-link">lt_header</a></span><span class="op">(</span><span class="st">"Median-unbiased hazard ratio estimates using harm spending"</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_header.html" class="external-link">lt_header</a></span><span class="op">(</span><span class="st">"Median unbiased hazard ratio estimates using harm spending"</span><span class="op">)</span></span></code></pre></div>
 <script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
 {
   "data": {
@@ -758,24 +758,24 @@ logrank Z-values.</p>
     "Conventional HR": [3.79366789468318, 2.18717049195032, 1.64872127070013],
     "Sequential lower": [1.42163704248783, 1.7653371866985, 1.7653371866985],
     "Sequential upper": [10.1234813563696, 2.70980229550629, 1.76263325819366],
-    "Median-unbiased HR": [3.79366789468318, 2.18717049195032, 1.76398470435568]
+    "Median unbiased HR": [3.79366789468318, 2.18717049195032, 1.76398470435568]
   },
   "ops": [
     {
       "type": "fmt_number",
-      "columns": ["Conventional HR", "Sequential lower", "Sequential upper", "Median-unbiased HR"],
+      "columns": ["Conventional HR", "Sequential lower", "Sequential upper", "Median unbiased HR"],
       "decimals": 2
     }
   ],
   "header": {
-    "title": "Median-unbiased hazard ratio estimates using harm spending"
+    "title": "Median unbiased hazard ratio estimates using harm spending"
   }
 }
 })</script><p>The estimate equals the conventional estimate at the first review and
 whenever the current review sets both sequential bounds. Here the excess
 seen at the second review, where 16 of 23 deaths reach the harm cutoff,
 fades at the third. The conventional estimate falls to 1.65, while the
-median-unbiased estimate, 1.76, retains evidence from the second review.
+median unbiased estimate, 1.76, retains evidence from the second review.
 At the third review the sequential bounds with one half in each tail
 cross; their midpoint remains defined.</p>
 <p><code><a href="../reference/sequentialMedianEstimate.html">repeatedMedianEstimate()</a></code> gives the repeated bounds at
@@ -788,7 +788,7 @@ bounds.</p>
 sequential tests used for the repeated confidence intervals above, with
 one half in each tail and the harm spending function in both tails. It
 takes the midpoint on the log hazard ratio scale and is approximately
-median-unbiased, because the counts are discrete.</p>
+median unbiased, because the counts are discrete.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mue_exact</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sequentialMedianEstimateBinomialExact.html">sequentialMedianEstimateBinomialExact</a></span><span class="op">(</span></span>
 <span>  <span class="va">sparse</span>, n.I <span class="op">=</span> <span class="va">mue_deaths</span>, x <span class="op">=</span> <span class="va">mue_exp</span>, sfu <span class="op">=</span> <span class="va">sfLDPocock</span>, scale <span class="op">=</span> <span class="st">"HR"</span></span>
@@ -796,9 +796,9 @@ median-unbiased, because the counts are discrete.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  Review <span class="op">=</span> <span class="va">mue</span><span class="op">$</span><span class="va">Analysis</span>, Deaths <span class="op">=</span> <span class="va">mue</span><span class="op">$</span><span class="va">n.I</span>,</span>
 <span>  `Normal: conventional` <span class="op">=</span> <span class="va">mue</span><span class="op">$</span><span class="va">estimate</span>,</span>
-<span>  `Normal: median-unbiased` <span class="op">=</span> <span class="va">mue</span><span class="op">$</span><span class="va">median_unbiased</span>,</span>
+<span>  `Normal: median unbiased` <span class="op">=</span> <span class="va">mue</span><span class="op">$</span><span class="va">median_unbiased</span>,</span>
 <span>  `Exact: conventional` <span class="op">=</span> <span class="va">mue_exact</span><span class="op">$</span><span class="va">estimate</span>,</span>
-<span>  `Exact: median-unbiased` <span class="op">=</span> <span class="va">mue_exact</span><span class="op">$</span><span class="va">median_unbiased</span>,</span>
+<span>  `Exact: median unbiased` <span class="op">=</span> <span class="va">mue_exact</span><span class="op">$</span><span class="va">median_unbiased</span>,</span>
 <span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_format.html" class="external-link">lt_format</a></span><span class="op">(</span>columns <span class="op">=</span> <span class="fl">3</span><span class="op">:</span><span class="fl">6</span>, decimals <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_header.html" class="external-link">lt_header</a></span><span class="op">(</span><span class="st">"Normal and exact binomial hazard ratio estimates using harm spending"</span><span class="op">)</span></span></code></pre></div>
@@ -808,14 +808,14 @@ median-unbiased, because the counts are discrete.</p>
     "Review": [1, 2, 3],
     "Deaths": [6, 23, 40],
     "Normal: conventional": [3.79366789468318, 2.18717049195032, 1.64872127070013],
-    "Normal: median-unbiased": [3.79366789468318, 2.18717049195032, 1.76398470435568],
+    "Normal: median unbiased": [3.79366789468318, 2.18717049195032, 1.76398470435568],
     "Exact: conventional": [5, 2.28571428571429, 1.66666666666667],
-    "Exact: median-unbiased": [7.06140610568299, 2.25768795762854, 1.74235323751371]
+    "Exact: median unbiased": [7.06140610568299, 2.25768795762854, 1.74235323751371]
   },
   "ops": [
     {
       "type": "fmt_number",
-      "columns": ["Normal: conventional", "Normal: median-unbiased", "Exact: conventional", "Exact: median-unbiased"],
+      "columns": ["Normal: conventional", "Normal: median unbiased", "Exact: conventional", "Exact: median unbiased"],
       "decimals": 2
     }
   ],
@@ -829,24 +829,24 @@ conventional estimate is 3.79, while the exact conventional estimate,
 5/1 = 5, is the observed ratio of deaths. Little spending has been
 released at the first review, so the exact interval is wide and
 asymmetric and its midpoint lies above the conventional estimate. By the
-final review the two median-unbiased estimates agree closely.</p>
+final review the two median unbiased estimates agree closely.</p>
 <p>The harm spending paper evaluated this estimate under the normal
 model. With a true HR of 2 and each estimate taken at the first harm
 signal, or at the final review without a signal, the conventional
-estimate lay above the true value in 61% of paths and the
-median-unbiased estimate in 56%. Overestimation was reduced but not
-removed. The estimate is for reporting: comparing it, or the
-conventional estimate, with a threshold at every review is an unadjusted
-test. Efficacy spending (<code>bound = "upper"</code>, the default) and
+estimate lay above the true value in 61% of paths and the median
+unbiased estimate in 56%. Overestimation was reduced but not removed.
+The estimate is for reporting: comparing it, or the conventional
+estimate, with a threshold at every review is an unadjusted test.
+Efficacy spending (<code>bound = "upper"</code>, the default) and
 futility spending (<code>bound = "lower"</code>) are also available.</p>
 </div>
 <div class="section level4">
-<h4 id="coverage-evidence-from-the-harm-spending-paper">Coverage evidence from the harm-spending paper<a class="anchor" aria-label="anchor" href="#coverage-evidence-from-the-harm-spending-paper"></a>
+<h4 id="coverage-evidence-from-the-harm-spending-paper">Coverage evidence from the harm spending paper<a class="anchor" aria-label="anchor" href="#coverage-evidence-from-the-harm-spending-paper"></a>
 </h4>
 <p>A companion simulation (1,725,000 trials: 200,000 at HR = 1 and
 125,000 at each of HR = 0.8, 1.5 and 2, for each planned final death
-count 20, 40 and 80) evaluated stopped repeated 80% intervals with
-OS-event and calendar clocks, with and without a separate futility rule.
+count 20, 40 and 80) evaluated stopped repeated 80% intervals with OS
+event and calendar clocks, with and without a separate futility rule.
 Coverage is the probability that every interval from the first review
 through and including the stopping review contains the true HR;
 post-stop analyses are excluded.</p>
@@ -862,18 +862,17 @@ percentage points, because it truncates an otherwise identical interval
 path. That is higher coverage, not better harm detection: stopping at
 futility can reduce the chance of detecting harm later.</li>
 </ul>
-<p>These full-grid results are archived in the
+<p>These full grid results are archived in the
 <code>gsHarmSpendingPaper</code> repository and are not rerun when this
-vignette is built. They apply to the studied unstratified
-proportional-hazards scenarios. The calendar reviews do not simulate
-joint PFS/OS triggering, and interval coverage does not validate every
-analytical power forecast. Three references should not be conflated:
-logrank asymptotics, Chan–Bohidar conditional-binomial methods <span class="citation">(Chan and Bohidar 1998)</span> and
-repeated-confidence-interval inversion <span class="citation">(Jennison
-and Turnbull 1984; Coe and Tamhane 1993)</span>. Exactness is
-conditional on the binomial increment model. A boundary crossing is a
-prespecified signal for DMC review; it is not itself a decision to
-stop.</p>
+vignette is built. They apply to the studied unstratified proportional
+hazards scenarios. The calendar reviews do not simulate joint PFS/OS
+triggering, and interval coverage does not validate every analytical
+power forecast. Three references should not be conflated: logrank
+asymptotics, Chan–Bohidar conditional binomial methods <span class="citation">(Chan and Bohidar 1998)</span> and repeated confidence
+interval inversion <span class="citation">(Jennison and Turnbull 1984;
+Coe and Tamhane 1993)</span>. Exactness is conditional on the binomial
+increment model. A boundary crossing is a prespecified signal for DMC
+review; it is not itself a decision to stop.</p>
 </div>
 </div>
 </div>
@@ -881,7 +880,7 @@ stop.</p>
 <h2 id="relationship-to-types-5-and-6">Relationship to types 5 and 6<a class="anchor" aria-label="anchor" href="#relationship-to-types-5-and-6"></a>
 </h2>
 <p>The lower bound for <code>test.type = 5</code> and the harm bound for
-<code>test.type = 7</code> use the same null-spending construction. The
+<code>test.type = 7</code> use the same null spending construction. The
 corresponding non-binding pair is <code>test.type = 6</code> and
 <code>test.type = 8</code>. Compare <code>lower$bound</code> for types
 5/6 with <code>harm$bound</code> for types 7/8, not their separate
@@ -1277,10 +1276,10 @@ the design’s probability arrays.</p>
 }
 })</script><p>Only the Harm column is populated in these rows. The values retain
 earlier harm and efficacy stops but ignore futility. Under the null they
-describe the harm-calibration probability; a cap may delay spending to a
+describe the harm calibration probability; a cap may delay spending to a
 later active look or prevent full spending. Under the alternative they
-describe a hypothetical procedure without futility, not the actual
-harm-stop probability or a calibration target. Never add these optional
+describe a hypothetical procedure without futility, not the actual harm
+stopping probability or a calibration target. Never add these optional
 values to ordinary stopping probabilities. The table footnote explains
 the difference and is also available in console, RTF, and LaTeX output
 through <code><a href="../reference/gsBoundSummary.html">xprint()</a></code>.</p>
