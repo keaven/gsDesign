@@ -1,7 +1,7 @@
-#' Exact binomial median-unbiased estimation for group sequential designs
+#' Exact binomial median unbiased estimation for group sequential designs
 #'
 #' \code{sequentialMedianEstimateBinomialExact()} computes a sequential
-#' median-unbiased estimate of vaccine or prevention efficacy, or of the
+#' median unbiased estimate of vaccine or prevention efficacy, or of the
 #' hazard ratio, for the exact binomial representation of a \code{gsSurv}
 #' design. It is the exact binomial analog of
 #' \code{\link{sequentialMedianEstimate}()}.
@@ -47,7 +47,7 @@
 #' probability that the sequential lower bound exceeds the true value, or the
 #' upper bound falls below it, is at most the spending through that analysis
 #' (at most one half). Because the data are discrete, the estimate is
-#' approximately, not exactly, median-unbiased.
+#' approximately, not exactly, median unbiased.
 #'
 #' Unlike the normal case, the repeated estimate is not the conventional
 #' estimate. With a single analysis it is the midpoint, on the log hazard

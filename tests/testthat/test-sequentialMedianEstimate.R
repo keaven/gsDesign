@@ -11,7 +11,7 @@ mue_survival_design <- function(test.type = 6, events = c(12, 26, 40)) {
   do.call(gsSurvPower, args)
 }
 
-test_that("the harm paper's median-unbiased estimates are reproduced", {
+test_that("the harm paper's median unbiased estimates are reproduced", {
   # Reference values: gsHarmSpendingPaper, analysis/results/revision-median-estimate
   # (Liu and Anderson estimate, linear spending of one half, information D/4).
   design <- mue_survival_design()
@@ -61,7 +61,7 @@ test_that("sequential bounds have the spending function's coverage", {
 })
 
 test_that("the estimate is shift equivariant and antisymmetric", {
-  # Together these give median-unbiasedness at an analysis fixed in advance.
+  # Together these give median unbiasedness at an analysis fixed in advance.
   design <- gsDesign(k = 3, test.type = 4, sfu = sfLDOF)
   n.I <- design$n.I
   z <- c(1.2, .4, 2.3)
@@ -98,7 +98,7 @@ test_that("efficacy, harm and futility spending functions are selected", {
   lower <- do.call(sequentialMedianEstimate, c(args, list(bound = "lower")))
   expect_equal(lower, do.call(sequentialMedianEstimate, c(args, list(sf = sfHSD, sfpar = -2))))
 
-  # For type 6, harm uses the null-spending lower bound.
+  # For type 6, harm uses the null spending lower bound.
   design6 <- mue_survival_design(test.type = 6)
   args6 <- list(gsD = design6, n.I = c(12, 26, 40), Z = c(-1, -.5, -.8))
   expect_equal(

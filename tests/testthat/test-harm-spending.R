@@ -53,7 +53,7 @@ test_that("astar = 0 is deprecated with one warning only where astar is used", {
   expect_no_warning(toInteger(gsDesign(test.type = 5, astar = .975, n.fix = 100), ratio = 1))
 })
 
-test_that("harm designs without interim futility match paired null-spending lower bounds", {
+test_that("harm designs without interim futility match paired null spending lower bounds", {
   for (test_type in 5:6) {
     for (spending in list(sfLDPocock, sfHSD)) {
       reference <- gsDesign(
