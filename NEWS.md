@@ -1,4 +1,4 @@
-# gsDesign 4.0.0 (October 2026)
+# gsDesign 4.0.0 (December 2026)
 
 ## Breaking changes
 
@@ -6,12 +6,6 @@
   `Inf`, instead of the finite `-20`/`20` sentinel. This includes zero spending
   and skipped analyses. Use `is.finite()` to identify active bounds.
   `gsBoundCP()` returns `NA` at an absent bound (@nanxstats, #242, #321).
-- Harm spending for `test.type = 7` and `8` is now calibrated ignoring
-  futility stopping, while retaining efficacy stopping. Reported harm
-  probabilities still assume all active stopping rules are followed and can
-  be below the spending targets. This also applies to type 8 exact binomial
-  conversion. Harm remains capped at futility where both are active
-  (@keaven, #352).
 - `astar` now defaults to 0.1 in `gsDesign()`, `gsSurv()`, `gsSurvCalendar()`
   and `gsSurvPower()`, and harm designs default to `sfharm = sfLDPocock`. For
   types 5 and 6 this replaces the earlier default lower bound spending of
@@ -22,6 +16,12 @@
   and is planned to become an error in a future release. It is ignored
   without a warning for types 1 to 4. Explicit spending choices are preserved
   (@keaven, #352, #371).
+- Harm spending for `test.type = 7` and `8` is now calibrated ignoring
+  futility stopping, while retaining efficacy stopping. Reported harm
+  probabilities still assume all active stopping rules are followed and can
+  be below the spending targets. This also applies to type 8 exact binomial
+  conversion. Harm remains capped at futility where both are active
+  (@keaven, #352).
 - Median follow-up now refers to all planned participants, with dropout and
   optional event stopping. Use `medianFollowUp()` for a forward calculation;
   `minMedianFollowUp()` now solves for cutoff time with a named `target`.
@@ -71,9 +71,6 @@
   sequential confidence intervals for vaccine or prevention efficacy, plus
   `VEtable()` summaries and automatic `lt()` formatting for exact binomial
   spending designs (@keaven, #316).
-- `toBinomialExact()` supports fixed survival designs and single observed event
-  counts for them; `gsBinomialExact()` supports one-analysis probabilities
-  (@keaven, #222).
 - Exact repeated and sequential confidence intervals and p-values
   (`repeatedCIBinomialExact()`, `sequentialCIBinomialExact()`,
   `repeatedPValueBinomialExact()`, `sequentialPValueBinomialExact()`) gain
@@ -89,6 +86,9 @@
   convex hull), found by tracing every change in the integer bounds, so an
   interval never excludes a value its sequential test does not reject
   (@keaven, #371).
+- `toBinomialExact()` supports fixed survival designs and single observed event
+  counts for them; `gsBinomialExact()` supports one-analysis probabilities
+  (@keaven, #222).
 
 ### Estimation
 
@@ -132,6 +132,53 @@
 
 ## Bug fixes
 
+### Design calculations
+
+- `varBinomial()` with `scale = "Difference"` and nonzero `delta0` now solves
+  the restricted maximum likelihood equations with `p1 - p2 = delta0`,
+  matching its documentation and `nBinomial()`. Previously it used the
+  opposite sign, giving an incorrect variance (@chenyangsu, #374).
+- Types 7 and 8 now use one joint cumulative spending calibration routine.
+  Harm spending lost to a futility cap is carried to later active harm looks,
+  and changing only final harm or futility monitoring does not change interim
+  bounds. Capped designs can consequently differ from earlier calculations
+  (@keaven, #366, #367).
+- Updated the R interfaces and convergence checks to handle infinite bounds,
+  and fixed `gsDensity()` for one-sided designs (@nanxstats, #242, #321).
+- Guarded the Newton boundary search against `0/0` updates and separated its
+  iteration limit and finite iterate clamp from the absent bound values
+  (@nanxstats, #242, #321).
+
+### Survival designs
+
+- Survival interim event calculations now use the experimental arm dropout
+  rate for experimental events, keeping calendar calibration consistent when
+  dropout differs between arms (@keaven, #345).
+- `gsSurv()` and `gsSurvCalendar()` now forward the numerical integration
+  grid parameter `r` to their internal `gsDesign()` calls, including the
+  follow-up duration search in `gsSurv()` when both `T` and `minfup` are
+  `NULL`. Previously, multi-look survival designs silently used the default
+  `r = 18` and out of range values were not rejected. `toInteger()` and
+  `toBinomialExact()` now retain the input design's `r` when rebuilding the
+  design, and single look `gsSurv()` designs validate `r` as `gsDesign()`
+  does (@nanxstats, #369, #370).
+
+### Exact binomial designs
+
+- `repeatedPValueBinomialExact()` and `sequentialPValueBinomialExact()` now
+  return the largest alpha level at which the observed count does not cross,
+  so the count crosses at every larger level. Exact bounds need not be
+  monotone in alpha, and the previous bisection could stop inside a gap,
+  returning a p-value at or below a level whose test did not reject. Results
+  are unchanged where the bounds are monotone (@keaven, #371).
+- `toBinomialExact()` uses the final planned event count `n.I[k]` when
+  `maxn.IPlan` is unset (`0`), as for `gsSurvPower()` designs with integer
+  `targetEvents`. Previously, default spending times and the `observedEvents`
+  check used `0` as the planned final count, so conversion failed
+  (@keaven, #372).
+- Exact binomial conversion preserves skipped futility looks without invalid
+  provisional boundaries during beta spending calibration (@keaven, #333).
+
 ### Spending calibration
 
 - `gsCPFutilitySpending()` inherits the reference design's futility spending
@@ -147,47 +194,6 @@
   spending limits. Starting diagnostics remain available when the backward
   sweep is skipped, and scalar root searches bracket consecutive valid grid
   points even when an intermediate grid point is infeasible (@keaven, #356).
-
-### Design calculations
-
-- `varBinomial()` with `scale = "Difference"` and nonzero `delta0` now solves
-  the restricted maximum likelihood equations with `p1 - p2 = delta0`,
-  matching its documentation and `nBinomial()`. Previously it used the
-  opposite sign, giving an incorrect variance (@chenyangsu, #374).
-- `repeatedPValueBinomialExact()` and `sequentialPValueBinomialExact()` now
-  return the largest alpha level at which the observed count does not cross,
-  so the count crosses at every larger level. Exact bounds need not be
-  monotone in alpha, and the previous bisection could stop inside a gap,
-  returning a p-value at or below a level whose test did not reject. Results
-  are unchanged where the bounds are monotone (@keaven, #371).
-- `gsSurv()` and `gsSurvCalendar()` now forward the numerical integration
-  grid parameter `r` to their internal `gsDesign()` calls, including the
-  follow-up duration search in `gsSurv()` when both `T` and `minfup` are
-  `NULL`. Previously, multi-look survival designs silently used the default
-  `r = 18` and out of range values were not rejected. `toInteger()` and
-  `toBinomialExact()` now retain the input design's `r` when rebuilding the
-  design, and single look `gsSurv()` designs validate `r` as `gsDesign()`
-  does (@nanxstats, #369, #370).
-- Guarded the Newton boundary search against `0/0` updates and separated its
-  iteration limit and finite iterate clamp from the absent bound values
-  (@nanxstats, #242, #321).
-- Updated the R interfaces and convergence checks to handle infinite bounds,
-  and fixed `gsDensity()` for one-sided designs (@nanxstats, #242, #321).
-- Exact binomial conversion preserves skipped futility looks without invalid
-  provisional boundaries during beta spending calibration (@keaven, #333).
-- `toBinomialExact()` uses the final planned event count `n.I[k]` when
-  `maxn.IPlan` is unset (`0`), as for `gsSurvPower()` designs with integer
-  `targetEvents`. Previously, default spending times and the `observedEvents`
-  check used `0` as the planned final count, so conversion failed
-  (@keaven, #372).
-- Survival interim event calculations now use the experimental arm dropout
-  rate for experimental events, keeping calendar calibration consistent when
-  dropout differs between arms (@keaven, #345).
-- Types 7 and 8 now use one joint cumulative spending calibration routine.
-  Harm spending lost to a futility cap is carried to later active harm looks,
-  and changing only final harm or futility monitoring does not change interim
-  bounds. Capped designs can consequently differ from earlier calculations
-  (@keaven, #366, #367).
 
 ### Summaries, printing, and plots
 
@@ -220,25 +226,6 @@
 
 ## Documentation
 
-### General
-
-- The README cites the second edition of Jennison and Turnbull, *Group
-  Sequential and Adaptive Methods for Clinical Trials* (2025), alongside the
-  2000 first edition (@keaven, #379).
-- Added a historical vignette covering the package's statistical foundations,
-  contributors, software modernization, and recent development (@keaven, #304).
-- Updated package vignettes to use **lt** consistently for formatted data frame
-  and matrix output, with compact row spacing for long tables and no significant
-  changes to the rendered HTML tables (@yihui, #282).
-- Reorganized the pkgdown reference index by workflow, highlighting spending
-  calibration and keeping shared help topics together. The Articles menu now
-  lists every article directly under category headings (@keaven, #354).
-- Reduced rendered HTML size in selected vignettes with figures by switching
-  from the base R SVG device to PNG device with optimized parameters
-  (@nanxstats, #325, #344).
-- Remastered the hex sticker logo with a reproducible parametric logo generation
-  script (@nanxstats, #327).
-
 ### Spending calibration
 
 - Added a futility spending calibration vignette comparing all six
@@ -247,14 +234,6 @@
   guidance on early futility and sample size inflation. Examples cover risk
   differences, normal means, survival designs, and calibrated spending curves
   with interpretation of effects at the bounds (@keaven, #318).
-- Documented all `gsCPFutilitySpending()` solver controls, defaults, and
-  spending family restrictions, with a tighter CP tolerance example
-  (@keaven, #318).
-- Updated the `gsCPFutilitySpending()` example to target conditional power 0.3
-  under the observed effect, reuse fitted futility spending parameters in
-  `gsDesign()` and `gsSurv()` with matching test type, timing, and spending,
-  and verify conditional power using `gsBoundSummary()`. The example uses
-  `sfLDOF` efficacy spending and futility testing only at IA 1 (@keaven, #318).
 - Added a separate vignette comparing conditional assurance and unconditional
   POS spending calibration, including the Dragalin fixed information benchmark
   and operating characteristic checks (@keaven, #330).
@@ -265,16 +244,24 @@
   fractions (`x$timing`) fixed, separately from spending times. Defined CP
   targets in the argument documentation as total future efficacy probabilities
   and added a verified two-target example (@keaven, #346).
+- Documented all `gsCPFutilitySpending()` solver controls, defaults, and
+  spending family restrictions, with a tighter CP tolerance example
+  (@keaven, #318).
+- Updated the `gsCPFutilitySpending()` example to target conditional power 0.3
+  under the observed effect, reuse fitted futility spending parameters in
+  `gsDesign()` and `gsSurv()` with matching test type, timing, and spending,
+  and verify conditional power using `gsBoundSummary()`. The example uses
+  `sfLDOF` efficacy spending and futility testing only at IA 1 (@keaven, #318).
 
 ### Harm monitoring
 
-- Added a median unbiased hazard ratio example using harm spending to the
-  harm monitoring vignette, with normal and exact binomial versions
-  (@keaven, #378, #381).
-- Streamlined the harm monitoring vignette with titled tables, decimal
-  probabilities, and a direct comparison of actual harm stopping,
-  no-futility harm crossing, and null spending. Removed redundant output
-  and marked the worked binding design as optional (@keaven, #366, #367).
+- Restructured the harm monitoring vignette to lead with fixed size OS harm
+  monitoring (type 6 without separate futility, then type 8 with optional
+  futility). Added approximate HRs at the exact cutoffs, error rate
+  definitions, repeated 80% intervals (0.10 per tail) with OS event and
+  calendar spending clocks, a summary of the paper's coverage experiment and
+  its limits, and pointers from the `gsDesign()`, `gsSurvPower()` and
+  `toBinomialExact()` help (@keaven, #371).
 - Explained harm calibration versus actual stopping probabilities in the help
   and harm/selective monitoring vignettes, with a worked skipped-look example.
   Documented the 0.1/Pocock rationale, nominal harm tail p-values, and the
@@ -285,16 +272,46 @@
   harm detection sensitivity, and a fixed analysis precision illustration.
   Distinguished detecting harm from ruling it out and corrected the FDA
   reference to the August 2025 draft guidance (@keaven, #352).
-- Restructured the harm monitoring vignette to lead with fixed size OS harm
-  monitoring (type 6 without separate futility, then type 8 with optional
-  futility). Added approximate HRs at the exact cutoffs, error rate
-  definitions, repeated 80% intervals (0.10 per tail) with OS event and
-  calendar spending clocks, a summary of the paper's coverage experiment and
-  its limits, and pointers from the `gsDesign()`, `gsSurvPower()` and
-  `toBinomialExact()` help (@keaven, #371).
+- Added a median unbiased hazard ratio example using harm spending to the
+  harm monitoring vignette, with normal and exact binomial versions
+  (@keaven, #378, #381).
+- Streamlined the harm monitoring vignette with titled tables, decimal
+  probabilities, and a direct comparison of actual harm stopping,
+  no-futility harm crossing, and null spending. Removed redundant output
+  and marked the worked binding design as optional (@keaven, #366, #367).
+
+### General
+
+- Added a historical vignette covering the package's statistical foundations,
+  contributors, software modernization, and recent development (@keaven, #304).
+- Updated package vignettes to use **lt** consistently for formatted data frame
+  and matrix output, with compact row spacing for long tables and no significant
+  changes to the rendered HTML tables (@yihui, #282).
+- Reorganized the pkgdown reference index by workflow, highlighting spending
+  calibration and keeping shared help topics together. The Articles menu now
+  lists every article directly under category headings (@keaven, #354).
+- The README cites the second edition of Jennison and Turnbull, *Group
+  Sequential and Adaptive Methods for Clinical Trials* (2025), alongside the
+  2000 first edition (@keaven, #379).
+- Reduced rendered HTML size in selected vignettes with figures by switching
+  from the base R SVG device to PNG device with optimized parameters
+  (@nanxstats, #325, #344).
+- Remastered the hex sticker logo with a reproducible parametric logo generation
+  script (@nanxstats, #327).
 
 ## Testing
 
+- Added regression fixtures, multivariate normal reference checks, and print
+  snapshots for the numerical integration routines and their R interfaces
+  (@nanxstats, #242, #320).
+- Added harm calibration checks against an independent boundary solver and
+  bivariate integration, plus default propagation, selective bound, and exact
+  binomial checks. Regenerated only the four affected harm design numerical
+  fixtures for the intentional new calibration and defaults (@keaven, #352).
+- Verified survival CP calibration retains the 0.1/Pocock harm defaults and
+  harm calibration independent of futility stopping (@keaven, #345).
+- Added tests for natural effect calibration, joint boundary targets,
+  HR allocation/direction handling and design replay (@keaven, #331).
 - Added exact inference tests for spending clocks: explicit event time
   equivalence, calendar spending, scheduled final review behavior, zero/flat
   histories checked by path enumeration, mirrored tails and history
@@ -306,17 +323,6 @@
   fewer Monte Carlo iterations, and toy exact binomial p-value event counts.
   Set `GSDESIGN_RUN_STRESS_TESTS=true` to run the larger stress test settings
   (@keaven, 35e606e).
-- Added regression fixtures, multivariate normal reference checks, and print
-  snapshots for the numerical integration routines and their R interfaces
-  (@nanxstats, #242, #320).
-- Added tests for natural effect calibration, joint boundary targets,
-  HR allocation/direction handling and design replay (@keaven, #331).
-- Verified survival CP calibration retains the 0.1/Pocock harm defaults and
-  harm calibration independent of futility stopping (@keaven, #345).
-- Added harm calibration checks against an independent boundary solver and
-  bivariate integration, plus default propagation, selective bound, and exact
-  binomial checks. Regenerated only the four affected harm design numerical
-  fixtures for the intentional new calibration and defaults (@keaven, #352).
 - Updated RTF summary tests to expect no warning when log scale HR metadata
   can be recovered, retaining the existing output snapshots (@keaven, #347).
 - Declared `svglite` as a test dependency for information label rendering
