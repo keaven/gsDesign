@@ -103,6 +103,9 @@
 <code class="sourceCode R"><span><span class="fu">pkgload</span><span class="fu">::</span><span class="fu"><a href="https://pkgload.r-lib.org/reference/load_all.html" class="external-link">load_all</a></span><span class="op">(</span><span class="st">"."</span><span class="op">)</span></span>
 <span><span class="fu">testthat</span><span class="fu">::</span><span class="fu"><a href="https://testthat.r-lib.org/reference/test_dir.html" class="external-link">test_dir</a></span><span class="op">(</span><span class="st">"tests/testthat"</span><span class="op">)</span></span></code></pre></div>
 <ul><li>Full test runs may delete RTF snapshots under <code>tests/testthat/_snaps/independent-test-as_rtf/</code>. Restore unintended snapshot deletions before committing.</li>
+<li>Tests use the testthat 3rd edition. Name <code>tolerance =</code> explicitly; it is a relative tolerance, so compare small probabilities with absolute checks.</li>
+<li>Keep CRAN check time low: use <code>expect_plot_snapshot()</code> (from <code>tests/testthat/helper-vdiffr.R</code>) for plot snapshots, and add <code>skip_on_cran()</code> to exhaustive or long-running tests when a faster test covers the same code on CRAN.</li>
+<li>Each vignette with R code starts with the <code>cran-check</code> chunk, which skips evaluation when <code>R CMD check</code> re-builds vignettes without <code>NOT_CRAN=true</code>. Copy it into new vignettes. Run checks with <code>NOT_CRAN=true</code> to evaluate vignette code.</li>
 <li>Run <code>git diff --check</code> before staging or committing.</li>
 <li>When changing <code>DESCRIPTION</code>, verify:</li>
 </ul><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">

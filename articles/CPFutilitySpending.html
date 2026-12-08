@@ -587,8 +587,8 @@ statistic.</p>
   "data": {
     "Analysis": [1, 2],
     "Target": [0.2, 0.3],
-    "CP": [0.19999820228108, 0.300001179218063],
-    "Residual": [-1.79771891994918e-06, 1.17921806269683e-06],
+    "CP": [0.199998202281063, 0.300001179218077],
+    "Residual": [-1.79771893737968e-06, 1.17921807690768e-06],
     "Participants": [997.6, 1870.5]
   }
 }
@@ -609,8 +609,8 @@ from printed output.</p>
   "data": {
     "Analysis": [1, 2],
     "Target": [0.2, 0.3],
-    "CP": [0.19999820228108, 0.300001179218063],
-    "Residual": [-1.79771891994918e-06, 1.17921806269683e-06],
+    "CP": [0.199998202281063, 0.300001179218077],
+    "Residual": [-1.79771893737968e-06, 1.17921807690768e-06],
     "Participants": [997.6, 1870.5]
   }
 }
@@ -657,8 +657,8 @@ associated with the futility rule.</p>
 {
   "data": {
     "Design": ["Fixed, no interims", "Efficacy only", "Efficacy and CP-based futility"],
-    "MaximumTotalN": [1834.64126785673, 1866.56554372258, 2494.02151016603],
-    "InflationPercent": [0, 1.74008273035029, 35.940554366773]
+    "MaximumTotalN": [1834.64126785673, 1866.56554372258, 2494.02151016601],
+    "InflationPercent": [0, 1.74008273035029, 35.9405543667719]
   },
   "ops": [
     {
@@ -705,8 +705,8 @@ information, not exact binomial boundaries.</p>
   "data": {
     "Analysis": [1, 2],
     "Participants": [997.6, 1870.5],
-    "FutilityRiskDifference": [0.0194220710448784, 0.0231557377424079],
-    "EfficacyRiskDifference": [0.0702185440890269, 0.035821386817587]
+    "FutilityRiskDifference": [0.019422071044878, 0.0231557377424083],
+    "EfficacyRiskDifference": [0.0702185440890271, 0.0358213868175871]
   }
 }
 })</script><p>At a futility boundary, the default CP calculation assumes that this
@@ -955,7 +955,7 @@ spending.</p>
 <code class="sourceCode R"><span><span class="va">target_varying</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.1</span>, <span class="fl">.2</span>, <span class="fl">.3</span><span class="op">)</span></span>
 <span><span class="va">fit_varying</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gsCPFutilitySpending.html">gsCPFutilitySpending</a></span><span class="op">(</span></span>
 <span>  <span class="va">x3</span>, target_cp <span class="op">=</span> <span class="va">target_varying</span>, i <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, sfl <span class="op">=</span> <span class="st">"sfLinear"</span>,</span>
-<span>  control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.85</span>, <span class="fl">.95</span>, <span class="fl">.98</span><span class="op">)</span><span class="op">)</span></span>
+<span>  control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.65</span>, <span class="fl">.85</span>, <span class="fl">.93</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu">check_cp</span><span class="op">(</span><span class="va">fit_varying</span>, <span class="va">target_varying</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
@@ -963,8 +963,8 @@ spending.</p>
   "data": {
     "Analysis": [1, 2, 3],
     "Target": [0.1, 0.2, 0.3],
-    "CP": [0.100000091520503, 0.200000020881486, 0.300000044485558],
-    "Residual": [9.15205024959453e-08, 2.08814863456031e-08, 4.44855580705728e-08],
+    "CP": [0.09999991034857, 0.199999995659138, 0.300000034586349],
+    "Residual": [-8.96514300158247e-08, -4.34086172562687e-09, 3.45863492845488e-08],
     "Participants": [91, 151.6, 212.3]
   }
 }

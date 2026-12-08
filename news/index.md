@@ -207,6 +207,18 @@
   retaining the requested probability accuracy
   ([@keaven](https://github.com/keaven),
   [\#356](https://github.com/keaven/gsDesign/issues/356)).
+- Reduced package check time. Input validation, survival expected event
+  counts, and
+  [`simBinomial()`](https://keaven.github.io/gsDesign/reference/varBinomial.md)
+  now avoid repeated work, so design, calibration, and simulation
+  functions are typically two to three times faster with identical
+  results. Tests now use the testthat 3rd edition, drop duplicated
+  tests, and run exhaustive calibration checks and plot snapshot
+  rendering only outside CRAN. Vignette code is not evaluated when
+  `R CMD check` re-builds vignettes on CRAN; the installed vignettes
+  keep their full output ([@nanxstats](https://github.com/nanxstats),
+  [\#386](https://github.com/keaven/gsDesign/issues/386),
+  [\#387](https://github.com/keaven/gsDesign/issues/387)).
 
 ### Bug fixes
 
