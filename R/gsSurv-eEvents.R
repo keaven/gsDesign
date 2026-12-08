@@ -78,6 +78,56 @@ eEvents1 <- function(
   }
 }
 
+# eEventsDN function ----
+# Expected events (d) and enrollment (n) by stratum, as computed by eEvents().
+# Sample size and timing solvers call this repeatedly and only use d and n,
+# so it skips the period labels that eEvents() adds for display.
+eEventsDN <- function(
+  lambda = 1, eta = 0, gamma = 1, R = 1, S = NULL, T = 2,
+  Tfinal = NULL, minfup = 0
+) {
+  if (is.null(Tfinal)) {
+    if (minfup >= T) {
+      stop("Minimum follow-up greater than study duration.")
+    }
+    Tfinal <- T
+    minfupia <- minfup
+  } else {
+    minfupia <- max(0, minfup - (Tfinal - T))
+  }
+  if (!is.null(S)) {
+    if (!is.numeric(S) || any(is.na(S)) || any(!is.finite(S)) || any(S <= 0)) {
+      stop("S must be a numeric vector of positive values")
+    }
+  }
+
+  if (!is.matrix(lambda)) {
+    lambda <- matrix(lambda, nrow = length(lambda))
+  }
+  if (!is.matrix(eta)) {
+    eta <- matrix(eta, nrow = nrow(lambda), ncol = ncol(lambda))
+  }
+  if (!is.matrix(gamma)) {
+    gamma <- matrix(gamma, nrow = length(R), ncol = ncol(lambda))
+  }
+  n <- rep(0, ncol(lambda))
+  d <- n
+  for (i in seq_len(ncol(lambda))) {
+    # KA: updated following line with as.vector statements 10/16/2017
+    a <- eEvents1(
+      lambda = as.vector(lambda[, i]), eta = as.vector(eta[, i]),
+      gamma = as.vector(gamma[, i]), R = R, S = S, T = T,
+      Tfinal = Tfinal, minfup = minfup
+    )
+    n[i] <- a$n
+    d[i] <- a$d
+  }
+  list(
+    d = d, n = n, lambda = lambda, eta = eta, gamma = gamma,
+    Tfinal = Tfinal, minfupia = minfupia
+  )
+}
+
 # eEvents roxy [sinew] ----
 #' Expected number of events for a time-to-event study
 #'
@@ -191,42 +241,17 @@ eEvents <- function(
   lambda = 1, eta = 0, gamma = 1, R = 1, S = NULL, T = 2,
   Tfinal = NULL, minfup = 0, digits = 4
 ) {
-  if (is.null(Tfinal)) {
-    if (minfup >= T) {
-      stop("Minimum follow-up greater than study duration.")
-    }
-    Tfinal <- T
-    minfupia <- minfup
-  } else {
-    minfupia <- max(0, minfup - (Tfinal - T))
-  }
-  if (!is.null(S)) {
-    if (!is.numeric(S) || any(is.na(S)) || any(!is.finite(S)) || any(S <= 0)) {
-      stop("S must be a numeric vector of positive values")
-    }
-  }
-
-  if (!is.matrix(lambda)) {
-    lambda <- matrix(lambda, nrow = length(lambda))
-  }
-  if (!is.matrix(eta)) {
-    eta <- matrix(eta, nrow = nrow(lambda), ncol = ncol(lambda))
-  }
-  if (!is.matrix(gamma)) {
-    gamma <- matrix(gamma, nrow = length(R), ncol = ncol(lambda))
-  }
-  n <- rep(0, ncol(lambda))
-  d <- n
-  for (i in seq_len(ncol(lambda))) {
-    # KA: updated following line with as.vector statements 10/16/2017
-    a <- eEvents1(
-      lambda = as.vector(lambda[, i]), eta = as.vector(eta[, i]),
-      gamma = as.vector(gamma[, i]), R = R, S = S, T = T,
-      Tfinal = Tfinal, minfup = minfup
-    )
-    n[i] <- a$n
-    d[i] <- a$d
-  }
+  counts <- eEventsDN(
+    lambda = lambda, eta = eta, gamma = gamma, R = R, S = S, T = T,
+    Tfinal = Tfinal, minfup = minfup
+  )
+  lambda <- counts$lambda
+  eta <- counts$eta
+  gamma <- counts$gamma
+  Tfinal <- counts$Tfinal
+  minfupia <- counts$minfupia
+  d <- counts$d
+  n <- counts$n
   T1 <- cumsum(S)
   T1 <- unique(c(0, T1[T1 < T], T))
   nper <- length(T1) - 1

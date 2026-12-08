@@ -1048,7 +1048,7 @@ gsSurvPower <- function(
     R,
     S) {
   function(current_time) {
-    control_counts <- eEvents(
+    control_counts <- eEventsDN(
       lambda = control_hazard,
       eta = control_dropout,
       gamma = enrollment_rate * control_fraction,
@@ -1057,7 +1057,7 @@ gsSurvPower <- function(
       T = current_time,
       minfup = 0
     )
-    experimental_counts <- eEvents(
+    experimental_counts <- eEventsDN(
       lambda = control_hazard * hr,
       eta = experimental_dropout,
       gamma = enrollment_rate * experimental_fraction,

@@ -20,12 +20,12 @@ tEventsIA <- function(x, timing = .25, tol = .Machine$double.eps^0.25) {
 # nEventsIA function [sinew] ----
 nEventsIA <- function(tIA = 5, x = NULL, target = 0, simple = TRUE) {
   Qe <- x$ratio / (1 + x$ratio)
-  eDC <- eEvents(
+  eDC <- eEventsDN(
     lambda = x$lambdaC, eta = x$etaC,
     gamma = x$gamma * (1 - Qe), R = x$R, S = x$S, T = tIA,
     Tfinal = x$T[length(x$T)], minfup = x$minfup
   )
-  eDE <- eEvents(
+  eDE <- eEventsDN(
     lambda = x$lambdaC * x$hr, eta = x$etaE,
     gamma = x$gamma * Qe, R = x$R, S = x$S, T = tIA,
     Tfinal = x$T[length(x$T)], minfup = x$minfup

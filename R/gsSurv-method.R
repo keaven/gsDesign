@@ -49,20 +49,18 @@ LFPWE <- function(
   gammaE <- gamma * Qe
 
   # For all methods, we need expected events under H1
-  eDC <- eEvents(
+  eDC <- eEventsDN(
     lambda = lambdaC, eta = etaC, gamma = gammaC,
     R = R, S = S, T = T, minfup = minfup
   )
-  eDE <- eEvents(
+  eDE <- eEventsDN(
     lambda = lambdaC * hr, eta = etaE, gamma = gammaE,
     R = R, S = S, T = T, minfup = minfup
   )
-  # Need expected events under control hazards for BernsteinLagakos and LF null variance
-  eDC0_list <- eEvents(
-    lambda = lambdaC, eta = etaC, gamma = gammaC,
-    R = R, S = S, T = T, minfup = minfup
-  )
-  eDE0_list <- eEvents(
+  # Need expected events under control hazards for BernsteinLagakos and LF null
+  # variance; the control arm uses the same inputs as eDC above.
+  eDC0_list <- eDC
+  eDE0_list <- eEventsDN(
     lambda = lambdaC, eta = etaE, gamma = gammaE,
     R = R, S = S, T = T, minfup = minfup
   )
@@ -93,11 +91,11 @@ LFPWE <- function(
     # This is used for LachinFoulkes only
     lambdaC0 <- (1 + hr * ratio) / (1 + hr0 * ratio) * lambdaC
     # Do computations
-    eDC0 <- eEvents(
+    eDC0 <- eEventsDN(
       lambda = lambdaC0, eta = etaC, gamma = gammaC,
       R = R, S = S, T = T, minfup = minfup
     )$d
-    eDE0 <- eEvents(
+    eDE0 <- eEventsDN(
       lambda = lambdaC0 * hr0, eta = etaE, gamma = gammaE,
       R = R, S = S, T = T, minfup = minfup
     )$d
@@ -207,13 +205,13 @@ LFPWE <- function(
     # For non-inferiority/super-superiority (hr0 != 1): use lambdaC * hr0
     if (hr0 == 1) {
       # Superiority: experimental rate = control rate
-      eDE0_bl_list <- eEvents(
+      eDE0_bl_list <- eEventsDN(
         lambda = lambdaC, eta = etaE, gamma = gammaE,
         R = R, S = S, T = T, minfup = minfup
       )
     } else {
       # Non-inferiority/super-superiority: experimental rate = control * hr0
-      eDE0_bl_list <- eEvents(
+      eDE0_bl_list <- eEventsDN(
         lambda = lambdaC * hr0, eta = etaE, gamma = gammaE,
         R = R, S = S, T = T, minfup = minfup
       )
@@ -414,11 +412,11 @@ KTZ <- function(
   }
 
   # Do computations
-  eDC <- eEvents(
+  eDC <- eEventsDN(
     lambda = lambdaC, eta = etaC, gamma = gammaC,
     R = R, S = S, T = T, minfup = minfup
   )
-  eDE <- eEvents(
+  eDE <- eEventsDN(
     lambda = lambdaC * hr, eta = etaE, gamma = gammaE,
     R = R, S = S, T = T, minfup = minfup
   )
@@ -427,11 +425,11 @@ KTZ <- function(
   if (simple && !is.null(n1Target)) {
     return(sum(eDC$d + eDE$d) - n1Target)
   }
-  eDC0 <- eEvents(
+  eDC0 <- eEventsDN(
     lambda = lambdaC0, eta = etaC, gamma = gammaC,
     R = R, S = S, T = T, minfup = minfup
   )
-  eDE0 <- eEvents(
+  eDE0 <- eEventsDN(
     lambda = lambdaC0 * hr0, eta = etaE, gamma = gammaE,
     R = R, S = S, T = T, minfup = minfup
   )
