@@ -52,7 +52,7 @@ testthat::test_that("test.testBinomial.numerics", {
     adj = 1, scale = "difference", delta = c(-0.1658, 0.2843608)
   ),
   c(1.959962, -1.959865),
-  info = "Error in testBinomial example 1 (M&N example 4)", tolerance = 0.01
+  info = "Error in testBinomial example 1 (M&N example 4)", tolerance = 0.0001
   )
   testthat::expect_equal(gsDesign::testBinomial(
     x1 = 10, x2 = 20, n1 = 10, n2 = 20,
