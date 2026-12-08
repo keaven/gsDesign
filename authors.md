@@ -11,7 +11,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/keaven/gsDesign/blob/master/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/keaven/gsDesign/blob/v4.0.0/DESCRIPTION)
 
 Anderson K (2026). *gsDesign: Group Sequential Design*. R package
 version 4.0.0, <https://keaven.github.io/gsDesign/>.
