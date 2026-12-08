@@ -41,6 +41,10 @@ testthat::test_dir("tests/testthat")
   `tests/testthat/helper-vdiffr.R`) for plot snapshots, and add
   `skip_on_cran()` to exhaustive or long-running tests when a faster test
   covers the same code on CRAN.
+- Each vignette with R code starts with the `cran-check` chunk, which skips
+  evaluation when `R CMD check` re-builds vignettes without `NOT_CRAN=true`.
+  Copy it into new vignettes. Run checks with `NOT_CRAN=true` to evaluate
+  vignette code.
 - Run `git diff --check` before staging or committing.
 - When changing `DESCRIPTION`, verify:
 

@@ -134,7 +134,9 @@
   and simulation functions are typically two to three times faster with
   identical results. Tests now use the testthat 3rd edition, drop duplicated
   tests, and run exhaustive calibration checks and plot snapshot rendering
-  only outside CRAN (@nanxstats, #386, #387).
+  only outside CRAN. Vignette code is not evaluated when `R CMD check`
+  re-builds vignettes on CRAN; the installed vignettes keep their full output
+  (@nanxstats, #386, #387).
 
 ## Bug fixes
 
