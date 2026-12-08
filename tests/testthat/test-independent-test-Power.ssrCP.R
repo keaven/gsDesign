@@ -62,7 +62,7 @@ testthat::test_that(
                  beta = 0.1, cpadj = c(0.8, 0.9), x = xa, z2 = z2Z)
     res1 <- Power.ssrCP(x = ssr, theta = 0.057302441, r = 18)
 
-    expect_equal(res1$Power, 0.90242, 1e-1)
+    expect_equal(res1$Power, 0.90242, tolerance = 1e-1)
 })
 
 
@@ -76,7 +76,7 @@ testthat::test_that(
                  beta = 0.2, cpadj = c(0.3, 0.8), x = x, z2 = z2Z)
     res2 <- Power.ssrCP(x = ssr, theta = 0.057302441, r = 18)
 
-    expect_equal(res2$Power, 0.9214, 1e-2)
+    expect_equal(res2$Power, 0.9214, tolerance = 1e-2)
 })
 
 
@@ -90,7 +90,7 @@ testthat::test_that(
                  beta = 0.2, cpadj = c(0.5, 0.6), x = x, z2 = z2Z)
     res3 <- Power.ssrCP(x = ssr, theta = 0.057302441, r = 18)
     
-    expect_equal(res3$Power, 0.901, 1e-2) 
+    expect_equal(res3$Power, 0.901, tolerance = 1e-2)
 })
 
 

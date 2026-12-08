@@ -1,5 +1,4 @@
 testthat::test_that("plot.ssrCP: plots are correctly rendered (R < 4.5.3)", {
-  local_edition(3)
   announce_snapshot_file("independent-test-plot.ssrCP/ssr-cp.svg")
   skip_unless_r("< 4.5.3")
 
@@ -24,7 +23,6 @@ testthat::test_that("plot.ssrCP: plots are correctly rendered (R < 4.5.3)", {
 # positioned too high), which changes text rendering and breaks vdiffr
 # snapshots. Keep two expectations, one for R < 4.5.3 and one for R >= 4.5.3.
 testthat::test_that("plot.ssrCP: plots are correctly rendered (R >= 4.5.3)", {
-  local_edition(3)
   announce_snapshot_file("independent-test-plot.ssrCP/ssr-cp-r453plus.svg")
   skip_unless_r(">= 4.5.3")
 

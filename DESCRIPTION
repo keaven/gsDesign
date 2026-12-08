@@ -49,3 +49,4 @@ Suggests:
 VignetteBuilder:
     knitr
 Config/roxygen2/version: 8.1.2
+Config/testthat/edition: 3

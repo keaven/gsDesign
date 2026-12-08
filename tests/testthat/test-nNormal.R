@@ -1,5 +1,3 @@
-testthat::context("Two-sample normal sample size and power tests")
-
 testthat::test_that("Testing nNormal input types", {
   testthat::expect_error(gsDesign::nNormal(alpha="abc"), info = "Checking for incorrect variable type")
   testthat::expect_error(gsDesign::nNormal(beta="abc"), info = "Checking for incorrect variable type")

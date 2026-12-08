@@ -1,5 +1,3 @@
-testthat::context("Survival endpoint sample size")
-
 testthat::test_that("Testing nSurv vs nSurvival and nEvents", {
   # consider a trial with 2 year maximum follow-up,
   # 6 month uniform enrollment

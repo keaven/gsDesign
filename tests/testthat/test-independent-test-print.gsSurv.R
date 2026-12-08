@@ -11,7 +11,6 @@ testthat::test_that("Test: checking hazard ratio hr0 = 1", {
     minfup = 0.5, ratio = 1, tol = .Machine$double.eps^0.25,
     usTime = NULL, lsTime = NULL
   )
-  local_edition(3) # use 3rd edition of testthat for this testcase
   expect_snapshot_output(x = print.gsSurv(x))
 })
 
@@ -25,7 +24,6 @@ testthat::test_that("Test: checking hazard ratio hr0 != 1", {
     minfup = 0.5, ratio = 1, tol = .Machine$double.eps^0.25,
     usTime = NULL, lsTime = NULL
   )
-  local_edition(3) # use 3rd edition of testthat for this testcase
   expect_snapshot_output(x = print.gsSurv(x))
 })
 
@@ -35,7 +33,6 @@ testthat::test_that("Test: checking test.type > 1", {
     k = 4, sfl = sfPower, sflpar = .5, lambdaC = log(2) / 6, hr = .5,
     eta = log(2) / 40, gamma = 1, T = 36, minfup = 12, test.type = 3
   )
-  local_edition(3) # use 3rd edition of testthat for this testcase
   expect_snapshot_output(x = print.gsSurv(x))
 })
 
@@ -45,7 +42,6 @@ testthat::test_that("Test: checking test.type = 1", {
     k = 4, sfl = sfPower, sflpar = .5, lambdaC = log(2) / 6, hr = .5,
     eta = log(2) / 40, gamma = 1, T = 36, minfup = 12, test.type = 1
   )
-  local_edition(3) # use 3rd edition of testthat for this testcase
   expect_snapshot_output(x = print.gsSurv(x))
 })
 
@@ -54,6 +50,5 @@ testthat::test_that("Test: checking ratio = 0.6", {
     k = 4, sfl = sfPower, sflpar = .5, lambdaC = log(2) / 6, hr = .5,
     eta = log(2) / 40, gamma = 1, T = 36, minfup = 12, test.type = 3, ratio = 0.6
   )
-  local_edition(3) # use 3rd edition of testthat for this testcase
   expect_snapshot_output(x = print.gsSurv(x))
 })

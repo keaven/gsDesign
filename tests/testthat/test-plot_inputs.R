@@ -1,5 +1,3 @@
-testthat::context("plot inputs")
-
 testthat::test_that("test.plot.gsDesign.plottype", {
   testthat::expect_error(gsDesign::plot.gsDesign(plottype = "abc"), info = "Checking for incorrect variable type")
   testthat::expect_error(gsDesign::plot.gsDesign(plottype = 0), info = "Checking for out-of-range variable value")

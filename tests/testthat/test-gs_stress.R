@@ -1,4 +1,3 @@
-testthat::context("gs stress")
 ### Utility functions for gsDesign stress tests
 
 "alpha.beta.range.util" <- function(alpha, beta, type, sf) {

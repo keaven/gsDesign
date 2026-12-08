@@ -1,5 +1,3 @@
-testthat::context("gs probability")
-
 testthat::test_that("test.gsProbability.a", {
   testthat::expect_error(gsDesign::gsProbability(a = "abc"), info = "Checking for incorrect variable type")
   testthat::expect_error(gsDesign::gsProbability(a = c(1, 2), k = 3), info = "Checking for incorrect variable length")

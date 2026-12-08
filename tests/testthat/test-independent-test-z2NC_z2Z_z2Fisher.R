@@ -69,6 +69,6 @@ testthat::test_that(
             xz <- z2Fisher(z1 = 1.25, x = x)
             val_xze <- validate_z2Fisher(x, z1)
             
-            expect_equal(xz[1], val_xze, 1e-6)
+            expect_equal(xz[1], val_xze, tolerance = 1e-6)
           }
 )

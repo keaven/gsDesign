@@ -15,7 +15,6 @@ testthat::test_that(desc = 'Test: checking entry set to "unif"', code = {
     lambda1 = .2, lambda2 = .1, eta = .1, Ts = 2, Tr = .5,
     sided = 1, alpha = .025, entry = "unif"
   )
-  local_edition(3) # use 3rd edition of testthat for this testcase
   expect_snapshot_output(x = print.nSurvival(ss))
 })
 
@@ -25,7 +24,6 @@ testthat::test_that(desc = 'Test: checking entry set to "expo"', code = {
     lambda1 = .2, lambda2 = .1, eta = .1, Ts = 2, Tr = .5,
     sided = 1, alpha = .025, entry = "expo", gamma = 1
   )
-  local_edition(3) # use 3rd edition of testthat for this testcase
   expect_snapshot_output(x = print.nSurvival(ss))
 })
 
@@ -36,7 +34,6 @@ testthat::test_that(desc = 'Test: checking entry - "expo", eta = 0 and ratio set
     lambda1 = .2, lambda2 = .1, eta = 0, Ts = 2, Tr = .5,
     sided = 1, alpha = .025, entry = "expo", gamma = 1, ratio = 1.25,
   )
-  local_edition(3) # use 3rd edition of testthat for this testcase
   expect_snapshot_output(x = print.nSurvival(ss))
 })
 
@@ -47,7 +44,6 @@ testthat::test_that(desc = 'Test: checking entry set to "expo",eta = 0,ratio != 
     lambda1 = .2, lambda2 = .1, eta = 0, Ts = 2, Tr = .5,
     sided = 1, alpha = .025, entry = "expo", gamma = 1, ratio = 0.8,
   )
-  local_edition(3) # use 3rd edition of testthat for this testcase
   expect_snapshot_output(x = print.nSurvival(ss))
 })
 
@@ -59,7 +55,6 @@ testthat::test_that(desc = "Test: checking type of sample size calculation:
     lambda1 = .2, lambda2 = .1, eta = 6.9, Ts = 2, Tr = .5,
     sided = 1, alpha = .025, entry = "unif", type = "rr", approx = TRUE
   )
-  local_edition(3) # use 3rd edition of testthat for this testcase
   expect_snapshot_output(x = print.nSurvival(ss))
 })
 
@@ -71,7 +66,6 @@ testthat::test_that(desc = "Test: checking type of sample size calculation:
     lambda1 = .2, lambda2 = .1, eta = 0, Ts = 2, Tr = .5,
     sided = 1, alpha = .025, entry = "unif", type = "rd", approx = TRUE
   )
-  local_edition(3) # use 3rd edition of testthat for this testcase
   expect_snapshot_output(x = print.nSurvival(ss))
 })
 
@@ -83,6 +77,5 @@ testthat::test_that(desc = "Test: checking type of sample size calculation:
     lambda1 = .2, lambda2 = .1, eta = 0, Ts = 2, Tr = .5,
     sided = 1, alpha = .025, entry = "unif", type = "rd", approx = FALSE
   )
-  local_edition(3) # use 3rd edition of testthat for this testcase
   expect_snapshot_output(x = print.nSurvival(ss))
 })

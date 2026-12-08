@@ -15,7 +15,6 @@ testthat::test_that("Test: checking for Censoring Rates", {
     ratio = 1, alpha = 0.025, beta = 0.1, sided = 1,
     tol = .Machine$double.eps^0.25
   )
-  local_edition(3) # use 3rd edition of testthat for this test case
   expect_snapshot_output(x = print.nSurv(x))
 })
 
@@ -26,7 +25,6 @@ testthat::test_that("Test: checking for Control Censoring Rates", {
     T = NULL, minfup = 0.2, ratio = 1, alpha = 0.025,
     beta = 0.1, sided = 1, tol = .Machine$double.eps^0.25
   )
-  local_edition(3) # use 3rd edition of testthat for this test case
   expect_snapshot_output(x = print.nSurv(x))
 })
 
@@ -38,6 +36,5 @@ testthat::test_that("Test: checking for ratio != 1", {
     minfup = 0.2, ratio = 0.8, alpha = 0.025, beta = 0.1,
     sided = 1, tol = .Machine$double.eps^0.25
   )
-  local_edition(3) # use 3rd edition of testthat for this test case
   expect_snapshot_output(x = print.nSurv(x))
 })

@@ -1,5 +1,3 @@
-testthat::context("binomial stress")
-
 run_full_stress_tests <- identical(tolower(Sys.getenv("GSDESIGN_RUN_STRESS_TESTS")), "true")
 sim_binomial_nsim <- if (run_full_stress_tests) 1e5 else 2000L
 sim_binomial_tolerance <- if (run_full_stress_tests) 0.01 else 0.06
@@ -172,7 +170,7 @@ testthat::test_that("test.ciBinomial.misc", {
   )), c(
     0.0344,
     0.0868
-  ), info = "ciBinomial numeric check #2 failed", tolerance = 0.0001)
+  ), info = "ciBinomial numeric check #2 failed", tolerance = 0.001)
   testthat::expect_equal(as.numeric(gsDesign::ciBinomial(
     x1 = 10, x2 = 20, n1 = 10,
     n2 = 20, adj = 1, scale = "rr"

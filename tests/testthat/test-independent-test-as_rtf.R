@@ -23,7 +23,6 @@ test_that("Snapshot test for gsSurv gsBoundSummary as_rtf", {
   tbl <- gsBoundSummary(xgs, timename = "Year", tdigits = 1)
   as_rtf(tbl, file = path)
 
-  local_edition(3)
   expect_snapshot_file(path, "gsBoundSummary-gsSurv.rtf")
 })
 
@@ -39,7 +38,6 @@ test_that("Snapshot test for gsDesign gsBoundSummary as_rtf", {
   )
   as_rtf(tbl, file = path)
 
-  local_edition(3)
   expect_snapshot_file(path, "gsBoundSummary-gsDesign.rtf")
 })
 
@@ -54,7 +52,6 @@ test_that("Snapshot test for gsDesign gsBoundSummary as_rtf with custom footnote
   )
   as_rtf(tbl, file = path, footnote_specify = "Z", footnote_text = "Z-Score")
 
-  local_edition(3)
   expect_snapshot_file(path, "gsBoundSummary-footnote.rtf")
 })
 
@@ -66,7 +63,6 @@ test_that("Snapshot test for gsBinomialExact as_table as_rtf", {
   tbl <- as_table(zz)
   as_rtf(tbl, file = path, title = "Power/type I error and expected sample size for a group sequential design")
 
-  local_edition(3)
   expect_snapshot_file(path, "gsBinomialExact.rtf")
 })
 
@@ -86,6 +82,5 @@ test_that("Snapshot test for binomialSPRT gsBinomialExact safety design with cus
   tbl <- as_table(safety_power)
   as_rtf(tbl, file = path, theta_label = "Underlying\nAE Rate", prob_decimals = 3, bound_label = c("Low Rate", "High Rate"))
 
-  local_edition(3)
   expect_snapshot_file(path, "gsBinomialExact-safety.rtf")
 })

@@ -1,5 +1,3 @@
-testthat::context("sf inputs")
-
 testthat::test_that("test.sfTDist.param", {
   testthat::expect_error(gsDesign::sfTDist(param = rep(1, 4)), info = "Checking for incorrect variable length")
   testthat::expect_error(gsDesign::sfTDist(param = c(1, 0, 1)), info = "Checking for out-of-range variable value")

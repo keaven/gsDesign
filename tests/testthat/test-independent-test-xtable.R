@@ -8,8 +8,8 @@ test_that("xtable summaries align with gsDesign bounds", {
     sfl = sfLDOF
   )
 
-  xtab <- expect_warning(
-    xtable(design, caption = "Test gsDesign Table", Nname = "N"),
+  expect_warning(
+    xtab <- xtable(design, caption = "Test gsDesign Table", Nname = "N"),
     "Deprecated"
   )
 

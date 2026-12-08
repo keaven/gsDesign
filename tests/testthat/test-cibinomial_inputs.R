@@ -1,5 +1,3 @@
-testthat::context("ci binomial inputs")
-
 testthat::test_that("test.ciBinomial.adj", {
   testthat::expect_error(gsDesign::ciBinomial(
     adj = "abc", x1 = 2, x2 = 2, n1 = 2,

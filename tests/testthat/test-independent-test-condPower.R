@@ -21,7 +21,7 @@ testthat::test_that(
     ## The tolerance is high (=1e-3)
     ## because such differences are expected from the different software
     ## where # East Sample Size computation uses rounded sample sizes
-    expect_equal(a_res, 0.308644, 1e-03)
+    expect_equal(a_res, 0.308644, tolerance = 1e-03)
 })
 
 
@@ -38,5 +38,5 @@ testthat::test_that(
     ## because such differences are expected from the different software
     ## where # East Sample Size computation uses rounded sample sizes
     
-    expect_equal(a_res, 0.308644, 1e-03)
+    expect_equal(a_res, 0.308644, tolerance = 1e-03)
 })
