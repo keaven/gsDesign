@@ -39,7 +39,7 @@ test_that("plotgsCP: plots are correctly rendered, test.type = 1", {
     delta1 = 0.3, sfu = sfLDOF
   )
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "plotgsCP test type 1",
     plotgsCP(x = x)
   )
@@ -51,7 +51,7 @@ test_that("plotgsCP: plots are correctly rendered, test.type = 2", {
     delta1 = 0.3, sfu = sfLDOF
   )
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "plotgsCP test type 2",
     plotgsCP(x = x)
   )

@@ -17,7 +17,7 @@ testthat::test_that("plot.ssrCP: plots are correctly rendered (R < 4.5.3)", {
     )
   }
 
-  vdiffr::expect_doppelganger("ssr CP", plot_ssr_cp(ssr_cp_des))
+  expect_plot_snapshot("ssr CP", plot_ssr_cp(ssr_cp_des))
 })
 
 # R 4.5.3 fixes plotmath subscript placement (tall subscripts were previously
@@ -42,5 +42,5 @@ testthat::test_that("plot.ssrCP: plots are correctly rendered (R >= 4.5.3)", {
     )
   }
 
-  vdiffr::expect_doppelganger("ssr CP R453plus", plot_ssr_cp(ssr_cp_des))
+  expect_plot_snapshot("ssr CP R453plus", plot_ssr_cp(ssr_cp_des))
 })

@@ -1,7 +1,7 @@
 test_that("plot.gsDesign: plots are correctly rendered for plottype 1 and base set to TRUE", {
   x <- gsDesign(k = 5, test.type = 2, n.fix = 100)
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "plottype 1 base TRUE",
     capture.output(plot.gsDesign(x, plottype = 1, base = TRUE))
   )
@@ -10,7 +10,7 @@ test_that("plot.gsDesign: plots are correctly rendered for plottype 1 and base s
 test_that("plot.gsDesign: plots are correctly rendered for plottype 1 and base set to FALSE", {
   x <- gsDesign(k = 5, test.type = 2, n.fix = 100)
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "plottype 1 base FALSE",
     plot.gsDesign(x, plottype = 1, base = FALSE)
   )
@@ -19,7 +19,7 @@ test_that("plot.gsDesign: plots are correctly rendered for plottype 1 and base s
 test_that("plot.gsDesign: plots are correctly rendered for plottype = power and base set to FALSE", {
   x <- gsDesign(k = 5, test.type = 2, n.fix = 100)
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "plottype power base FALSE",
     plot.gsDesign(x, plottype = "power", base = FALSE)
   )
@@ -28,7 +28,7 @@ test_that("plot.gsDesign: plots are correctly rendered for plottype = power and 
 test_that("plot.gsDesign: plots are correctly rendered for plottype 2 and base set to TRUE", {
   x <- gsDesign(k = 5, test.type = 2, n.fix = 100)
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "plottype 2 base TRUE",
     capture.output(plot.gsDesign(x, plottype = 2, base = TRUE))
   )
@@ -47,7 +47,7 @@ test_that("plot.gsDesign: plots are correctly rendered for plottype 3 and base s
 
   x <- gsDesign(k = 5, test.type = 2, n.fix = 100)
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "plottype 3 base TRUE",
     capture.output(plot.gsDesign(x, plottype = 3, base = TRUE))
   )
@@ -60,7 +60,7 @@ test_that("plot.gsDesign: plots are correctly rendered for plottype 3 and base s
 
   x <- gsDesign(k = 5, test.type = 2, n.fix = 100)
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "plottype 3 base TRUE R453plus",
     capture.output(plot.gsDesign(x, plottype = 3, base = TRUE))
   )
@@ -69,7 +69,7 @@ test_that("plot.gsDesign: plots are correctly rendered for plottype 3 and base s
 test_that("plot.gsDesign: graphs are correctly rendered for plottype 4 and base set to FALSE", {
   x <- gsDesign(k = 5, test.type = 2, n.fix = 100)
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "plottype 4 base FALSE",
     plot.gsDesign(x, plottype = 4, base = FALSE)
   )
@@ -82,7 +82,7 @@ test_that("plot.gsDesign: plots are correctly rendered for plottype 4 and base s
 
   x <- gsDesign(k = 5, test.type = 2, n.fix = 100)
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "plottype 4 base TRUE",
     capture.output(plot.gsDesign(x, plottype = 4, base = TRUE))
   )
@@ -95,7 +95,7 @@ test_that("plot.gsDesign: plots are correctly rendered for plottype 4 and base s
 
   x <- gsDesign(k = 5, test.type = 2, n.fix = 100)
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "plottype 4 base TRUE R453plus",
     capture.output(plot.gsDesign(x, plottype = 4, base = TRUE))
   )
@@ -104,7 +104,7 @@ test_that("plot.gsDesign: plots are correctly rendered for plottype 4 and base s
 test_that("plot.gsDesign: plots are correctly rendered for plottype 5 and base set to TRUE", {
   x <- gsDesign(k = 5, test.type = 2, n.fix = 100)
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "plottype 5 base TRUE",
     capture.output(plot.gsDesign(x, plottype = 5, base = TRUE))
   )
@@ -113,7 +113,7 @@ test_that("plot.gsDesign: plots are correctly rendered for plottype 5 and base s
 test_that("plot.gsDesign: plots are correctly rendered for plottype 6 and base set to FALSE", {
   x <- gsDesign(k = 5, test.type = 2, n.fix = 100)
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "plottype 6 base FALSE",
     plot.gsDesign(x, plottype = 6, base = FALSE)
   )
@@ -122,7 +122,7 @@ test_that("plot.gsDesign: plots are correctly rendered for plottype 6 and base s
 test_that("plot.gsDesign: plots are correctly rendered for plottype 6 and base set to TRUE", {
   x <- gsDesign(k = 5, test.type = 2, n.fix = 100)
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "plottype 6 base TRUE",
     capture.output(plot.gsDesign(x, plottype = 6, base = TRUE))
   )
@@ -131,7 +131,7 @@ test_that("plot.gsDesign: plots are correctly rendered for plottype 6 and base s
 test_that("plot.gsDesign: plots are correctly rendered for plottype 7 and base set to TRUE", {
   x <- gsDesign(k = 5, test.type = 2, n.fix = 100)
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "plottype 7 base TRUE",
     capture.output(plot.gsDesign(x, plottype = 7, base = TRUE))
   )
@@ -144,7 +144,7 @@ test_that("plot.gsDesign: plots are correctly rendered for gsSurv objects and ba
     gamma = 1, T = 36, minfup = 12
   )
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "gsSurv base TRUE",
     capture.output(plot.gsDesign(z, plottype = 2, base = TRUE))
   )
@@ -157,7 +157,7 @@ test_that("plot.gsDesign: plots are correctly rendered for gSurv objects and bas
     gamma = 1, T = 36, minfup = 12
   )
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "gsSurv base FALSE",
     plot.gsDesign(z, plottype = 2, base = FALSE)
   )
@@ -166,7 +166,7 @@ test_that("plot.gsDesign: plots are correctly rendered for gSurv objects and bas
 test_that("plot.gsDesign: plots are correctly rendered for test.type 1 and plottype 2", {
   y <- gsDesign(k = 5, test.type = 1, n.fix = 1)
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "test type 1 plottype 2",
     capture.output(plot.gsDesign(y, plottype = 2, base = TRUE))
   )

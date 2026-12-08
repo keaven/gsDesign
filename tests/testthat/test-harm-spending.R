@@ -224,6 +224,8 @@ test_that("interim harm results do not depend on final harm monitoring", {
 })
 
 test_that("survival harm tables do not depend on final harm monitoring", {
+  # Survival replay of #366; the gsDesign() regression above covers it on CRAN.
+  skip_on_cran()
   for (harm_spending in list(sfLDPocock, sfHSD)) {
     arguments <- list(
       k = 5, test.type = 8, alpha = .02, beta = .32, astar = .1,

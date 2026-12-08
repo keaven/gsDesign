@@ -48,5 +48,5 @@ test_that(
 )
 
 test_that("plotBval: plots are correctly rendered", {
-  vdiffr::expect_doppelganger("plotBval", plotBval(x))
+  expect_plot_snapshot("plotBval", plotBval(x))
 })

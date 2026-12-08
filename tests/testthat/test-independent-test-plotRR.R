@@ -45,5 +45,5 @@ test_that(
 )
 
 test_that("plotRR: plots are correctly rendered", {
-  vdiffr::expect_doppelganger("plotRR", plotRR(x))
+  expect_plot_snapshot("plotRR", plotRR(x))
 })

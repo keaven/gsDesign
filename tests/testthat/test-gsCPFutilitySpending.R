@@ -189,6 +189,8 @@ test_that("piecewise linear spending remains valid while matching three targets"
 })
 
 test_that("all two-parameter families attain explicit CP targets", {
+  # Exhaustive over families; the logistic joint fit above covers CRAN.
+  skip_on_cran()
   n_fixed <- nBinomial(.15, .10, alpha = .025, beta = .1, ratio = 1)
   x <- gsDesign(
     k = 3, test.type = 4, timing = c(.4, .75), sfu = sfLDOF,
@@ -215,6 +217,8 @@ test_that("all two-parameter families attain explicit CP targets", {
 })
 
 test_that("piecewise linear spending attains equal and varying explicit targets", {
+  # Distant starts for two target sets; the three-target fit above covers CRAN.
+  skip_on_cran()
   times <- c(.3, .5, .7)
   n_fixed <- nNormal(delta1 = .5, sd = 1.1, alpha = .025, beta = .1, ratio = 1)
   x <- gsDesign(k = 4, test.type = 4, timing = times, sfu = sfLDOF,
