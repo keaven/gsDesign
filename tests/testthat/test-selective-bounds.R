@@ -1,5 +1,3 @@
-testthat::context("testUpper/testLower/testHarm selective bound testing")
-
 EXTREMEZ <- Inf
 
 # ---- Validation tests ----
@@ -519,8 +517,8 @@ testthat::test_that("xtable.gsDesign shows NA for skipped looks from spending fu
     sfu = sfGapped,
     sfupar = list(sf = sfHSD, trange = c(0.25, 0.75), param = -4)
   )
-  xtab <- testthat::expect_warning(
-    xtable(x, caption = "Selective bound xtable", Nname = "N"),
+  testthat::expect_warning(
+    xtab <- xtable(x, caption = "Selective bound xtable", Nname = "N"),
     "Deprecated"
   )
   tab_df <- as.data.frame(xtab)

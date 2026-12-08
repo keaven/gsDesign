@@ -1,5 +1,3 @@
-testthat::context("gs inputs")
-
 testthat::test_that("test.gsDesign.alpha", {
   testthat::expect_error(gsDesign::gsDesign(alpha = "abc", test.type = 1), info = "Checking for incorrect variable type")
   testthat::expect_error(gsDesign::gsDesign(alpha = 0, test.type = 1), info = "Checking for out-of-range variable value")

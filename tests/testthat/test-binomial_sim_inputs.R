@@ -1,5 +1,3 @@
-testthat::context("binomial sim inputs")
-
 testthat::test_that("test.simBinomial.adj", {
   testthat::expect_error(gsDesign::simBinomial(
     adj = "abc", p1 = 0.1, p2 = 0.2,

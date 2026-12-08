@@ -25,19 +25,42 @@ checkLengths <- function(..., allowSingle = FALSE) {
 #' @export
 # checkRange function [sinew] ----
 checkRange <- function(x, interval = 0:1, inclusion = c(TRUE, TRUE), varname = deparse(substitute(x)), tol = 0) {
-  # check inputs
-  checkVector(interval, "numeric")
+  # check inputs; plain vectors always pass these checks, so only classed or
+  # dimensioned inputs need the full validator
+  if (is.object(interval) || !is.null(dim(interval)) || !is.numeric(interval)) {
+    checkVector(interval, "numeric")
+  }
   if (length(interval) != 2) {
     stop("Interval input must contain two elements")
   }
 
-  interval <- sort(interval)
-  checkVector(inclusion, "logical")
+  # Validators run inside numerical search loops, so avoid sort() and
+  # ifelse() for these two-element inputs while keeping their NA semantics.
+  if (anyNA(interval)) {
+    interval <- sort(interval)
+  } else if (interval[1] > interval[2]) {
+    interval <- interval[2:1]
+  }
+  if (is.object(inclusion) || !is.null(dim(inclusion)) || !is.logical(inclusion)) {
+    checkVector(inclusion, "logical")
+  }
   inclusion <- if (length(inclusion) == 1) rep(inclusion, 2) else inclusion[1:2]
 
   xrange <- range(x)
-  left <- ifelse(inclusion[1], xrange[1] >= interval[1] - tol, xrange[1] > interval[1] - tol)
-  right <- ifelse(inclusion[2], xrange[2] <= interval[2] + tol, xrange[2] < interval[2] + tol)
+  left <- if (is.na(inclusion[1])) {
+    NA
+  } else if (inclusion[1]) {
+    xrange[1] >= interval[1] - tol
+  } else {
+    xrange[1] > interval[1] - tol
+  }
+  right <- if (is.na(inclusion[2])) {
+    NA
+  } else if (inclusion[2]) {
+    xrange[2] <= interval[2] + tol
+  } else {
+    xrange[2] < interval[2] + tol
+  }
 
   if (!(left && right)) {
     stop(paste(varname, " not on interval ", if (inclusion[1]) "[" else "(", interval[1], ", ",
@@ -166,7 +189,7 @@ checkScalar <- function(x, isType = "numeric", ...) {
     bad <- (!isInteger(x) || length(x) > 1)
   }
   else {
-    bad <- (!methods::is(c(x), isType) || length(x) > 1)
+    bad <- (!gsIsType(x, isType) || length(x) > 1)
   }
   if (bad) {
     # create error message
@@ -176,7 +199,7 @@ checkScalar <- function(x, isType = "numeric", ...) {
   }
 
   # check if input is on specified interval
-  if (length(list(...)) > 0) {
+  if (...length() > 0) {
     checkRange(x, ..., varname = deparse(substitute(x)))
   }
 
@@ -190,7 +213,9 @@ checkScalar <- function(x, isType = "numeric", ...) {
 # checkVector function [sinew] ----
 checkVector <- function(x, isType = "numeric", ..., length = NULL) {
   # check inputs
-  checkScalar(isType, "character")
+  if (!is.character(isType) || length(isType) != 1 || is.object(isType)) {
+    checkScalar(isType, "character")
+  }
   if (!is.null(length)) {
     checkScalar(length, "integer")
   }
@@ -204,7 +229,7 @@ checkVector <- function(x, isType = "numeric", ..., length = NULL) {
     !isVectorAtomic(x) || !isInteger(x)
   }
   else {
-    !isVectorAtomic(x) || !methods::is(c(x), isType) # wrap "x" in c() to strip dimension(s)
+    !isVectorAtomic(x) || !gsIsType(x, isType)
   }
   if (bad) {
     # create error message
@@ -218,11 +243,25 @@ checkVector <- function(x, isType = "numeric", ..., length = NULL) {
   }
 
   # check if input is on specified interval
-  if (length(list(...)) > 0) {
+  if (...length() > 0) {
     checkRange(x, ..., varname = deparse(substitute(x)))
   }
 
   invisible(NULL)
+}
+
+# Equivalent to methods::is(c(x), isType). Unclassed base vectors use the
+# matching base predicate because S4 dispatch dominates validation cost in
+# numerical search loops; classed objects still use methods::is().
+gsIsType <- function(x, isType) {
+  if (!is.object(x)) {
+    switch(isType,
+      numeric = return(is.numeric(x)),
+      character = return(is.character(x)),
+      logical = return(is.logical(x))
+    )
+  }
+  methods::is(c(x), isType)
 }
 
 # isInteger roxy [sinew] ----
@@ -312,7 +351,7 @@ checkMatrix <- function(x, isType = "numeric", ..., nrows = NULL, ncols = NULL) 
     !isMatrixAtomic(x) || !isInteger(x)
   }
   else {
-    !isMatrixAtomic(x) || !methods::is(c(x), isType) # wrap "x" in c() to strip dimension(s)
+    !isMatrixAtomic(x) || !gsIsType(x, isType)
   }
   if (bad) {
     # create error message
@@ -329,7 +368,7 @@ checkMatrix <- function(x, isType = "numeric", ..., nrows = NULL, ncols = NULL) 
   }
 
   # check if input is on specified interval
-  if (length(list(...)) > 0) {
+  if (...length() > 0) {
     checkRange(x, ..., varname = deparse(substitute(x)))
   }
 

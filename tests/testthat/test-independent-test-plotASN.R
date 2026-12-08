@@ -64,9 +64,9 @@ test_that( desc = "check expected sample sizes", code = {
 )
 
 test_that("plotASN: plots for gSurv objects are correctly rendered", {
-  vdiffr::expect_doppelganger("plotASN gSurv", plotASN(x))
+  expect_plot_snapshot("plotASN gSurv", plotASN(x))
 })
 
 test_that("plotASN: plots for gsDesign objects are correctly rendered", {
-  vdiffr::expect_doppelganger("plotASN gsDesign", plotASN(xx))
+  expect_plot_snapshot("plotASN gsDesign", plotASN(xx))
 })

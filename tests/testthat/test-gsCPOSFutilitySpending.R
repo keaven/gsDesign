@@ -43,6 +43,8 @@ test_that("multiple conditional assurance targets fit in analysis order", {
 })
 
 test_that("piecewise linear conditional assurance supports three targets", {
+  # The shared piecewise linear solver is covered on CRAN by the CP tests.
+  skip_on_cran()
   times <- c(.3, .5, .7)
   x <- gsDesign(k = 4, test.type = 4, timing = times, sfl = sfLinear,
                 sflpar = c(times, .05, .25, .65))

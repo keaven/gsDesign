@@ -1,5 +1,3 @@
-testthat::context("binomial inputs")
-
 testthat::test_that("test.testBinomial.x2", {
   testthat::expect_error(gsDesign::testBinomial(x2 = "abc", x1 = 2, n1 = 2, n2 = 2),
     info = "Checking for incorrect variable type"

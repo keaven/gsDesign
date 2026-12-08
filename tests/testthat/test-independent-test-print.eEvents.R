@@ -14,6 +14,5 @@ testthat::test_that("Test: checking for control group ", {
     lambda = matrix(c(lamC, lamC * 2 / 3), ncol = 6), eta = 0,
     gamma = matrix(.5, ncol = 6), R = 2, T = 4
   )
-  local_edition(3) # use 3rd edition of testthat for this testcase
   expect_snapshot_output(x = print.eEvents(x))
 })

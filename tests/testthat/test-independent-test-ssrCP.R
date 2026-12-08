@@ -19,8 +19,8 @@ testthat::test_that(
     
     e_res <- validate_ssrCP(x,z1)
     
-    expect_equal(a_res$dat$n2, e_res[[1]], 1e-6)
-    expect_equal(a_res$dat$CP, e_res[[2]], 1e-6)
+    expect_equal(a_res$dat$n2, e_res[[1]], tolerance = 1e-6)
+    expect_equal(a_res$dat$CP, e_res[[2]], tolerance = 1e-6)
 })
 
 
@@ -103,6 +103,6 @@ testthat::test_that(
     
     e_res <- validate_ssrCP(x,z1)
     
-    expect_equal(a_res$dat$n2, e_res[[1]], 1e-6)
-    expect_equal(a_res$dat$CP, e_res[[2]], 1e-6)
+    expect_equal(a_res$dat$n2, e_res[[1]], tolerance = 1e-6)
+    expect_equal(a_res$dat$CP, e_res[[2]], tolerance = 1e-6)
 })

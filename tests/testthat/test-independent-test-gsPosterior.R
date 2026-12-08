@@ -7,7 +7,6 @@ testthat::test_that(
   desc = "Test: checking lengths of inputs for prior variable.",
   code = {
     x <- gsDesign(k = 4, test.type = 1, n.fix = 800)
-    local_edition(3)
     expect_error(gsPosterior(x, i = 2, zi = NULL,
       prior = list(
         z = seq(0, 0.5, 0.01), density = seq(0, 1, 0.01),
@@ -20,7 +19,6 @@ testthat::test_that(
 
 testthat::test_that(desc = "Test: checking prior$density out of range.", code = {
   x <- gsDesign(k = 4, test.type = 1, n.fix = 800)
-  local_edition(3)
   expect_error(gsPosterior(x, i = 2, zi = NULL,
     prior = list(
       z = seq(0, 1, 0.01), density = seq(-0.1, 0.9, 0.01),
@@ -34,7 +32,6 @@ testthat::test_that(
   desc = "Test: checking prior$gridwgts out of range.",
   code = {
     x <- gsDesign(k = 4, test.type = 1, n.fix = 800)
-    local_edition(3)
     expect_error(gsPosterior(x, i = 2, zi = NULL,
       prior = list(
         z = seq(0, 1, 0.01), density = seq(0, 1, 0.01),
@@ -48,7 +45,6 @@ testthat::test_that(
 
 testthat::test_that(desc = "Test: checking variable i data types.", code = {
   x <- gsDesign(k = 4, test.type = 1, n.fix = 800)
-  local_edition(3)
   expect_error(gsPosterior(x, i = 0.2, zi = NULL, prior = normalGrid(), r = 18))
 })
 
@@ -56,7 +52,6 @@ testthat::test_that(desc = "Test: checking variable i data types.", code = {
 
 testthat::test_that(desc = "Test: checking out of range i.", code = {
   x <- gsDesign(k = 2, test.type = 1, n.fix = 800)
-  local_edition(3)
   expect_error(gsPosterior(x,
     i = 3, zi = NULL,
     prior = normalGrid(r = 2, bounds = c(0, 0), mu = 0, sigma = 1), r = 18
@@ -66,7 +61,6 @@ testthat::test_that(desc = "Test: checking out of range i.", code = {
 
 testthat::test_that(desc = "Test: checking checking x class object.", code = {
   x <- seq(1, 2, 0.5)
-  local_edition(3)
   expect_error(gsPosterior(x, i = 2, zi = NULL, prior = normalGrid(), r = 18))
 })
 
@@ -74,7 +68,6 @@ testthat::test_that(desc = "Test: checking checking x class object.", code = {
 
 testthat::test_that(desc = "Test: checking length zi .", code = {
   x <- gsDesign(k = 4, test.type = 1, n.fix = 800)
-  local_edition(3)
   expect_error(gsPosterior(x, i = 2, zi = rep(1, 3), prior = normalGrid(), r = 18))
 })
 
@@ -82,7 +75,6 @@ testthat::test_that(desc = "Test: checking length zi .", code = {
 
 testthat::test_that(desc = "Test: checking z parameter value", code = {
   x <- gsDesign(k = 4, test.type = 1, n.fix = 800)
-  local_edition(3)
   expect_error(gsPosterior(x, i = 2, zi = c(0.5, 0.2),
     prior = normalGrid(), r = 18
   ))
@@ -92,7 +84,6 @@ testthat::test_that(desc = "Test: checking z parameter value", code = {
 
 testthat::test_that(desc = "Test: checking z variable types.", code = {
   x <- gsDesign(k = 4, test.type = 1, n.fix = 800)
-  local_edition(3)
   expect_error(gsPosterior(x, i = 2, zi = c(0.5, "a"), prior = normalGrid(), r = 18))
 })
 
@@ -121,7 +112,6 @@ testthat::test_that(
 
     z <- gsPosterior(x = x, i = 1, zi = 0.5, prior = pr, r = 18)
     expected_res <- validate_gsPosterior(x, theta, pr$density, pr$gridwgts, pr$wgts, i, zi)
-    local_edition(3)
     expect_equal(z$density, c(expected_res))
   }
 )

@@ -8,7 +8,7 @@ testthat::test_that("plot.binomialSPRT: plots are correctly rendered", {
     maxn = 35
   )
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "binomial SPRT",
     plot.binomialSPRT(plotBSPRT)
   )
@@ -24,7 +24,7 @@ testthat::test_that("plot.binomialSPRT: plots are correctly rendered, plottype =
     maxn = 35
   )
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "binomial SPRT plottype 1",
     plot.binomialSPRT(plotBSPRT, plottype = 1)
   )

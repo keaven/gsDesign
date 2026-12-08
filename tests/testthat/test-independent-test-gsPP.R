@@ -16,7 +16,6 @@ testthat::test_that(desc = "Test: checking output validation,
   PP <- gsPP(x = x, wgts = c(0.4, 0.5, 0.2), i = 2, theta = c(0.00, 0.05, 0.10), 
              r = 18, zi = 1, total = TRUE)
   expected_PP <- validate_gsPP(x, i, zi , theta , wgts , r , total = total)
-  local_edition(3)
   expect_equal(PP,expected_PP)
 })
 
@@ -37,7 +36,6 @@ testthat::test_that(desc = "Test: checking output validation,
   PP1 <- gsPP(x = x, wgts = c(0.4, 0.5), i = 2,
              theta = c(0.00, 0.5), r = 18, zi = 0, total = TRUE)
   expected_PP1 <- validate_gsPP(x, i, zi , theta , wgts , r , total = total)
-  local_edition(3)
   expect_equal(PP1 , expected_PP1)
 })
 
@@ -46,7 +44,6 @@ testthat::test_that(desc = "Test: checking output validation,
 testthat::test_that(desc = "Test: checking out of range i", 
                     code = {
   x <- gsDesign(k = 3, test.type = 1, n.fix = 800)
-  local_edition(3)
   expect_error(gsPP(x = x, wgts = c(0.5, 0.5), i = 4, theta = c(0, 3),
                     r = 18, zi = 0, total = TRUE))
 })
@@ -55,7 +52,6 @@ testthat::test_that(desc = "Test: checking out of range i",
 testthat::test_that(desc = "Test: zi is not a scalar", 
                     code = {
   x <- gsDesign(k = 3, test.type = 1, n.fix = 800)
-  local_edition(3)
   expect_error(gsPP(x = x, wgts = c(0.5, 0.5), i = 1, theta = c(0, 3),
                     r = 18, zi = c(2, 3), total = TRUE))
 })
@@ -64,7 +60,6 @@ testthat::test_that(desc = "Test: zi is not a scalar",
 testthat::test_that(desc = "Test: checking out of range zi", 
                     code = {
   x <- gsDesign(k = 3, test.type = 1, n.fix = 800)
-  local_edition(3)
   expect_error(gsPP(x = x, wgts = c(0.5, 0.5), i = 1, theta = c(0, 3),
                     r = 18, zi = Inf, total = TRUE))
 })
@@ -73,7 +68,6 @@ testthat::test_that(desc = "Test: checking out of range zi",
 
 testthat::test_that(desc = "Test: checking out of range zi", code = {
   x <- gsDesign(k = 3, test.type = 1, n.fix = 800)
-  local_edition(3)
   expect_error(gsPP(x = x, wgts = c(-1, 1), i = 1, theta = c(0, 3),
                     r = 18, zi = 1, total = TRUE))
 })
@@ -82,7 +76,6 @@ testthat::test_that(desc = "Test: checking out of range zi", code = {
 
 testthat::test_that(desc = "Test: checking input length", code = {
   x <- gsDesign(k = 3, test.type = 1, n.fix = 800)
-  local_edition(3)
   expect_error(gsPP(x = x, wgts = c(0.5, 0.5), i = 1, theta = c(0, 1.5, 3),
                     r = 18, zi = 1, total = TRUE))
 })
@@ -91,7 +84,6 @@ testthat::test_that(desc = "Test: checking input length", code = {
 
 testthat::test_that(desc = "Test: checking out of range i", code = {
   x <- gsDesign(k = 3, test.type = 1, n.fix = 800)
-  local_edition(3)
   expect_error(gsPP(x = x, wgts = c(0.5, 0.5), i = 4, theta = c(0, 3),
                     r = 18, zi = 1, total = TRUE))
 })
@@ -101,7 +93,6 @@ testthat::test_that(desc = "Test: checking out of range i", code = {
 testthat::test_that(desc = "Test: checking out of range R", 
                     code = {
   x <- gsDesign(k = 3, test.type = 1, n.fix = 800)
-  local_edition(3)
   expect_error(gsPP(x = x, wgts = c(0.5, 0.5), i = 2, theta = c(0, 3),
                     r = 81, zi = 1, total = TRUE))
 })
@@ -110,7 +101,6 @@ testthat::test_that(desc = "Test: checking out of range R",
 
 testthat::test_that(desc = "Test: class object gsProbability or gsDesign", code = {
   x <- seq(1, 2, 0.5)
-  local_edition(3)
   expect_error(gsPP(x,wgts = c(0.4, 0.5, 0.2), i = 2,
                     theta = c(0.00, 0.05, 0.10), r = 18, zi = 1, total = TRUE))
 })
@@ -130,7 +120,6 @@ testthat::test_that(desc = "Test: checking output Validation", code = {
              theta = c(0.00, 0.05, 0.10), r = 18, zi = 1, total = FALSE)
 
   expected_PP <- validate_gsPP(x, i, zi , theta , wgts , r , total = total)
-  local_edition(3)
   expect_equal(PP[1],expected_PP[1])
   expect_equal(PP[2],expected_PP[2])
 })

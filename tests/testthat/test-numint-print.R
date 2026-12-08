@@ -9,7 +9,6 @@ numint_print_output <- function(x) {
 }
 
 testthat::test_that("printing designs with zero spending analyses is stable", {
-  testthat::local_edition(3)
   x <- gsDesign(k = 4, test.type = 1, sfu = sfTruncated, sfupar = list(sf = sfHSD, param = -4, trange = c(0.4, 1)))
   testthat::expect_snapshot(print(x), transform = numint_print_output)
   testthat::expect_snapshot(print(gsBoundSummary(x)), transform = numint_print_output)
@@ -20,7 +19,6 @@ testthat::test_that("printing designs with zero spending analyses is stable", {
 })
 
 testthat::test_that("printing low-level boundary objects with zero spending is stable", {
-  testthat::local_edition(3)
   testthat::expect_snapshot(print(gsBound(I = c(1, 2, 3), trueneg = c(0.01, 0, 0.02), falsepos = c(0.001, 0, 0.024))), transform = numint_print_output)
   testthat::expect_snapshot(print(gsBound1(theta = 0, I = c(1, 2, 3), a = rep(-20, 3), probhi = c(0.001, 0, 0.024))), transform = numint_print_output)
 })

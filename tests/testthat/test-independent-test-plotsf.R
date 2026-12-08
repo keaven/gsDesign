@@ -37,7 +37,7 @@ test_that("plotsf: plots are correctly rendered, test.type = 1", {
     delta1 = 0.3, sfu = sfLDOF
   )
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "plotsf test type 1",
     plotsf(x = x)
   )
@@ -49,7 +49,7 @@ test_that("plotsf: plots are correctly rendered, test.type = 5", {
     delta1 = 0.3, sfu = sfLDOF
   )
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "plotsf test type 5",
     plotsf(x = x, base = TRUE)
   )
@@ -61,7 +61,7 @@ test_that("plotgsCP: plots are correctly rendered, test.type = 4", {
     delta1 = 0.3, sfu = sfLDOF
   )
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "plotgsCP test type 4",
     plotsf(x = x, base = FALSE)
   )

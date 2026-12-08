@@ -52,5 +52,5 @@ test_that(
 )
 
 test_that("plotgsZ: plots are correctly rendered", {
-  vdiffr::expect_doppelganger("plotgsZ", plotgsZ(x))
+  expect_plot_snapshot("plotgsZ", plotgsZ(x))
 })

@@ -134,11 +134,14 @@ test_that("zero spending omits absent curves even when testing flags are TRUE", 
   expect_equal(unname(built$plot$scales$get_scales("linetype")$map(c("2", "3", "4"))), c(3, 2, 1))
 })
 
-test_that("skipped-bound examples render with original analysis labels", {
+test_that("skipped futility example renders with original analysis labels", {
   x <- gsDesign(testLower = c(TRUE, FALSE, FALSE))
+  expect_plot_snapshot("futility only at analysis 1", plot(x, plottype = "power"))
+})
+
+test_that("mixed skipped example renders with original analysis labels", {
   y <- gsDesign(testUpper = c(FALSE, TRUE, TRUE), testLower = c(TRUE, FALSE, FALSE))
-  vdiffr::expect_doppelganger("futility only at analysis 1", plot(x, plottype = "power"))
-  vdiffr::expect_doppelganger("mixed skipped efficacy and futility", plot(y, plottype = "power"))
+  expect_plot_snapshot("mixed skipped efficacy and futility", plot(y, plottype = "power"))
 })
 
 test_that("alternate layout respects harm activity without hiding active futility", {

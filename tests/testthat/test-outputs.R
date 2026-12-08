@@ -1,5 +1,3 @@
-testthat::context("outputs")
-
 testthat::test_that("test.Deming.gsProb", {
   w <- sum(gsDesign::gsProbability(k = 2, theta = 0, n.I = 1:2, a = stats::qnorm(0.025) *
     c(1, 1), b = stats::qnorm(0.975) * c(1, 1))$upper$prob)

@@ -30,7 +30,7 @@ testthat::test_that("Testing nBinomial1Sample output,
     n = 30, outtype = 1, conservative = FALSE
   )
   testthat::expect_equal(res3$Power, 0.74476675, info = "Checking for power")
-  testthat::expect_equal(1 - 0.74476675, res3$beta, info = "Checking for beta")
+  testthat::expect_equal(1 - 0.74476675, res3$beta, tolerance = 1e-7, info = "Checking for beta")
 })
 
 

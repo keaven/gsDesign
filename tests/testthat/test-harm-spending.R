@@ -114,7 +114,7 @@ test_that("harm calibration ignores futility but actual probabilities include it
       ia2 <- integrate(function(z) {
         dnorm(z) * pnorm((x$harm$bound[2] - rho * z) / sqrt(1 - rho^2))
       }, lower = x$lower$bound[1], upper = Inf, rel.tol = 1e-10)$value
-      expect_equal(x$harm$prob[2, 1], ia2, tolerance = 1e-7)
+      expect_lt(abs(x$harm$prob[2, 1] - ia2), 1e-7)
       expect_equal(sum(x$upper$prob[, 2]), .9, tolerance = 2e-6)
       if (tt == 7) {
         expect_equal(sum(x$upper$prob[, 1]), .025, tolerance = 2e-6)
@@ -123,7 +123,7 @@ test_that("harm calibration ignores futility but actual probabilities include it
       }
       summary <- gsBoundSummary(x, digits = 8, exclude = NULL)
       rows <- summary$Value == "P(Cross) if delta=0"
-      expect_equal(summary$Harm[rows], cumsum(x$harm$prob[, 1]), tolerance = 1e-7)
+      expect_lt(max(abs(summary$Harm[rows] - cumsum(x$harm$prob[, 1]))), 1e-7)
       no_futility <- summary$Value == "P(Cross, no futility) if delta=0"
       expect_equal(summary$Harm[no_futility], cumsum(ignored$lower$prob[, 1]), tolerance = 1e-7)
       expect_true(all(is.na(summary$Futility[no_futility])))
@@ -134,7 +134,7 @@ test_that("harm calibration ignores futility but actual probabilities include it
       default <- gsBoundSummary(x)
       expect_false(any(grepl("no futility", default$Value, fixed = TRUE)))
       expect_null(attr(default, "footnote"))
-      expect_equal(summary$Harm[summary$Value == "Spending"], x$harm$spend, tolerance = 1e-7)
+      expect_lt(max(abs(summary$Harm[summary$Value == "Spending"] - x$harm$spend)), 1e-7)
     }
   }
 })
@@ -224,6 +224,8 @@ test_that("interim harm results do not depend on final harm monitoring", {
 })
 
 test_that("survival harm tables do not depend on final harm monitoring", {
+  # Survival replay of #366; the gsDesign() regression above covers it on CRAN.
+  skip_on_cran()
   for (harm_spending in list(sfLDPocock, sfHSD)) {
     arguments <- list(
       k = 5, test.type = 8, alpha = .02, beta = .32, astar = .1,

@@ -1,5 +1,3 @@
-testthat::context("test.type 7 and 8 - harm bounds")
-
 # ---- gsDesign with test.type 7 (binding harm bound) ----
 
 testthat::test_that("gsDesign test.type=7 creates valid design", {

@@ -324,6 +324,23 @@ simBinomial <- function(p1, p2, n1, n2, delta0 = 0, nsim = 10000, chisq = 0, adj
   x2 <- stats::rbinom(prob = p2, size = n2, n = nsim)
   scale <- match.arg(tolower(scale), c("difference", "rr", "or", "lnor"))
 
+  # The statistic depends only on (x1, x2), so with scalar test settings
+  # evaluate it once per distinct observed outcome instead of once per trial.
+  n_outcomes <- (n1 + 1) * (n2 + 1)
+  if (length(delta0) == 1 && length(chisq) == 1 && length(adj) == 1 &&
+    n_outcomes <= nsim) {
+    key <- x1 * (n2 + 1) + x2 + 1
+    observed <- which(tabulate(key, nbins = n_outcomes) > 0)
+    z <- testBinomial(
+      x1 = (observed - 1) %/% (n2 + 1), x2 = (observed - 1) %% (n2 + 1),
+      n1 = n1, n2 = n2, delta0 = delta0, adj = adj, chisq = chisq,
+      scale = scale
+    )
+    position <- integer(n_outcomes)
+    position[observed] <- seq_along(observed)
+    return(z[position[key]])
+  }
+
   testBinomial(
     x1 = x1, x2 = x2, n1 = n1, n2 = n2, delta0 = delta0, adj = adj,
     chisq = chisq, scale = scale

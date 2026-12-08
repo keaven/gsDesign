@@ -505,14 +505,14 @@ testthat::test_that(
   code = {
     dsgn01 <- gsSurv(k = 3, 
                      test.type = 4, alpha = 0.025, sided = 1, beta = 0.1, astar = 0, timing = 1, 
-                     sfu = gsDesign::sfHSD, sfupar = -4, sfl = gsDesign::sfHSD, sflpar = -2,
+                     sfu = gsDesign::sfLDOF, sfupar = NULL, sfl = gsDesign::sfLDOF, sflpar = NULL,
                      r = 18, lambdaC = log(2)/6, hr = 0.6, hr0 = 1, eta = 0, etaE = NULL,
                      gamma = 1, R = 12, S = NULL, T = 18, minfup = 6, ratio = 1,
                      tol = .Machine$double.eps^0.25, usTime = NULL, lsTime = NULL)
     
     dsgn02 <- gsSurvCalendar(spending = "information", calendarTime = dsgn01$T, minfup = 6, tol = .Machine$double.eps^0.25, # These arguments' values are different from their default values.
                              test.type = 4, alpha = 0.025, sided = 1, beta = 0.1, astar = 0,
-                             sfu = gsDesign::sfHSD, sfupar = -4, sfl = gsDesign::sfHSD, sflpar = -2,
+                             sfu = gsDesign::sfLDOF, sfupar = NULL, sfl = gsDesign::sfLDOF, sflpar = NULL,
                              r = 18, lambdaC = log(2)/6, hr = 0.6, hr0 = 1, eta = 0, etaE = NULL, 
                              gamma = 1, R = 12, S = NULL, ratio = 1)
     

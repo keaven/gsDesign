@@ -44,5 +44,5 @@ test_that(
 )
 
 test_that("plotHR: plots are correctly rendered", {
-  vdiffr::expect_doppelganger("plotHR", plotHR(xgs))
+  expect_plot_snapshot("plotHR", plotHR(xgs))
 })

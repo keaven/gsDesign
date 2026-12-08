@@ -8,7 +8,6 @@
 testthat::test_that(desc = "Test: checking out of range i", 
                     code = {
   x <- gsDesign(k = 3, test.type = 1, n.fix = 800)
-  local_edition(3)
   expect_error(gsPI(x, i = 4, zi = 0, j = 2, level = 0.95, theta = c(0, 3), 
                     wgts = c(0.5, 0.5)))
 })
@@ -16,7 +15,6 @@ testthat::test_that(desc = "Test: checking out of range i",
 
 testthat::test_that(desc = "Test: checking out of range zi", code = {
   x <- gsDesign(k = 3, test.type = 1, n.fix = 800)
-  local_edition(3)
   expect_error(gsPI(x, i = 1, zi = Inf, j = 2, level = 0.95, theta = c(0, 3), 
                     wgts = c(0.5, 0.5)))
 })
@@ -24,28 +22,24 @@ testthat::test_that(desc = "Test: checking out of range zi", code = {
 
 testthat::test_that(desc = "Test: checking out of range zi", code = {
   x <- gsDesign(k = 3, test.type = 1, n.fix = 800)
-  local_edition(3)
   expect_error(gsPI(x, i = 1, zi = 1, j = 2, level = 0.95, theta = c(0, 3), wgts = c(-1, 1)))
 })
 
 
 testthat::test_that(desc = "Test: checking input length", code = {
   x <- gsDesign(k = 3, test.type = 1, n.fix = 800)
-  local_edition(3)
   expect_error(gsPI(x, i = 1, zi = 1, j = 2, level = 0.95, theta = c(0, 1.5, 3), wgts = c(0.5, 0.5)))
 })
 
 
 testthat::test_that(desc = "Test: checking out of range R", code = {
   x <- gsDesign(k = 3, test.type = 1, n.fix = 800)
-  local_edition(3)
   expect_error(gsPI(x, i = 1, zi = 1, j = 1, level = 0.95, theta = c(0, 3), wgts = c(0.5, 0.5)))
 })
 
 
 testthat::test_that(desc = "Test: checking variable type", code = {
   x <- seq(1, 2, 0.5)
-  local_edition(3)
   expect_error(gsPI(x, i = 1, zi = 1, j = 1, level = 0.95, theta = c(0, 3),
                     wgts = c(0.5, 0.5)))
 })

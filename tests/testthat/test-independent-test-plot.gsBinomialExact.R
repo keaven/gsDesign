@@ -7,7 +7,7 @@ testthat::test_that("plot.gsBinomialExact: plots are correctly rendered, plottyp
     b = c(13, 15, 18)
   )
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "plottype 1",
     plot.gsBinomialExact(x, plottype = 1)
   )
@@ -22,7 +22,7 @@ testthat::test_that("plot.gsBinomialExact: plots are correctly rendered, plottyp
     b = c(13, 15, 18)
   )
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "plottype 2",
     plot.gsBinomialExact(x, plottype = 2)
   )
@@ -37,7 +37,7 @@ testthat::test_that("plot.gsBinomialExact: plots are correctly rendered, plottyp
     b = c(13, 15, 18)
   )
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "plottype 6",
     plot.gsBinomialExact(x, plottype = 6)
   )
@@ -52,7 +52,7 @@ testthat::test_that("plot.gsBinomialExact: plots are correctly rendered, plottyp
     b = c(13, 15, 18)
   )
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "plottype 3",
     plot.gsBinomialExact(x, plottype = 3)
   )
@@ -67,7 +67,7 @@ testthat::test_that("plot.gsBinomialExact: plots are correctly rendered, for plo
     b = c(13, 15, 18)
   )
 
-  vdiffr::expect_doppelganger(
+  expect_plot_snapshot(
     "plottype default",
     plot.gsBinomialExact(x)
   )

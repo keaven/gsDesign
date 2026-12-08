@@ -17,6 +17,8 @@ test_that("a single analysis gives the midpoint of the beta medians", {
 })
 
 test_that("exact sequential bounds keep their one-sided guarantees", {
+  # Enumerates all 216 outcome paths twice.
+  skip_on_cran()
   design <- exact_median_design()
   counts <- c(5L, 10L, 15L)
   clock <- c(.3, .6, 1)

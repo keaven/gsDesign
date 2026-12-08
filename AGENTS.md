@@ -35,6 +35,16 @@ testthat::test_dir("tests/testthat")
 - Full test runs may delete RTF snapshots under
   `tests/testthat/_snaps/independent-test-as_rtf/`.
   Restore unintended snapshot deletions before committing.
+- Tests use the testthat 3rd edition. Name `tolerance =` explicitly; it is a
+  relative tolerance, so compare small probabilities with absolute checks.
+- Keep CRAN check time low: use `expect_plot_snapshot()` (from
+  `tests/testthat/helper-vdiffr.R`) for plot snapshots, and add
+  `skip_on_cran()` to exhaustive or long-running tests when a faster test
+  covers the same code on CRAN.
+- Each vignette with R code starts with the `cran-check` chunk, which skips
+  evaluation when `R CMD check` re-builds vignettes without `NOT_CRAN=true`.
+  Copy it into new vignettes. Run checks with `NOT_CRAN=true` to evaluate
+  vignette code.
 - Run `git diff --check` before staging or committing.
 - When changing `DESCRIPTION`, verify:
 
