@@ -129,6 +129,12 @@
   Earlier stopping can slightly change fitted spending parameters compared
   with previous versions while retaining the requested probability accuracy
   (@keaven, #356).
+- Reduced package check time. Input validation, survival expected event
+  counts, and `simBinomial()` now avoid repeated work, so design, calibration,
+  and simulation functions are typically two to three times faster with
+  identical results. Tests now use the testthat 3rd edition, drop duplicated
+  tests, and run exhaustive calibration checks and plot snapshot rendering
+  only outside CRAN (@nanxstats, #386, #387).
 
 ## Bug fixes
 
