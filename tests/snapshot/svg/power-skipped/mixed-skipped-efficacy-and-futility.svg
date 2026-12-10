@@ -83,7 +83,7 @@
 <text x='454.10' y='555.59' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='12.22px' lengthAdjust='spacingAndGlyphs'>1.5</text>
 <text x='585.01' y='555.59' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='12.22px' lengthAdjust='spacingAndGlyphs'>2.0</text>
 <text x='320.14' y='568.13' style='font-size: 11.00px; font-family: "Liberation Sans";' textLength='6.12px' lengthAdjust='spacingAndGlyphs'>δ</text>
-<text transform='translate(13.05,283.69) rotate(-90)' text-anchor='middle' style='font-size: 11.00px; font-family: "Liberation Sans";' textLength='206.12px' lengthAdjust='spacingAndGlyphs'>Cumulative Boundary Crossing Probability</text>
+<text transform='translate(13.05,283.69) rotate(-90.00)' text-anchor='middle' style='font-size: 11.00px; font-family: "Liberation Sans";' textLength='206.12px' lengthAdjust='spacingAndGlyphs'>Cumulative Boundary Crossing Probability</text>
 <rect x='622.15' y='208.72' width='51.93' height='78.13' style='stroke-width: 1.07; stroke: none; fill: #FFFFFF;' />
 <text x='627.63' y='222.91' style='font-size: 11.00px; font-family: "Liberation Sans";' textLength='40.97px' lengthAdjust='spacingAndGlyphs'>Analysis</text>
 <rect x='627.63' y='229.53' width='17.28' height='17.28' style='stroke-width: 1.07; stroke: none; fill: #EBEBEB;' />

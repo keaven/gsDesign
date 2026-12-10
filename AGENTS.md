@@ -45,7 +45,8 @@ Rscript tests/test-all.R
 - Printed output snapshots are `tests/snapshot/test-*.md` files. Plot
   snapshots use `svg_snapshot()` (from `tests/snapshot/helper.R`) and are
   stored in `tests/snapshot/svg/`; they are compared on R >= 4.5.3 when
-  svglite and fontLiberation are installed. Test runs overwrite changed
+  svglite and fontLiberation are installed, and need svglite (>= 2.3.0),
+  which formats rotated text differently. Test runs overwrite changed
   snapshots that are tracked by Git; review them with `git diff` and revert
   unexpected changes. Pass `--update` to accept changes to untracked snapshots.
 - Keep CRAN check time low: guard exhaustive or long-running tests with

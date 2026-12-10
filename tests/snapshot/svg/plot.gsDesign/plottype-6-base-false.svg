@@ -73,7 +73,7 @@
 <text x='529.93' y='555.59' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='12.22px' lengthAdjust='spacingAndGlyphs'>1.5</text>
 <text x='683.75' y='555.59' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='12.22px' lengthAdjust='spacingAndGlyphs'>2.0</text>
 <text x='373.03' y='568.13' style='font-size: 11.00px; font-family: "Liberation Sans";' textLength='6.12px' lengthAdjust='spacingAndGlyphs'>δ</text>
-<text transform='translate(13.05,283.69) rotate(-90)' text-anchor='middle' style='font-size: 11.00px; font-family: "Liberation Sans";' textLength='107.06px' lengthAdjust='spacingAndGlyphs'>Expected sample size</text>
+<text transform='translate(13.05,283.69) rotate(-90.00)' text-anchor='middle' style='font-size: 11.00px; font-family: "Liberation Sans";' textLength='107.06px' lengthAdjust='spacingAndGlyphs'>Expected sample size</text>
 <text x='37.67' y='14.55' style='font-size: 13.20px; font-family: "Liberation Sans";' textLength='330.89px' lengthAdjust='spacingAndGlyphs'>Expected sample size by underlying treatment difference</text>
 </g>
 </g>

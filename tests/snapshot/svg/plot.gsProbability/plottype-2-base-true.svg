@@ -52,7 +52,7 @@
 <polygon points='59.04,502.56 689.76,502.56 689.76,59.04 59.04,59.04 ' style='stroke-width: 0.75;' />
 <text x='374.40' y='34.47' text-anchor='middle' style='font-size: 14.40px; font-weight: bold; font-family: "Liberation Sans";' textLength='315.12px' lengthAdjust='spacingAndGlyphs'>Boundary crossing probabilities by effect size</text>
 <text x='371.06' y='557.16' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>θ</text>
-<text transform='translate(12.96,280.80) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='224.77px' lengthAdjust='spacingAndGlyphs'>Cumulative Boundary Crossing Probability</text>
+<text transform='translate(12.96,280.80) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='224.77px' lengthAdjust='spacingAndGlyphs'>Cumulative Boundary Crossing Probability</text>
 <line x1='689.76' y1='486.13' x2='689.76' y2='157.60' style='stroke-width: 0.75;' />
 <line x1='689.76' y1='486.13' x2='696.96' y2='486.13' style='stroke-width: 0.75;' />
 <line x1='689.76' y1='453.28' x2='696.96' y2='453.28' style='stroke-width: 0.75;' />
@@ -65,17 +65,17 @@
 <line x1='689.76' y1='223.31' x2='696.96' y2='223.31' style='stroke-width: 0.75;' />
 <line x1='689.76' y1='190.45' x2='696.96' y2='190.45' style='stroke-width: 0.75;' />
 <line x1='689.76' y1='157.60' x2='696.96' y2='157.60' style='stroke-width: 0.75;' />
-<text transform='translate(715.68,486.13) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.0</text>
-<text transform='translate(715.68,453.28) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.1</text>
-<text transform='translate(715.68,420.43) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.2</text>
-<text transform='translate(715.68,387.57) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.3</text>
-<text transform='translate(715.68,354.72) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.4</text>
-<text transform='translate(715.68,321.87) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.5</text>
-<text transform='translate(715.68,289.01) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.6</text>
-<text transform='translate(715.68,256.16) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.7</text>
-<text transform='translate(715.68,223.31) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.8</text>
-<text transform='translate(715.68,190.45) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.9</text>
-<text transform='translate(715.68,157.60) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>1.0</text>
+<text transform='translate(715.68,486.13) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.0</text>
+<text transform='translate(715.68,453.28) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.1</text>
+<text transform='translate(715.68,420.43) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.2</text>
+<text transform='translate(715.68,387.57) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.3</text>
+<text transform='translate(715.68,354.72) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.4</text>
+<text transform='translate(715.68,321.87) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.5</text>
+<text transform='translate(715.68,289.01) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.6</text>
+<text transform='translate(715.68,256.16) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.7</text>
+<text transform='translate(715.68,223.31) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.8</text>
+<text transform='translate(715.68,190.45) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.9</text>
+<text transform='translate(715.68,157.60) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>1.0</text>
 <line x1='59.04' y1='486.13' x2='59.04' y2='157.60' style='stroke-width: 0.75; stroke: #DF536B;' />
 <line x1='59.04' y1='486.13' x2='51.84' y2='486.13' style='stroke-width: 0.75; stroke: #DF536B;' />
 <line x1='59.04' y1='453.28' x2='51.84' y2='453.28' style='stroke-width: 0.75; stroke: #DF536B;' />
@@ -88,17 +88,17 @@
 <line x1='59.04' y1='223.31' x2='51.84' y2='223.31' style='stroke-width: 0.75; stroke: #DF536B;' />
 <line x1='59.04' y1='190.45' x2='51.84' y2='190.45' style='stroke-width: 0.75; stroke: #DF536B;' />
 <line x1='59.04' y1='157.60' x2='51.84' y2='157.60' style='stroke-width: 0.75; stroke: #DF536B;' />
-<text transform='translate(41.76,486.13) rotate(-90)' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>1</text>
-<text transform='translate(41.76,453.28) rotate(-90)' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.9</text>
-<text transform='translate(41.76,420.43) rotate(-90)' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.8</text>
-<text transform='translate(41.76,387.57) rotate(-90)' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.7</text>
-<text transform='translate(41.76,354.72) rotate(-90)' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.6</text>
-<text transform='translate(41.76,321.87) rotate(-90)' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.5</text>
-<text transform='translate(41.76,289.01) rotate(-90)' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.4</text>
-<text transform='translate(41.76,256.16) rotate(-90)' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.3</text>
-<text transform='translate(41.76,223.31) rotate(-90)' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.2</text>
-<text transform='translate(41.76,190.45) rotate(-90)' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.1</text>
-<text transform='translate(41.76,157.60) rotate(-90)' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text transform='translate(41.76,486.13) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>1</text>
+<text transform='translate(41.76,453.28) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.9</text>
+<text transform='translate(41.76,420.43) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.8</text>
+<text transform='translate(41.76,387.57) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.7</text>
+<text transform='translate(41.76,354.72) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.6</text>
+<text transform='translate(41.76,321.87) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.5</text>
+<text transform='translate(41.76,289.01) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.4</text>
+<text transform='translate(41.76,256.16) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.3</text>
+<text transform='translate(41.76,223.31) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.2</text>
+<text transform='translate(41.76,190.45) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.1</text>
+<text transform='translate(41.76,157.60) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>0</text>
 </g>
 <g clip-path='url(#cpNTkuMDR8Njg5Ljc2fDU5LjA0fDUwMi41Ng==)'>
 <polyline points='82.40,157.79 111.60,157.73 140.80,157.68 170.00,157.65 199.20,157.63 228.40,157.62 257.60,157.61 286.80,157.61 316.00,157.61 345.20,157.60 374.40,157.60 403.60,157.60 432.80,157.60 462.00,157.60 491.20,157.60 520.40,157.60 549.60,157.60 578.80,157.60 608.00,157.60 637.20,157.60 666.40,157.60 ' style='stroke-width: 0.75; stroke: #DF536B; stroke-dasharray: 4.00,4.00;' />

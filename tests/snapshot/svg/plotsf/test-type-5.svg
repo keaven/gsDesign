@@ -56,12 +56,12 @@
 <line x1='82.80' y1='236.40' x2='75.60' y2='236.40' style='stroke-width: 0.75;' />
 <line x1='82.80' y1='158.40' x2='75.60' y2='158.40' style='stroke-width: 0.75;' />
 <line x1='82.80' y1='80.40' x2='75.60' y2='80.40' style='stroke-width: 0.75;' />
-<text transform='translate(65.52,470.40) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='30.02px' lengthAdjust='spacingAndGlyphs'>0.000</text>
-<text transform='translate(65.52,392.40) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='30.02px' lengthAdjust='spacingAndGlyphs'>0.005</text>
-<text transform='translate(65.52,314.40) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='30.02px' lengthAdjust='spacingAndGlyphs'>0.010</text>
-<text transform='translate(65.52,236.40) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='30.02px' lengthAdjust='spacingAndGlyphs'>0.015</text>
-<text transform='translate(65.52,158.40) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='30.02px' lengthAdjust='spacingAndGlyphs'>0.020</text>
-<text transform='translate(65.52,80.40) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='30.02px' lengthAdjust='spacingAndGlyphs'>0.025</text>
+<text transform='translate(65.52,470.40) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='30.02px' lengthAdjust='spacingAndGlyphs'>0.000</text>
+<text transform='translate(65.52,392.40) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='30.02px' lengthAdjust='spacingAndGlyphs'>0.005</text>
+<text transform='translate(65.52,314.40) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='30.02px' lengthAdjust='spacingAndGlyphs'>0.010</text>
+<text transform='translate(65.52,236.40) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='30.02px' lengthAdjust='spacingAndGlyphs'>0.015</text>
+<text transform='translate(65.52,158.40) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='30.02px' lengthAdjust='spacingAndGlyphs'>0.020</text>
+<text transform='translate(65.52,80.40) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='30.02px' lengthAdjust='spacingAndGlyphs'>0.025</text>
 <polygon points='82.80,486.00 655.20,486.00 655.20,64.80 82.80,64.80 ' style='stroke-width: 0.75;' />
 </g>
 <defs>
@@ -72,8 +72,8 @@
 <g clip-path='url(#cpMjguODB8NjkxLjIwfDI4LjgwfDU0Ny4yMA==)'>
 <text x='369.00' y='51.75' text-anchor='middle' style='font-size: 14.40px; font-weight: bold; font-family: "Liberation Sans";' textLength='156.75px' lengthAdjust='spacingAndGlyphs'>Spending function plot</text>
 <text x='369.00' y='540.72' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='161.38px' lengthAdjust='spacingAndGlyphs'>Proportion of total sample size</text>
-<text transform='translate(34.23,305.22) rotate(-90)' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.94px' lengthAdjust='spacingAndGlyphs'>α</text>
-<text transform='translate(34.23,298.28) rotate(-90)' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='52.70px' lengthAdjust='spacingAndGlyphs'>-spending</text>
+<text transform='translate(34.23,305.22) rotate(-90.00)' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.94px' lengthAdjust='spacingAndGlyphs'>α</text>
+<text transform='translate(34.23,298.28) rotate(-90.00)' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='52.70px' lengthAdjust='spacingAndGlyphs'>-spending</text>
 </g>
 <g clip-path='url(#cpODIuODB8NjU1LjIwfDY0LjgwfDQ4Ni4wMA==)'>
 <rect x='104.00' y='80.40' width='227.90' height='58.50' style='stroke-width: 0.75; fill: #FFFFFF;' />
@@ -102,8 +102,8 @@
 <g clip-path='url(#cpMjguODB8NjkxLjIwfDI4LjgwfDU0Ny4yMA==)'>
 <text x='369.00' y='51.75' text-anchor='middle' style='font-size: 14.40px; font-weight: bold; font-family: "Liberation Sans";' textLength='156.75px' lengthAdjust='spacingAndGlyphs'>Spending function plot</text>
 <text x='369.00' y='540.72' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='161.38px' lengthAdjust='spacingAndGlyphs'>Proportion of total sample size</text>
-<text transform='translate(34.23,305.22) rotate(-90)' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.94px' lengthAdjust='spacingAndGlyphs'>α</text>
-<text transform='translate(34.23,298.28) rotate(-90)' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='52.70px' lengthAdjust='spacingAndGlyphs'>-spending</text>
+<text transform='translate(34.23,305.22) rotate(-90.00)' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.94px' lengthAdjust='spacingAndGlyphs'>α</text>
+<text transform='translate(34.23,298.28) rotate(-90.00)' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='52.70px' lengthAdjust='spacingAndGlyphs'>-spending</text>
 </g>
 <g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
 <line x1='655.20' y1='470.40' x2='655.20' y2='80.40' style='stroke-width: 0.75;' />
@@ -113,13 +113,13 @@
 <line x1='655.20' y1='236.40' x2='662.40' y2='236.40' style='stroke-width: 0.75;' />
 <line x1='655.20' y1='158.40' x2='662.40' y2='158.40' style='stroke-width: 0.75;' />
 <line x1='655.20' y1='80.40' x2='662.40' y2='80.40' style='stroke-width: 0.75;' />
-<text transform='translate(681.12,470.40) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='23.34px' lengthAdjust='spacingAndGlyphs'>0.00</text>
-<text transform='translate(681.12,392.40) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='23.34px' lengthAdjust='spacingAndGlyphs'>0.02</text>
-<text transform='translate(681.12,314.40) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='23.34px' lengthAdjust='spacingAndGlyphs'>0.04</text>
-<text transform='translate(681.12,236.40) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='23.34px' lengthAdjust='spacingAndGlyphs'>0.06</text>
-<text transform='translate(681.12,158.40) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='23.34px' lengthAdjust='spacingAndGlyphs'>0.08</text>
-<text transform='translate(681.12,80.40) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='23.34px' lengthAdjust='spacingAndGlyphs'>0.10</text>
-<text transform='translate(702.72,288.00) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='120.72px' lengthAdjust='spacingAndGlyphs'>Proportion of spending</text>
+<text transform='translate(681.12,470.40) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='23.34px' lengthAdjust='spacingAndGlyphs'>0.00</text>
+<text transform='translate(681.12,392.40) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='23.34px' lengthAdjust='spacingAndGlyphs'>0.02</text>
+<text transform='translate(681.12,314.40) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='23.34px' lengthAdjust='spacingAndGlyphs'>0.04</text>
+<text transform='translate(681.12,236.40) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='23.34px' lengthAdjust='spacingAndGlyphs'>0.06</text>
+<text transform='translate(681.12,158.40) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='23.34px' lengthAdjust='spacingAndGlyphs'>0.08</text>
+<text transform='translate(681.12,80.40) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='23.34px' lengthAdjust='spacingAndGlyphs'>0.10</text>
+<text transform='translate(702.72,288.00) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='120.72px' lengthAdjust='spacingAndGlyphs'>Proportion of spending</text>
 </g>
 <g clip-path='url(#cpODIuODB8NjU1LjIwfDY0LjgwfDQ4Ni4wMA==)'>
 </g>

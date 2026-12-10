@@ -53,19 +53,19 @@
 <line x1='59.04' y1='262.13' x2='51.84' y2='262.13' style='stroke-width: 0.75;' />
 <line x1='59.04' y1='177.97' x2='51.84' y2='177.97' style='stroke-width: 0.75;' />
 <line x1='59.04' y1='93.81' x2='51.84' y2='93.81' style='stroke-width: 0.75;' />
-<text transform='translate(41.76,430.46) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='10.67px' lengthAdjust='spacingAndGlyphs'>-2</text>
-<text transform='translate(41.76,346.30) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='10.67px' lengthAdjust='spacingAndGlyphs'>-1</text>
-<text transform='translate(41.76,262.13) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>0</text>
-<text transform='translate(41.76,177.97) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>1</text>
-<text transform='translate(41.76,93.81) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>2</text>
+<text transform='translate(41.76,430.46) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='10.67px' lengthAdjust='spacingAndGlyphs'>-2</text>
+<text transform='translate(41.76,346.30) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='10.67px' lengthAdjust='spacingAndGlyphs'>-1</text>
+<text transform='translate(41.76,262.13) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text transform='translate(41.76,177.97) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>1</text>
+<text transform='translate(41.76,93.81) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>2</text>
 <polygon points='59.04,502.56 689.76,502.56 689.76,59.04 59.04,59.04 ' style='stroke-width: 0.75;' />
 <text x='374.40' y='34.47' text-anchor='middle' style='font-size: 14.40px; font-weight: bold; font-family: "Liberation Sans";' textLength='183.95px' lengthAdjust='spacingAndGlyphs'>Treatment effect at bounds</text>
 <text x='374.40' y='557.28' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='65.36px' lengthAdjust='spacingAndGlyphs'>Sample size</text>
-<text transform='translate(10.73,292.98) rotate(-90)' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>θ</text>
-<text transform='translate(5.16,292.46) rotate(-90)' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='5.62px' lengthAdjust='spacingAndGlyphs'>^</text>
+<text transform='translate(10.73,292.98) rotate(-90.00)' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>θ</text>
+<text transform='translate(5.16,292.46) rotate(-90.00)' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='5.62px' lengthAdjust='spacingAndGlyphs'>^</text>
 <polyline points='12.47,284.72 0.74,281.55 ' style='stroke-width: 0.75;' />
-<text transform='translate(10.73,279.96) rotate(-90)' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>θ</text>
-<text transform='translate(12.96,273.29) rotate(-90)' style='font-size: 8.40px; font-family: "Liberation Sans";' textLength='4.67px' lengthAdjust='spacingAndGlyphs'>1</text>
+<text transform='translate(10.73,279.96) rotate(-90.00)' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>θ</text>
+<text transform='translate(12.96,273.29) rotate(-90.00)' style='font-size: 8.40px; font-family: "Liberation Sans";' textLength='4.67px' lengthAdjust='spacingAndGlyphs'>1</text>
 </g>
 <g clip-path='url(#cpNTkuMDR8Njg5Ljc2fDU5LjA0fDUwMi41Ng==)'>
 <polyline points='108.95,448.80 241.67,383.31 374.40,351.32 507.13,330.24 639.85,314.11 ' style='stroke-width: 0.75;' />

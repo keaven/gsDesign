@@ -44,7 +44,7 @@ Suggests:
     rmarkdown,
     rpact,
     scales,
-    svglite,
+    svglite (>= 2.3.0),
     testit (>= 1.3)
 VignetteBuilder:
     knitr
