@@ -281,7 +281,8 @@ assert("gsLegendText for test.type=8", {
 assert("gsDErrorCheck sets astar for test.type=7", {
   (has_condition(
     x <- gsDesign(k = 3, test.type = 7, alpha = 0.025, beta = 0.1, astar = 0),
-    "gsDesign_astar_zero_deprecated"
+    "gsDesign_astar_zero_deprecated",
+    type = "warning"
   ))
   # Zero selects the harm-specific default, not the type 5/6 default.
   (all.equal(x$astar, 0.1))
@@ -290,7 +291,8 @@ assert("gsDErrorCheck sets astar for test.type=7", {
 assert("gsDErrorCheck sets astar for test.type=8", {
   (has_condition(
     x <- gsDesign(k = 3, test.type = 8, alpha = 0.025, beta = 0.1, astar = 0),
-    "gsDesign_astar_zero_deprecated"
+    "gsDesign_astar_zero_deprecated",
+    type = "warning"
   ))
   (all.equal(x$astar, 0.1))
 })

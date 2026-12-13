@@ -3,9 +3,9 @@
 # `code` draws a base graphics plot or returns a ggplot. It is drawn with
 # svglite using the Liberation fonts (as vdiffr does), so that text metrics,
 # and therefore the SVG, do not depend on the fonts installed on the system.
-# A missing snapshot is created. A changed snapshot fails the comparison and
-# is overwritten if tracked by Git, so that `git diff` shows the change (revert
-# it if unexpected). Running the tests with `--update` accepts all changes.
+# Creating a snapshot requires `--update`. A changed snapshot fails the
+# comparison and is overwritten if tracked by Git, so that `git diff` shows
+# the change. Running the tests with `--update` accepts all changes.
 #
 # Returns TRUE or a string describing the failure, for use as
 # `(svg_snapshot(name, code))` in assert(). Comparisons are skipped on R
@@ -46,11 +46,17 @@ svg_snapshot <- function(name, code, width = 10, height = 8) {
     perl = TRUE
   )
   path <- file.path("svg", paste0(name, ".svg"))
+  compare_svg(svg, path, update = "--update" %in% commandArgs(TRUE))
+}
+
+compare_svg <- function(svg, path, update) {
   new <- !file.exists(path)
+  if (new && !update) {
+    return(sprintf("Missing SVG snapshot %s. Run with --update to create it.", path))
+  }
   if (!new && identical(svg, readLines(path))) {
     return(TRUE)
   }
-  update <- "--update" %in% commandArgs(TRUE)
   tracked <- !new &&
     system2(
       "git",
@@ -59,11 +65,11 @@ svg_snapshot <- function(name, code, width = 10, height = 8) {
       stderr = FALSE
     ) ==
       0
-  if (new || update || tracked) {
+  if (update || tracked) {
     dir.create(dirname(path), showWarnings = FALSE, recursive = TRUE)
     writeLines(svg, path)
   }
-  if (new || update) {
+  if (update) {
     return(TRUE)
   }
   sprintf(

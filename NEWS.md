@@ -8,6 +8,9 @@
   Printed output snapshots are Markdown files that show the code with its
   output, and plot snapshots are SVG files that do not depend on system fonts.
   Tests run about twice as fast on CRAN (@nanxstats, #388, #389).
+- Local test runs stop if the package cannot be installed. Tests distinguish
+  classed errors from warnings and require `--update` to create missing SVG
+  snapshots (#388, #389).
 
 # gsDesign 4.0.0 (December 2026)
 

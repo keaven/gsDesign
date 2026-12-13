@@ -24,7 +24,8 @@ assert("astar defaults to 0.1 and Lan-DeMets Pocock only for harm designs", {
     # The deprecated input 0 keeps the earlier default of 1 - alpha.
     (has_condition(
       legacy <- gsDesign(test.type = tt, astar = 0),
-      "gsDesign_astar_zero_deprecated"
+      "gsDesign_astar_zero_deprecated",
+      type = "warning"
     ))
     (all.equal(legacy$astar, 1 - legacy$alpha))
     (all.equal(

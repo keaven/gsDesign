@@ -26,28 +26,28 @@ is_silent <- function(expr) {
   !noisy && length(out) == 0
 }
 
-# Like has_error() and has_warning(), but for a condition inheriting from
-# `class`, optionally with a message containing `message`. A matching warning
-# or message is muffled, so the evaluation of expr continues.
-has_condition <- function(expr, class, message = NULL, fixed = TRUE) {
-  cnd <- NULL
-  tryCatch(
-    withCallingHandlers(expr, condition = function(c) {
-      if (!inherits(c, class)) {
-        return()
-      }
-      if (is.null(cnd)) {
-        cnd <<- c
-      }
-      if (inherits(c, "warning")) {
-        invokeRestart("muffleWarning")
-      }
-      if (inherits(c, "message")) invokeRestart("muffleMessage")
-    }),
-    error = function(e) NULL
-  )
-  !is.null(cnd) &&
-    (is.null(message) || grepl(message, conditionMessage(cnd), fixed = fixed))
+# Require an error to escape expr, or a warning that lets expr finish.
+has_condition <- function(expr, class, message = NULL, fixed = TRUE,
+                          type = c("error", "warning")) {
+  matches <- function(cnd) {
+    inherits(cnd, class) &&
+      (is.null(message) || grepl(message, conditionMessage(cnd), fixed = fixed))
+  }
+  if (match.arg(type) == "error") {
+    return(tryCatch({
+      force(expr)
+      FALSE
+    }, error = matches))
+  }
+
+  found <- FALSE
+  withCallingHandlers(expr, warning = function(w) {
+    if (matches(w)) {
+      found <<- TRUE
+      invokeRestart("muffleWarning")
+    }
+  })
+  found
 }
 
 # Replace functions in the namespace of a package (or where that namespace
