@@ -9,7 +9,8 @@ ciBinomialExact(
   n,
   ratio = 1,
   conf.level = 0.95,
-  alternative = c("two.sided", "lower", "upper")
+  alternative = c("two.sided", "lower", "upper"),
+  method = c("clopper-pearson", "blaker", "bsc")
 )
 }
 \arguments{
@@ -23,26 +24,75 @@ ciBinomialExact(
 
 \item{alternative}{Character string specifying a two-sided interval, a
 lower confidence bound, or an upper confidence bound for efficacy.}
+
+\item{method}{Two-sided interval method. Choose \code{"clopper-pearson"}
+(default), \code{"blaker"}, or \code{"bsc"} (Blyth--Still--Casella).
+One-sided bounds always use Clopper--Pearson. Requesting another method
+for a one-sided bound gives a warning.}
 }
 \value{
 A one-row data frame containing the observed counts, randomization
-  ratio, efficacy estimate, confidence limits, and confidence level.
+  ratio, efficacy estimate, confidence limits, confidence level and the
+  \code{method} used.
 }
 \description{
-Computes a fixed look Clopper--Pearson confidence interval for vaccine or
-prevention efficacy after conditioning on the total number of events.
+Computes an exact confidence interval for vaccine or prevention efficacy
+at a fixed look, conditional on the total number of events.
 }
 \details{
 Conditional on \code{n}, \code{x} is binomial with event probability
-\code{p} in the experimental group. Clopper--Pearson limits for \code{p}
+\code{p} in the experimental group. The limits for \code{p}
 are transformed using
 \code{efficacy = 1 - p / (ratio * (1 - p))}. Because this transformation is
 decreasing, the probability limits are reversed on the efficacy scale.
 The same calculation applies to vaccine efficacy (VE) and prevention
 efficacy (PE).
+
+At confidence level \eqn{1-\alpha}, all three two-sided methods bound
+total noncoverage by \eqn{\alpha}. Clopper--Pearson bounds each
+tail by \eqn{\alpha/2}. The other methods can give shorter intervals by
+allowing unequal tail probabilities.
+
+Blaker uses the outer limits of the set accepted by the exact two-sided
+test. The interval may fill gaps in that set. Intervals are nested across
+confidence levels, though an endpoint may stay fixed as the level changes.
+
+Blyth--Still--Casella (BSC) refines the family of intervals over all
+counts at fixed \code{n}. Starting at \eqn{p = 0}, the algorithm drops
+the smallest accepted count as soon as coverage permits and adds the next
+count when needed. It uses the midpoint of the allowable range for a
+coincident pair of endpoints and reflects the construction about
+\eqn{p = 1/2}. Other choices can give different limits. BSC intervals
+need not be nested or shortest for each observed count.
+
+These are marginal intervals. In closed testing, use prespecified valid
+local tests for every intersection containing the hypothesis, including
+the hypothesis itself. For a one-sided efficacy test at level \eqn{a},
+use the corresponding one-sided bound at confidence level \eqn{1-a}.
+A two-sided Blaker or BSC interval at \eqn{1-2a} does not guarantee
+one-sided error control at \eqn{a}. See the Vaccine efficacy trial design
+vignette for a worked example and a coverage comparison.
 }
 \examples{
 ciBinomialExact(x = 16, n = 78, ratio = 3)
+ciBinomialExact(16, 78, ratio = 3, method = "blaker")
+ciBinomialExact(16, 78, ratio = 3, method = "bsc")
+ciBinomialExact(16, 78, ratio = 3, conf.level = .975, alternative = "lower")
+}
+\references{
+Clopper CJ, Pearson ES (1934). Biometrika 26, 404--413.
+
+Blaker H (2000). Canadian Journal of Statistics 28, 783--798.
+\doi{10.2307/3315916}
+
+Blyth CR, Still HA (1983). Journal of the American Statistical Association
+78, 108--116. \doi{10.1080/01621459.1983.10477938}
+
+Casella G (1986). Canadian Journal of Statistics 14, 113--129.
+\doi{10.2307/3314658}
+
+Marcus R, Peritz E, Gabriel KR (1976). Biometrika 63, 655--660.
+\doi{10.1093/biomet/63.3.655}
 }
 \seealso{
 \code{\link{repeatedCIBinomialExact}},
