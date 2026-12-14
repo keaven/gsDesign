@@ -28,8 +28,8 @@ Use these instructions when working in the `keaven/gsDesign` R package.
   `R CMD check` without `NOT_CRAN=true`, the snapshots in `tests/snapshot/`.
 - From the package root, run focused tests for touched areas with a file
   name filter before broad tests, and run all tests before release-style
-  commits. The local runner installs the package to a temporary library and
-  stops if installation fails.
+  commits. testit installs the package to a temporary library first, and the
+  run stops if that fails.
 
 ```sh
 Rscript tests/test-all.R --filter=gsSurv
@@ -50,8 +50,9 @@ Rscript tests/test-all.R
   svglite and fontLiberation are installed, and need svglite (>= 2.3.0),
   which formats rotated text differently. Test runs overwrite changed
   snapshots that are tracked by Git; review them with `git diff` and revert
-  unexpected changes. Pass `--update` to create missing SVG snapshots or
-  accept changes to untracked snapshots.
+  unexpected changes. A run fails if an SVG snapshot is missing or if it adds
+  missing output to a Markdown snapshot. Pass `--update` to create missing
+  snapshots or accept changes to untracked snapshots.
 - Keep CRAN check time low: guard exhaustive or long-running tests with
   `if (not_cran) assert(...)` when a faster test covers the same code on CRAN.
 - Each vignette with R code starts with the `cran-check` chunk, which skips

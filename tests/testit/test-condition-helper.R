@@ -12,13 +12,40 @@ assert("classed errors must escape the expression", {
 assert("classed warnings let evaluation continue and preserve later errors", {
   cls <- "gsDesign_test_condition"
   warn <- warningCondition("deprecated input", class = cls)
-  (has_condition({
-    warning(warn)
-    value <- 42L
-  }, cls, type = "warning"))
+  (has_condition(
+    {
+      warning(warn)
+      value <- 42L
+    },
+    cls,
+    type = "warning"
+  ))
   (value %==% 42L)
-  (has_error(has_condition({
-    warning(warn)
-    stop("unexpected failure")
-  }, cls, type = "warning"), "unexpected failure"))
+  (has_error(
+    has_condition(
+      {
+        warning(warn)
+        stop("unexpected failure")
+      },
+      cls,
+      type = "warning"
+    ),
+    "unexpected failure"
+  ))
+})
+
+assert("classed warnings must be raised with the class and message", {
+  cls <- "gsDesign_test_condition"
+  warn <- warningCondition("deprecated input", class = cls)
+  err <- errorCondition("deprecated input", class = cls)
+  (has_condition(warning(warn), cls, "deprecated", type = "warning"))
+  (!has_condition(NULL, cls, type = "warning"))
+  (!suppressWarnings(has_condition(warning("other"), cls, type = "warning")))
+  (!suppressWarnings(has_condition(
+    warning(warn),
+    cls,
+    "different message",
+    type = "warning"
+  )))
+  (has_error(has_condition(stop(err), cls, type = "warning"), "deprecated"))
 })

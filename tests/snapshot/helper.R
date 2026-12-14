@@ -52,7 +52,10 @@ svg_snapshot <- function(name, code, width = 10, height = 8) {
 compare_svg <- function(svg, path, update) {
   new <- !file.exists(path)
   if (new && !update) {
-    return(sprintf("Missing SVG snapshot %s. Run with --update to create it.", path))
+    return(sprintf(
+      "Missing SVG snapshot %s. Run with --update to create it.",
+      path
+    ))
   }
   if (!new && identical(svg, readLines(path))) {
     return(TRUE)

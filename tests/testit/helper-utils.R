@@ -26,18 +26,29 @@ is_silent <- function(expr) {
   !noisy && length(out) == 0
 }
 
-# Require an error to escape expr, or a warning that lets expr finish.
-has_condition <- function(expr, class, message = NULL, fixed = TRUE,
-                          type = c("error", "warning")) {
+# Like has_error() and has_warning(), but for a condition inheriting from
+# `class`, optionally with a message containing `message`. An error must
+# escape expr. With type = "warning", matching warnings are muffled and expr
+# must finish: an error raised after the warning is not caught.
+has_condition <- function(
+  expr,
+  class,
+  message = NULL,
+  fixed = TRUE,
+  type = c("error", "warning")
+) {
   matches <- function(cnd) {
     inherits(cnd, class) &&
       (is.null(message) || grepl(message, conditionMessage(cnd), fixed = fixed))
   }
   if (match.arg(type) == "error") {
-    return(tryCatch({
-      force(expr)
-      FALSE
-    }, error = matches))
+    return(tryCatch(
+      {
+        force(expr)
+        FALSE
+      },
+      error = matches
+    ))
   }
 
   found <- FALSE
