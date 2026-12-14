@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gsDesign</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">4.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">4.0.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,11 +72,18 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/keaven/gsDesign/blob/v4.0.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/keaven/gsDesign/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="4.0.0" id="gsdesign-400-december-2026">gsDesign 4.0.0 (December 2026)<a class="anchor" aria-label="anchor" href="#gsdesign-400-december-2026"></a></h2>
+<h2 class="pkg-version" data-toc-text="development version" id="gsdesign-development-version">gsDesign (development version)<a class="anchor" aria-label="anchor" href="#gsdesign-development-version"></a></h2>
+<div class="section level3">
+<h3 id="testing-development-version">Testing<a class="anchor" aria-label="anchor" href="#testing-development-version"></a></h3>
+<ul><li>Tests now use the dependency-free testit package instead of testthat, and plot snapshots use svglite with the Liberation fonts instead of vdiffr, removing testthat, vdiffr, and 13 other packages from the dependencies. Printed output snapshots are Markdown files that show the code with its output, and plot snapshots are SVG files that do not depend on system fonts. Local test runs stop if the package cannot be installed, tests distinguish classed errors from warnings, and creating a snapshot requires <code>--update</code>. Tests run about twice as fast on CRAN (<a href="https://github.com/nanxstats" class="external-link">@nanxstats</a>, <a href="https://github.com/keaven/gsDesign/issues/388" class="external-link">#388</a>, <a href="https://github.com/keaven/gsDesign/issues/389" class="external-link">#389</a>).</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="4.0.0" id="gsdesign-400-december-2026">gsDesign 4.0.0 (December 2026)<a class="anchor" aria-label="anchor" href="#gsdesign-400-december-2026"></a></h2><p class="text-muted">CRAN release: 2026-12-08</p>
 <div class="section level3">
 <h3 id="breaking-changes-4-0-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-4-0-0"></a></h3>
 <ul><li>Absent lower and harm bounds now use <code>-Inf</code>, and absent upper bounds use <code>Inf</code>, instead of the finite <code>-20</code>/<code>20</code> sentinel. This includes zero spending and skipped analyses. Use <code><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite()</a></code> to identify active bounds. <code><a href="../reference/gsBoundCP.html">gsBoundCP()</a></code> returns <code>NA</code> at an absent bound (<a href="https://github.com/nanxstats" class="external-link">@nanxstats</a>, <a href="https://github.com/keaven/gsDesign/issues/242" class="external-link">#242</a>, <a href="https://github.com/keaven/gsDesign/issues/321" class="external-link">#321</a>).</li>
