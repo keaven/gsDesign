@@ -53,17 +53,23 @@ total noncoverage by \eqn{\alpha}. Clopper--Pearson bounds each
 tail by \eqn{\alpha/2}. The other methods can give shorter intervals by
 allowing unequal tail probabilities.
 
-Blaker uses the outer limits of the set accepted by the exact two-sided
-test. The interval may fill gaps in that set. Intervals are nested across
-confidence levels, though an endpoint may stay fixed as the level changes.
+Blaker's exact test adds the smaller tail probability to the largest
+opposite tail probability no greater than it. The interval spans the
+outer limits of the accepted set and may fill gaps in that set. Intervals
+are nested across confidence levels, though an endpoint may stay fixed.
 
-Blyth--Still--Casella (BSC) refines the family of intervals over all
-counts at fixed \code{n}. Starting at \eqn{p = 0}, the algorithm drops
-the smallest accepted count as soon as coverage permits and adds the next
-count when needed. It uses the midpoint of the allowable range for a
-coincident pair of endpoints and reflects the construction about
-\eqn{p = 1/2}. Other choices can give different limits. BSC intervals
-need not be nested or shortest for each observed count.
+Blyth--Still--Casella (BSC) uses the convention of StatXact and the
+\pkg{rbscCI} package. Starting with the Clopper--Pearson intervals for
+all counts at fixed \code{n}, the algorithm raises each lower probability
+limit in descending count order while preserving coverage. It lowers the
+corresponding upper limit for the complementary count by the same amount.
+If two limits meet and coverage prevents them from passing each other,
+they remain together at that point. The midpoint convention used by
+\pkg{BlythStillCasellaCI} can give different limits.
+
+Both Blaker and this BSC construction give intervals contained in the
+corresponding Clopper--Pearson interval. BSC intervals need not be
+nested across confidence levels or shortest for each observed count.
 
 These are marginal intervals. In closed testing, use prespecified valid
 local tests for every intersection containing the hypothesis, including
@@ -80,19 +86,24 @@ ciBinomialExact(16, 78, ratio = 3, method = "bsc")
 ciBinomialExact(16, 78, ratio = 3, conf.level = .975, alternative = "lower")
 }
 \references{
-Clopper CJ, Pearson ES (1934). Biometrika 26, 404--413.
+Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
+fiducial limits illustrated in the case of the binomial.
+\emph{Biometrika}, 26, 404--413.
 
-Blaker H (2000). Canadian Journal of Statistics 28, 783--798.
+Blaker, H. (2000). Confidence curves and improved exact confidence intervals
+for discrete distributions. \emph{Canadian Journal of Statistics}, 28, 783--798.
 \doi{10.2307/3315916}
 
-Blyth CR, Still HA (1983). Journal of the American Statistical Association
-78, 108--116. \doi{10.1080/01621459.1983.10477938}
+Blyth, C. R. and Still, H. A. (1983). Binomial confidence intervals.
+\emph{Journal of the American Statistical Association}, 78, 108--116.
+\doi{10.1080/01621459.1983.10477938}
 
-Casella G (1986). Canadian Journal of Statistics 14, 113--129.
-\doi{10.2307/3314658}
+Casella, G. (1986). Refining binomial confidence intervals.
+\emph{Canadian Journal of Statistics}, 14, 113--129. \doi{10.2307/3314658}
 
-Marcus R, Peritz E, Gabriel KR (1976). Biometrika 63, 655--660.
-\doi{10.1093/biomet/63.3.655}
+Marcus, R., Peritz, E. and Gabriel, K. R. (1976). On closed testing
+procedures with special reference to ordered analysis of variance.
+\emph{Biometrika}, 63, 655--660. \doi{10.1093/biomet/63.3.655}
 }
 \seealso{
 \code{\link{repeatedCIBinomialExact}},

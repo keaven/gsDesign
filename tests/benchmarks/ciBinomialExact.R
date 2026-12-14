@@ -1,9 +1,11 @@
 # From the repository root, run Rscript tests/benchmarks/ciBinomialExact.R
-# with BlakerCI and BlythStillCasellaCI installed. This directory is
+# with BlakerCI and rbscCI installed. This directory is
 # excluded from the package build. Compare untransformed limits for every
 # count, including both extremes, at each event total and confidence level.
+# The rbscCI API recomputes the family for each count. Its elapsed time
+# below is for this full validation sweep, not a single interval.
 pkgload::load_all(".", quiet = TRUE)
-for (package in c("BlakerCI", "BlythStillCasellaCI")) {
+for (package in c("BlakerCI", "rbscCI")) {
   message(package, " ", utils::packageVersion(package))
 }
 
@@ -32,7 +34,11 @@ compare_limits <- function(n, alpha, method) {
   } else {
     local_limits <- function() gsDesign:::bscBinomialLimits(n, alpha)
     reference_limits <- function() {
-      BlythStillCasellaCI::blyth.still.casella(n, alpha = alpha, digits = 11)
+      t(vapply(
+        0:n,
+        function(x) rbscCI::bscCI(n, x, 1 - alpha, digits = 12),
+        numeric(2)
+      ))
     }
   }
   local_time <- system.time(local <- local_limits())

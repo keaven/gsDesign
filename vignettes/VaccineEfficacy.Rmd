@@ -539,32 +539,40 @@ binomial model. They differ in how they allocate the 5% error probability.
   Neither method guarantees the shortest interval for every observation,
   especially after transformation to VE.
 
-To specify the BSC refinement, we construct the count bands directly in
-order of increasing $p$ from 0 to 1/2. We drop the lowest count as soon as
-the remaining counts give the required coverage and add the next count
-when needed. When a count can leave as another enters, the two endpoints
-coincide. We choose the midpoint of the allowable range subject to ordering
-and symmetry, then reflect the bands about $p=1/2$. Other choices can give
-different intervals. The calculation uses double precision with a root
-tolerance of $10^{-14}$ and retains unrounded limits when transforming to VE.
+**Which BSC convention?** Several choices of coincident endpoints can give
+the required coverage. We use the convention of StatXact and the `rbscCI`
+package. Starting with the Clopper--Pearson intervals for all counts, we
+visit counts $k=n,\ldots,1$ in that order. We raise the lower limit for
+$k$ and lower the upper limit for $n-k$ by the same amount, preserving
+coverage. When a lower limit reaches an upper limit, they can pass each
+other only if the remaining counts still provide the required coverage.
+Otherwise they stay together where they met. The `BlythStillCasellaCI`
+package instead takes the midpoint of the allowable range for coincident
+endpoints, which can give different results.
 
-**BSC intervals need not nest.** For example, take 6 experimental events
-out of 21. Convert the upper VE bound back to the lower probability limit.
+Both Blaker and this BSC construction stay within the Clopper--Pearson
+interval. For 16 of 78 events, BSC gives the same lower VE limit as
+Blaker and the same upper VE limit as Clopper--Pearson to the precision
+shown above. The calculation retains unrounded probability limits when
+transforming to VE.
+
+**BSC intervals need not nest.** For example, take 1 experimental event
+out of 6. Convert the lower VE bound back to the upper probability limit.
 
 ```{r bsc-nesting}
 event_probability <- function(ve, ratio) {
   odds <- ratio * (1 - ve)
   odds / (1 + odds)
 }
-bsc_lower <- vapply(c(.90, .95), function(level) {
-  ci <- ciBinomialExact(6, 21, ratio = ratio, conf.level = level, method = "bsc")
-  event_probability(ci$conf.high, ratio)
+bsc_upper <- vapply(c(.94, .95), function(level) {
+  ci <- ciBinomialExact(1, 6, ratio = ratio, conf.level = level, method = "bsc")
+  event_probability(ci$conf.low, ratio)
 }, numeric(1))
 ```
 
-The lower limit for $p$ rises from `r sprintf("%.5f", bsc_lower[1])` at
-90% to `r sprintf("%.5f", bsc_lower[2])` at 95%. Some values inside the
-90% interval therefore fall outside the 95% interval.
+The upper limit for $p$ falls from `r sprintf("%.5f", bsc_upper[1])` at
+94% to `r sprintf("%.5f", bsc_upper[2])` at 95%. For example, $p=0.61$
+is inside the 94% interval and outside the 95% interval.
 
 #### Coverage at 78 events
 

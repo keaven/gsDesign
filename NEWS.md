@@ -3,9 +3,10 @@
 ## New features
 
 - `ciBinomialExact()` now offers Blaker and Blyth–Still–Casella two-sided
-  intervals. Clopper–Pearson remains the default and is used for all one-sided
-  bounds. The Vaccine efficacy vignette compares coverage and illustrates
-  closed testing (#392).
+  intervals. The latter uses the StatXact convention for coincident limits.
+  Clopper–Pearson remains the default and is used for all one-sided bounds.
+  The Vaccine efficacy vignette compares coverage and illustrates closed
+  testing (#392).
 
 ## Testing
 
