@@ -2,3 +2,5 @@
 data/* binary
 src/* text=lf
 R/* text=lf
+# Snapshots keep printed output verbatim, including trailing spaces
+tests/snapshot/*.md -whitespace

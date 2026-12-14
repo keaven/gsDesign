@@ -1,3 +1,16 @@
+# gsDesign (development version)
+
+## Testing
+
+- Tests now use the dependency-free testit package instead of testthat, and
+  plot snapshots use svglite with the Liberation fonts instead of vdiffr,
+  removing testthat, vdiffr, and 13 other packages from the dependencies.
+  Printed output snapshots are Markdown files that show the code with its
+  output, and plot snapshots are SVG files that do not depend on system fonts.
+  Local test runs stop if the package cannot be installed, tests distinguish
+  classed errors from warnings, and creating a snapshot requires `--update`.
+  Tests run about twice as fast on CRAN (@nanxstats, #388, #389).
+
 # gsDesign 4.0.0 (December 2026)
 
 ## Breaking changes
