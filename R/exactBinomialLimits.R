@@ -38,10 +38,14 @@ blakerLowerLimit <- function(x, n, alpha) {
   max(lower, root - 2 * tol)
 }
 
-# Casella refinement with the endpoint convention used by StatXact and
-# rbscCI. Start with Clopper-Pearson, then raise each lower limit in
-# descending count order and lower the reflected upper limit in tandem.
-# Rows correspond to counts 0 through n.
+# Casella (1986) refinement with the endpoint rule implemented in rbscCI
+# by Shimeng Huang and Keith Winstein. Nan Xiao compared the endpoint
+# conventions, provided an R prototype and checked it against StatXact output
+# (https://github.com/keaven/gsDesign/pull/393#issuecomment-7688239720).
+#
+# Start with Clopper-Pearson, then raise each lower limit in descending
+# count order and lower the reflected upper limit in tandem. Rows
+# correspond to counts 0 through n.
 bscBinomialLimits <- function(n, alpha) {
   lower <- c(0, stats::qbeta(alpha / 2, 1:n, n:1))
   upper <- 1 - rev(lower)

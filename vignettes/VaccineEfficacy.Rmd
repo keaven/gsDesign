@@ -540,8 +540,9 @@ binomial model. They differ in how they allocate the 5% error probability.
   especially after transformation to VE.
 
 **Which BSC convention?** Several choices of coincident endpoints can give
-the required coverage. We use the convention of StatXact and the `rbscCI`
-package. Starting with the Clopper--Pearson intervals for all counts, we
+the required coverage. We use Casella's refinement [@Casella1986] with the
+endpoint selection rule implemented in the open-source `rbscCI` package
+[@rbscCI]. Starting with the Clopper--Pearson intervals for all counts, we
 visit counts $k=n,\ldots,1$ in that order. We raise the lower limit for
 $k$ and lower the upper limit for $n-k$ by the same amount, preserving
 coverage. When a lower limit reaches an upper limit, they can pass each
@@ -549,6 +550,12 @@ other only if the remaining counts still provide the required coverage.
 Otherwise they stay together where they met. The `BlythStillCasellaCI`
 package instead takes the midpoint of the allowable range for coincident
 endpoints, which can give different results.
+
+Nan Xiao compared these conventions, contributed an R prototype and
+independently checked the results. For 0 successes in 20 trials and 81
+successes in 263 trials, the 95% BSC limits for $p$ agree with the
+published StatXact® results [@Garner2015, p. 4] to four decimal places.
+StatXact is a registered trademark of Cytel Inc.
 
 Both Blaker and this BSC construction stay within the Clopper--Pearson
 interval. For 16 of 78 events, BSC gives the same lower VE limit as
