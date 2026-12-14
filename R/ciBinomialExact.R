@@ -78,12 +78,13 @@
 #' ciBinomialExact(16, 78, ratio = 3, method = "bsc")
 #' ciBinomialExact(16, 78, ratio = 3, conf.level = .975, alternative = "lower")
 ciBinomialExact <- function(
-    x,
-    n,
-    ratio = 1,
-    conf.level = 0.95,
-    alternative = c("two.sided", "lower", "upper"),
-    method = c("clopper-pearson", "blaker", "bsc")) {
+  x,
+  n,
+  ratio = 1,
+  conf.level = 0.95,
+  alternative = c("two.sided", "lower", "upper"),
+  method = c("clopper-pearson", "blaker", "bsc")
+) {
   alternative <- match.arg(alternative)
   method <- match.arg(method)
   validateExactCIInputs(x = x, n = n, ratio = ratio, conf.level = conf.level)
@@ -124,7 +125,8 @@ ciBinomialExact <- function(
     conf.low = efficacyFromEventProbability(p_upper, ratio),
     conf.high = efficacyFromEventProbability(p_lower, ratio),
     conf.level = conf.level,
-    method = switch(method,
+    method = switch(
+      method,
       "clopper-pearson" = "Clopper-Pearson",
       blaker = "Blaker",
       bsc = "Blyth-Still-Casella"
@@ -252,16 +254,17 @@ ciBinomialExact <- function(
 #' )
 #' }
 repeatedCIBinomialExact <- function(
-    gsD,
-    n.I = NULL,
-    x = NULL,
-    conf.level = 0.95,
-    tol = 1e-8,
-    maxiter = 100,
-    usTime = NULL,
-    finalReview = NULL,
-    sfu = NULL,
-    sfupar = NULL) {
+  gsD,
+  n.I = NULL,
+  x = NULL,
+  conf.level = 0.95,
+  tol = 1e-8,
+  maxiter = 100,
+  usTime = NULL,
+  finalReview = NULL,
+  sfu = NULL,
+  sfupar = NULL
+) {
   observed <- validateExactSequentialCIInputs(
     gsD = gsD,
     n.I = n.I,
@@ -286,18 +289,37 @@ repeatedCIBinomialExact <- function(
     sfupar = sfupar
   )
   target <- exactSpendTarget(spend_at(tail_alpha))
-  p_upper <- vapply(seq_along(x), function(j) {
-    exactThetaSup(n.I, target, j, x[j], tol = tol, maxiter = maxiter)
-  }, numeric(1))
-  p_lower <- vapply(seq_along(x), function(j) {
-    1 - exactThetaSup(n.I, target, j, n.I[j] - x[j], tol = tol, maxiter = maxiter)
-  }, numeric(1))
+  p_upper <- vapply(
+    seq_along(x),
+    function(j) {
+      exactThetaSup(n.I, target, j, x[j], tol = tol, maxiter = maxiter)
+    },
+    numeric(1)
+  )
+  p_lower <- vapply(
+    seq_along(x),
+    function(j) {
+      1 -
+        exactThetaSup(
+          n.I,
+          target,
+          j,
+          n.I[j] - x[j],
+          tol = tol,
+          maxiter = maxiter
+        )
+    },
+    numeric(1)
+  )
 
   data.frame(
     Analysis = seq_along(x),
     n.I = n.I,
     x = x,
-    estimate = efficacyFromEventProbability(ifelse(n.I > 0, x / n.I, NA_real_), ratio),
+    estimate = efficacyFromEventProbability(
+      ifelse(n.I > 0, x / n.I, NA_real_),
+      ratio
+    ),
     conf.low = efficacyFromEventProbability(p_upper, ratio),
     conf.high = efficacyFromEventProbability(p_lower, ratio),
     conf.level = conf.level,
@@ -341,16 +363,17 @@ repeatedCIBinomialExact <- function(
 #' sequentialCIBinomialExact(design, counts, x = c(12, 23, 38))
 #' }
 sequentialCIBinomialExact <- function(
-    gsD,
-    n.I = NULL,
-    x = NULL,
-    conf.level = 0.95,
-    tol = 1e-8,
-    maxiter = 100,
-    usTime = NULL,
-    finalReview = NULL,
-    sfu = NULL,
-    sfupar = NULL) {
+  gsD,
+  n.I = NULL,
+  x = NULL,
+  conf.level = 0.95,
+  tol = 1e-8,
+  maxiter = 100,
+  usTime = NULL,
+  finalReview = NULL,
+  sfu = NULL,
+  sfupar = NULL
+) {
   out <- repeatedCIBinomialExact(
     gsD = gsD,
     n.I = n.I,
@@ -375,48 +398,97 @@ efficacyFromEventProbability <- function(p, ratio) {
 }
 
 validateExactCIInputs <- function(x, n, ratio, conf.level) {
-  if (!is.numeric(x) || length(x) != 1 || !is.finite(x) || x != floor(x) || x < 0) {
+  if (
+    !is.numeric(x) || length(x) != 1 || !is.finite(x) || x != floor(x) || x < 0
+  ) {
     stop("x must be a non-negative integer", call. = FALSE)
   }
-  if (!is.numeric(n) || length(n) != 1 || !is.finite(n) || n != floor(n) || n < 1) {
+  if (
+    !is.numeric(n) || length(n) != 1 || !is.finite(n) || n != floor(n) || n < 1
+  ) {
     stop("n must be a positive integer", call. = FALSE)
   }
-  if (x > n) stop("x cannot exceed n", call. = FALSE)
-  if (!is.numeric(ratio) || length(ratio) != 1 || !is.finite(ratio) || ratio <= 0) {
+  if (x > n) {
+    stop("x cannot exceed n", call. = FALSE)
+  }
+  if (
+    !is.numeric(ratio) || length(ratio) != 1 || !is.finite(ratio) || ratio <= 0
+  ) {
     stop("ratio must be a finite positive scalar", call. = FALSE)
   }
-  if (!is.numeric(conf.level) || length(conf.level) != 1 ||
-      !is.finite(conf.level) || conf.level <= 0 || conf.level >= 1) {
+  if (
+    !is.numeric(conf.level) ||
+      length(conf.level) != 1 ||
+      !is.finite(conf.level) ||
+      conf.level <= 0 ||
+      conf.level >= 1
+  ) {
     stop("conf.level must be a scalar strictly between 0 and 1", call. = FALSE)
   }
 }
 
-validateExactSequentialCIInputs <- function(gsD, n.I, x, conf.level, tol, maxiter) {
+validateExactSequentialCIInputs <- function(
+  gsD,
+  n.I,
+  x,
+  conf.level,
+  tol,
+  maxiter
+) {
   if (!inherits(gsD, "gsSurv")) {
     stop("gsD must be an object of class gsSurv", call. = FALSE)
   }
   if (!(gsD$test.type %in% c(1, 4, 6, 8))) {
     stop("gsD$test.type must be 1, 4, 6, or 8", call. = FALSE)
   }
-  if (is.null(x) || !is.numeric(x) || length(x) < 1 ||
-      any(!is.finite(x)) || any(x != floor(x)) || any(x < 0)) {
-    stop("x must contain non-negative integer experimental arm event counts", call. = FALSE)
+  if (
+    is.null(x) ||
+      !is.numeric(x) ||
+      length(x) < 1 ||
+      any(!is.finite(x)) ||
+      any(x != floor(x)) ||
+      any(x < 0)
+  ) {
+    stop(
+      "x must contain non-negative integer experimental arm event counts",
+      call. = FALSE
+    )
   }
-  if (is.null(n.I)) n.I <- toInteger(gsD)$n.I
-  if (!is.numeric(n.I) || length(n.I) != length(x) || any(!is.finite(n.I)) ||
-      any(n.I != floor(n.I)) || any(n.I < 0)) {
-    stop("n.I must contain non-negative integers with the same length as x", call. = FALSE)
+  if (is.null(n.I)) {
+    n.I <- toInteger(gsD)$n.I
   }
-  if (any(x > n.I)) stop("x cannot exceed n.I", call. = FALSE)
+  if (
+    !is.numeric(n.I) ||
+      length(n.I) != length(x) ||
+      any(!is.finite(n.I)) ||
+      any(n.I != floor(n.I)) ||
+      any(n.I < 0)
+  ) {
+    stop(
+      "n.I must contain non-negative integers with the same length as x",
+      call. = FALSE
+    )
+  }
+  if (any(x > n.I)) {
+    stop("x cannot exceed n.I", call. = FALSE)
+  }
   validateExactCountHistory(n.I = n.I, x = x)
   validateExactCIInputs(
-    x = 0, n = 1, ratio = gsD$ratio, conf.level = conf.level
+    x = 0,
+    n = 1,
+    ratio = gsD$ratio,
+    conf.level = conf.level
   )
   if (!is.numeric(tol) || length(tol) != 1 || !is.finite(tol) || tol <= 0) {
     stop("tol must be a positive scalar", call. = FALSE)
   }
-  if (!is.numeric(maxiter) || length(maxiter) != 1 || !is.finite(maxiter) ||
-      maxiter < 1 || maxiter != floor(maxiter)) {
+  if (
+    !is.numeric(maxiter) ||
+      length(maxiter) != 1 ||
+      !is.finite(maxiter) ||
+      maxiter < 1 ||
+      maxiter != floor(maxiter)
+  ) {
     stop("maxiter must be a positive integer", call. = FALSE)
   }
   list(n.I = as.integer(n.I), x = as.integer(x))

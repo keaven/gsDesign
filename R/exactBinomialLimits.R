@@ -6,22 +6,35 @@
 # may fall again, so searching the full acceptability function can miss
 # the outer limit. Reflect this calculation for the upper limit.
 blakerLowerLimit <- function(x, n, alpha) {
-  if (x == 0) return(0)
+  if (x == 0) {
+    return(0)
+  }
   lower <- stats::qbeta(alpha / 2, x, n - x + 1)
   upper <- stats::qbeta(alpha, x, n - x + 1)
   k <- stats::qbinom(alpha / 2, n, lower)
   crossing <- function(p) {
     right <- stats::pbinom(x - 1, n, p, lower.tail = FALSE)
-    max(right + stats::pbinom(k - 1, n, p) - alpha,
-        right - stats::pbinom(k, n, p))
+    max(
+      right + stats::pbinom(k - 1, n, p) - alpha,
+      right - stats::pbinom(k, n, p)
+    )
   }
-  if (crossing(lower) >= 0) return(lower)
-  if (crossing(upper) <= 0) return(upper)
+  if (crossing(lower) >= 0) {
+    return(lower)
+  }
+  if (crossing(upper) <= 0) {
+    return(upper)
+  }
 
   # Round outward within numerical tolerance so reflected limits that
   # should coincide cannot leave a gap in coverage.
   tol <- 1e-15
-  root <- stats::uniroot(crossing, c(lower, upper), tol = tol, check.conv = TRUE)$root
+  root <- stats::uniroot(
+    crossing,
+    c(lower, upper),
+    tol = tol,
+    check.conv = TRUE
+  )$root
   max(lower, root - 2 * tol)
 }
 
@@ -30,15 +43,29 @@ blakerLowerLimit <- function(x, n, alpha) {
 # Differentiation equates the Bin(n - 1, p) masses at a - 1 and b at the
 # mode. Work with the excluded tails for accuracy at small alpha.
 bscBandEndpoint <- function(a, b, n, alpha, left) {
-  if (a > b) return(Inf)
-  if (a == 0) return(if (left) 0 else stats::qbeta(alpha, b + 1, n - b))
-  if (b == n) return(if (left) stats::qbeta(alpha, a, n - a + 1, lower.tail = FALSE) else 1)
-
-  mode <- stats::plogis((lchoose(n - 1, a - 1) - lchoose(n - 1, b)) / (b - a + 1))
-  excess <- function(p) {
-    stats::pbinom(a - 1, n, p) + stats::pbinom(b, n, p, lower.tail = FALSE) - alpha
+  if (a > b) {
+    return(Inf)
   }
-  if (excess(mode) > 0) return(Inf)
+  if (a == 0) {
+    return(if (left) 0 else stats::qbeta(alpha, b + 1, n - b))
+  }
+  if (b == n) {
+    return(
+      if (left) stats::qbeta(alpha, a, n - a + 1, lower.tail = FALSE) else 1
+    )
+  }
+
+  mode <- stats::plogis(
+    (lchoose(n - 1, a - 1) - lchoose(n - 1, b)) / (b - a + 1)
+  )
+  excess <- function(p) {
+    stats::pbinom(a - 1, n, p) +
+      stats::pbinom(b, n, p, lower.tail = FALSE) -
+      alpha
+  }
+  if (excess(mode) > 0) {
+    return(Inf)
+  }
   bracket <- if (left) c(0, mode) else c(mode, 1)
   stats::uniroot(excess, bracket, tol = 1e-14, check.conv = TRUE)$root
 }

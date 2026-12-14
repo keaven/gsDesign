@@ -10,12 +10,23 @@ for (package in c("BlakerCI", "BlythStillCasellaCI")) {
 compare_limits <- function(n, alpha, method) {
   if (method == "blaker") {
     local_limits <- function() {
-      lower <- vapply(0:n, gsDesign:::blakerLowerLimit, numeric(1), n = n, alpha = alpha)
+      lower <- vapply(
+        0:n,
+        gsDesign:::blakerLowerLimit,
+        numeric(1),
+        n = n,
+        alpha = alpha
+      )
       cbind(lower, 1 - rev(lower))
     }
     reference_limits <- function() {
-      t(vapply(0:n, BlakerCI::binom.blaker.limits, numeric(2),
-        n = n, level = 1 - alpha, tol = 1e-12
+      t(vapply(
+        0:n,
+        BlakerCI::binom.blaker.limits,
+        numeric(2),
+        n = n,
+        level = 1 - alpha,
+        tol = 1e-12
       ))
     }
   } else {
@@ -27,7 +38,9 @@ compare_limits <- function(n, alpha, method) {
   local_time <- system.time(local <- local_limits())
   reference_time <- system.time(reference <- reference_limits())
   data.frame(
-    method, n, alpha,
+    method,
+    n,
+    alpha,
     max_abs_error = max(abs(local - reference)),
     local_seconds = local_time[["elapsed"]],
     reference_seconds = reference_time[["elapsed"]]
@@ -35,9 +48,14 @@ compare_limits <- function(n, alpha, method) {
 }
 
 cases <- expand.grid(
-  n = c(21, 78, 200, 500, 1000), alpha = c(.05, .001),
-  method = c("blaker", "bsc"), stringsAsFactors = FALSE
+  n = c(21, 78, 200, 500, 1000),
+  alpha = c(.05, .001),
+  method = c("blaker", "bsc"),
+  stringsAsFactors = FALSE
 )
-results <- do.call(rbind, Map(compare_limits, cases$n, cases$alpha, cases$method))
+results <- do.call(
+  rbind,
+  Map(compare_limits, cases$n, cases$alpha, cases$method)
+)
 print(results, row.names = FALSE)
 stopifnot(all(results$max_abs_error < 1e-9))
