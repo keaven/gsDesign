@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gsDesign</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">4.0.0.9001</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">4.0.0.9002</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -890,38 +890,200 @@ continues to enforce future futility stopping.</p>
 <div class="section level3">
 <h3 id="exact-confidence-intervals">Exact confidence intervals<a class="anchor" aria-label="anchor" href="#exact-confidence-intervals"></a>
 </h3>
-<p>At a fixed analysis, <code><a href="../reference/ciBinomialExact.html">ciBinomialExact()</a></code> computes a
-Clopper–Pearson interval <span class="citation">(Clopper and Pearson
-1934)</span> for the conditional probability that an event is in the
-experimental group and transforms it to the VE or PE scale. The
-transformation is decreasing, so the two probability endpoints are
-reversed. For the 16 experimental group events among 78 total events
-reported above, the fixed look interval is:</p>
+<div class="section level4">
+<h4 id="choosing-a-fixed-look-interval">Choosing a fixed look interval<a class="anchor" aria-label="anchor" href="#choosing-a-fixed-look-interval"></a>
+</h4>
+<p>Suppose we had planned just one analysis at 78 events. With 16 events
+in the experimental group and 3 to 1 randomization, how much does the
+choice of exact interval affect the result?
+<code><a href="../reference/ciBinomialExact.html">ciBinomialExact()</a></code> first computes limits for the conditional
+probability <span class="math inline">\(p\)</span> that an event occurs
+in the experimental group. The transformation to VE is decreasing, so
+the upper limit for <span class="math inline">\(p\)</span> gives the
+lower limit for VE.</p>
 <div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ciBinomialExact.html">ciBinomialExact</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">16</span>, n <span class="op">=</span> <span class="fl">78</span>, ratio <span class="op">=</span> <span class="va">ratio</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_format.html" class="external-link">lt_format</a></span><span class="op">(</span>columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"estimate"</span>, <span class="st">"conf.low"</span>, <span class="st">"conf.high"</span><span class="op">)</span>, decimals <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
-<script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
-{
-  "data": {
-    "x": [16],
-    "n": [78],
-    "ratio": [3],
-    "estimate": [0.913978494623656],
-    "conf.low": [0.849097316612144],
-    "conf.high": [0.95366657170832],
-    "conf.level": [0.95],
-    "method": ["Clopper-Pearson"]
-  },
-  "ops": [
-    {
-      "type": "fmt_number",
-      "columns": ["estimate", "conf.low", "conf.high"],
-      "decimals": 3
-    }
-  ]
-}
-})</script><p>Repeated intervals are obtained by inverting the exact group
+<code class="sourceCode R"><span><span class="va">ci_methods</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"clopper-pearson"</span>, <span class="st">"blaker"</span>, <span class="st">"bsc"</span><span class="op">)</span></span>
+<span><span class="va">fixed_ci</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">ci_methods</span>, <span class="kw">function</span><span class="op">(</span><span class="va">method</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="../reference/ciBinomialExact.html">ciBinomialExact</a></span><span class="op">(</span><span class="fl">16</span>, <span class="fl">78</span>, ratio <span class="op">=</span> <span class="va">ratio</span>, method <span class="op">=</span> <span class="va">method</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    Method <span class="op">=</span> <span class="va">fixed_ci</span><span class="op">$</span><span class="va">method</span>,</span>
+<span>    Estimate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3f%%"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">fixed_ci</span><span class="op">$</span><span class="va">estimate</span><span class="op">)</span>,</span>
+<span>    Lower <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3f%%"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">fixed_ci</span><span class="op">$</span><span class="va">conf.low</span><span class="op">)</span>,</span>
+<span>    Upper <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3f%%"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">fixed_ci</span><span class="op">$</span><span class="va">conf.high</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  align <span class="op">=</span> <span class="st">"lrrr"</span>,</span>
+<span>  caption <span class="op">=</span> <span class="st">"Estimated VE and two-sided 95% confidence limits at a fixed look."</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<caption>Estimated VE and two-sided 95% confidence limits at a fixed
+look.</caption>
+<thead><tr class="header">
+<th align="left">Method</th>
+<th align="right">Estimate</th>
+<th align="right">Lower</th>
+<th align="right">Upper</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Clopper-Pearson</td>
+<td align="right">91.398%</td>
+<td align="right">84.910%</td>
+<td align="right">95.367%</td>
+</tr>
+<tr class="even">
+<td align="left">Blaker</td>
+<td align="right">91.398%</td>
+<td align="right">85.163%</td>
+<td align="right">95.286%</td>
+</tr>
+<tr class="odd">
+<td align="left">Blyth-Still-Casella</td>
+<td align="right">91.398%</td>
+<td align="right">85.163%</td>
+<td align="right">95.367%</td>
+</tr>
+</tbody>
+</table>
+<p>All three methods guarantee at least 95% coverage under the
+conditional binomial model. They differ in how they allocate the 5%
+error probability.</p>
+<ul>
+<li>
+<strong>Clopper–Pearson</strong> <span class="citation">(Clopper and
+Pearson 1934)</span>, the default, limits the probability of missing the
+true value in each direction to 2.5%.</li>
+<li>
+<strong>Blaker</strong> <span class="citation">(Blaker 2000)</span>
+adds the smaller tail probability to the largest opposite tail
+probability no greater than it. The interval spans the outer limits of
+the values accepted by this two-sided test, including any gaps.
+Increasing the confidence level can leave a limit unchanged, but the
+intervals remain nested.</li>
+<li>
+<strong>Blyth–Still–Casella (BSC)</strong> <span class="citation">(Blyth and Still 1983; Casella 1986)</span> shortens
+intervals across the family of possible counts. It can give different
+results from Blaker because it constructs the acceptance regions
+jointly. Neither method guarantees the shortest interval for every
+observation, especially after transformation to VE.</li>
+</ul>
+<p><strong>Which BSC convention?</strong> Several choices of coincident
+endpoints can give the required coverage. We use Casella’s refinement
+<span class="citation">(Casella 1986)</span> with the endpoint selection
+rule implemented in the open source <code>rbscCI</code> package <span class="citation">(Huang and Winstein 2024)</span>. Starting with the
+Clopper–Pearson intervals for all counts, we visit counts <span class="math inline">\(k=n,\ldots,1\)</span> in that order. We raise the
+lower limit for <span class="math inline">\(k\)</span> and lower the
+upper limit for <span class="math inline">\(n-k\)</span> by the same
+amount, preserving coverage. When a lower limit reaches an upper limit,
+they can pass each other only if the remaining counts still provide the
+required coverage. Otherwise they stay together where they met. The
+<code>BlythStillCasellaCI</code> package instead takes the midpoint of
+the allowable range for coincident endpoints, which can give different
+results.</p>
+<p>Nan Xiao compared these conventions, contributed an R prototype and
+independently checked the results. For 0 successes in 20 trials and 81
+successes in 263 trials, the 95% BSC limits for <span class="math inline">\(p\)</span> agree with the published StatXact®
+results <span class="citation">(Garner 2015, 4)</span> to four decimal
+places. StatXact is a registered trademark of Cytel Inc.</p>
+<p>Both Blaker and this BSC construction stay within the Clopper–Pearson
+interval. For 16 of 78 events, BSC gives the same lower VE limit as
+Blaker and the same upper VE limit as Clopper–Pearson to the precision
+shown above. The calculation retains unrounded probability limits when
+transforming to VE.</p>
+<p><strong>BSC intervals need not nest.</strong> For example, take 1
+experimental event out of 6. Convert the lower VE bound back to the
+upper probability limit.</p>
+<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">event_probability</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">ve</span>, <span class="va">ratio</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">odds</span> <span class="op">&lt;-</span> <span class="va">ratio</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">ve</span><span class="op">)</span></span>
+<span>  <span class="va">odds</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">odds</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">bsc_upper</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.94</span>, <span class="fl">.95</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">level</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">ci</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ciBinomialExact.html">ciBinomialExact</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">6</span>, ratio <span class="op">=</span> <span class="va">ratio</span>, conf.level <span class="op">=</span> <span class="va">level</span>, method <span class="op">=</span> <span class="st">"bsc"</span><span class="op">)</span></span>
+<span>  <span class="fu">event_probability</span><span class="op">(</span><span class="va">ci</span><span class="op">$</span><span class="va">conf.low</span>, <span class="va">ratio</span><span class="op">)</span></span>
+<span><span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>The upper limit for <span class="math inline">\(p\)</span> falls from
+0.62038 at 94% to 0.59812 at 95%. For example, <span class="math inline">\(p=0.61\)</span> is inside the 94% interval and
+outside the 95% interval.</p>
+</div>
+<div class="section level4">
+<h4 id="coverage-at-78-events">Coverage at 78 events<a class="anchor" aria-label="anchor" href="#coverage-at-78-events"></a>
+</h4>
+<p>For each true VE on the grid, we sum the binomial probabilities of
+all counts from 0 through 78 whose intervals contain that VE. The dashed
+line marks nominal coverage. The jumps occur when a count enters or
+leaves the set of covering intervals. The panels use the same scale.</p>
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ve_grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, length.out <span class="op">=</span> <span class="fl">2001</span><span class="op">)</span></span>
+<span><span class="va">coverage</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">ci_methods</span>, <span class="kw">function</span><span class="op">(</span><span class="va">method</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">intervals</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">78</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu"><a href="../reference/ciBinomialExact.html">ciBinomialExact</a></span><span class="op">(</span><span class="va">x</span>, <span class="fl">78</span>, ratio <span class="op">=</span> <span class="va">ratio</span>, method <span class="op">=</span> <span class="va">method</span><span class="op">)</span></span>
+<span>  <span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">probability</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">ve_grid</span>, <span class="kw">function</span><span class="op">(</span><span class="va">ve</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">covers</span> <span class="op">&lt;-</span> <span class="va">intervals</span><span class="op">$</span><span class="va">conf.low</span> <span class="op">&lt;=</span> <span class="va">ve</span> <span class="op">&amp;</span> <span class="va">ve</span> <span class="op">&lt;=</span> <span class="va">intervals</span><span class="op">$</span><span class="va">conf.high</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">dbinom</a></span><span class="op">(</span><span class="va">intervals</span><span class="op">$</span><span class="va">x</span><span class="op">[</span><span class="va">covers</span><span class="op">]</span>, <span class="fl">78</span>, <span class="fu">event_probability</span><span class="op">(</span><span class="va">ve</span>, <span class="va">ratio</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>ve <span class="op">=</span> <span class="va">ve_grid</span>, coverage <span class="op">=</span> <span class="va">probability</span>, method <span class="op">=</span> <span class="va">intervals</span><span class="op">$</span><span class="va">method</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">coverage</span><span class="op">$</span><span class="va">method</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">coverage</span><span class="op">$</span><span class="va">method</span>, levels <span class="op">=</span> <span class="va">fixed_ci</span><span class="op">$</span><span class="va">method</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">coverage</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">ve</span>, <span class="va">coverage</span>, colour <span class="op">=</span> <span class="va">method</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">.95</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>show.legend <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">method</span>, ncol <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_colour_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#325A88"</span>, <span class="st">"#00796B"</span>, <span class="st">"#AB4A18"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>labels <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/label_percent.html" class="external-link">label_percent</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_continuous</a></span><span class="op">(</span></span>
+<span>    breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.95</span>, <span class="fl">.975</span>, <span class="fl">1</span><span class="op">)</span>, labels <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/label_percent.html" class="external-link">label_percent</a></span><span class="op">(</span>accuracy <span class="op">=</span> <span class="fl">.1</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"True vaccine efficacy"</span>, y <span class="op">=</span> <span class="st">"Exact coverage"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_bw</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p><img src="VaccineEfficacy_files/figure-html/fixed-look-coverage-1.png" class="r-plt" alt="Exact coverage of 95% Clopper-Pearson, Blaker and Blyth-Still-Casella intervals across true vaccine efficacy at 78 events." width="100%" style="display: block; margin: auto;"></p>
+<p>Clopper–Pearson often exceeds the nominal coverage by more than the
+other two methods. Blaker and BSC can use more of the available total
+error by allowing either tail to exceed 2.5%. This matters for
+directional decisions.</p>
+</div>
+<div class="section level4">
+<h4 id="one-sided-bounds-and-closed-testing">One-sided bounds and closed testing<a class="anchor" aria-label="anchor" href="#one-sided-bounds-and-closed-testing"></a>
+</h4>
+<p>Consider two elementary hypotheses tested with a one-sided familywise
+error rate of 0.025. Under closed testing <span class="citation">(Marcus
+et al. 1976)</span>, rejecting the VE hypothesis requires rejecting
+every intersection containing it, including the VE hypothesis itself,
+with prespecified valid local tests. Suppose the Bonferroni test for the
+intersection rejects if either one-sided p-value is at most 0.0125. A
+p-value of 0.010 for the other endpoint rejects the intersection.</p>
+<p>Now test <span class="math inline">\(H_0: \mathrm{VE} \le
+85\%\)</span> at the local level <span class="math inline">\(a=0.025\)</span>. Fewer experimental events
+support greater VE, so we use the lower tail of the binomial count at
+the null boundary.</p>
+<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">p_ve</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">pbinom</a></span><span class="op">(</span><span class="fl">16</span>, <span class="fl">78</span>, <span class="fu">event_probability</span><span class="op">(</span><span class="fl">.85</span>, <span class="va">ratio</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">lower_ve</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ciBinomialExact.html">ciBinomialExact</a></span><span class="op">(</span></span>
+<span>  <span class="fl">16</span>, <span class="fl">78</span>, ratio <span class="op">=</span> <span class="va">ratio</span>, conf.level <span class="op">=</span> <span class="fl">1</span> <span class="op">-</span> <span class="fl">.025</span>, alternative <span class="op">=</span> <span class="st">"lower"</span></span>
+<span><span class="op">)</span><span class="op">$</span><span class="va">conf.low</span></span></code></pre></div>
+<p>The one-sided p-value is 0.02642 and the 97.5% lower Clopper–Pearson
+bound is 84.910%. The VE hypothesis remains unrejected, even though both
+95% Blaker and BSC intervals exclude 85%. Use the one-sided bound at
+level <span class="math inline">\(1-a\)</span> for this decision.
+<code><a href="../reference/ciBinomialExact.html">ciBinomialExact()</a></code> always uses Clopper–Pearson for one-sided
+bounds.</p>
+<p>For a <strong>two-sided point null</strong>, a prespecified Blaker
+test may reject a value inside a gap filled by the interval. BSC
+exclusion is a valid test at a specified level, but non-nesting prevents
+inversion to a single ordinary p-value across levels. All intervals
+above are marginal. Simultaneous intervals compatible with a closed
+testing procedure require a separate construction.</p>
+</div>
+<div class="section level4">
+<h4 id="repeated-and-sequential-intervals">Repeated and sequential intervals<a class="anchor" aria-label="anchor" href="#repeated-and-sequential-intervals"></a>
+</h4>
+<p>For a trial monitored over time, the fixed look choices above do not
+adjust for stopping. They leave the spending functions, boundaries and
+repeated and sequential intervals unchanged.</p>
+<p>Repeated intervals are obtained by inverting the exact group
 sequential test at each analysis <span class="citation">(Jennison and
 Turnbull 1984; Coe and Tamhane 1993)</span>. As in the corresponding
 asymptotic construction, a two-sided <span class="math inline">\(1-\alpha\)</span> interval uses <span class="math inline">\(\alpha/2\)</span> in each direction with the same
@@ -933,7 +1095,7 @@ because event counts are discrete.</p>
 the first experimental group count is not reported in this example, the
 following uses 9 events at the first look only to illustrate the
 calculation:</p>
-<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">illustrative_x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">9</span>, <span class="fl">16</span><span class="op">)</span></span>
 <span><span class="va">repeated_ci</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/repeatedCIBinomialExact.html">repeatedCIBinomialExact</a></span><span class="op">(</span></span>
 <span>  <span class="va">xx</span>, n.I <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">78</span><span class="op">)</span>, x <span class="op">=</span> <span class="va">illustrative_x</span></span>
@@ -977,6 +1139,7 @@ analysis. Thus sequential intervals can only narrow as analyses
 accumulate.</p>
 </div>
 </div>
+</div>
 <div class="section level2">
 <h2 id="summary">Summary<a class="anchor" aria-label="anchor" href="#summary"></a>
 </h2>
@@ -995,6 +1158,21 @@ and trial duration.</p>
 <h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <div id="refs" class="references csl-bib-body hanging-indent">
+<div id="ref-Blaker2000" class="csl-entry">
+Blaker, Helge. 2000. <span>“Confidence Curves and Improved Exact
+Confidence Intervals for Discrete Distributions.”</span> <em>Canadian
+Journal of Statistics</em> 28 (4): 783–98.
+</div>
+<div id="ref-blyth1983binomial" class="csl-entry">
+Blyth, Colin R, and Harold A Still. 1983. <span>“Binomial Confidence
+Intervals.”</span> <em>Journal of the American Statistical
+Association</em> 78 (381): 108–16.
+</div>
+<div id="ref-Casella1986" class="csl-entry">
+Casella, George. 1986. <span>“Refining Binomial Confidence
+Intervals.”</span> <em>Canadian Journal of Statistics</em> 14 (2):
+113–29.
+</div>
 <div id="ref-ChanBohidar" class="csl-entry">
 Chan, Ivan SF, and Norman R Bohidar. 1998. <span>“Exact Power and Sample
 Size for Vaccine Efficacy Studies.”</span> <em>Communications in
@@ -1010,6 +1188,15 @@ Coe, Paul R., and Ajit C. Tamhane. 1993. <span>“Exact Repeated
 Confidence Intervals for <span>Bernoulli</span> Parameters in a Group
 Sequential Clinical Trial.”</span> <em>Controlled Clinical Trials</em>
 14 (1): 19–29.
+</div>
+<div id="ref-Garner2015" class="csl-entry">
+Garner, Will. 2015. <span>“Constructing Confidence Intervals for a
+Single Binomial Proportion in <span>SAS</span>.”</span> <em>Proceedings
+of the Western Users of SAS Software Conference</em>. <a href="https://www.wuss.org/proceedings/2015/wuss2015.081.st.pdf" class="external-link">https://www.wuss.org/proceedings/2015/wuss2015.081.st.pdf</a>.
+</div>
+<div id="ref-rbscCI" class="csl-entry">
+Huang, Shimeng, and Keith Winstein. 2024. <em><span class="nocase">rbscCI</span>: <span>Blyth-Still-Casella</span>
+Confidence Interval</em>. <a href="https://CRAN.R-project.org/package=rbscCI" class="external-link">https://CRAN.R-project.org/package=rbscCI</a>.
 </div>
 <div id="ref-JennisonTurnbull1984" class="csl-entry">
 Jennison, Christopher, and Bruce W. Turnbull. 1984. <span>“Repeated
@@ -1032,6 +1219,11 @@ Shcheblyakov, et al.</span> 2021. <span>“Safety and Efficacy of an rAd26
 and rAd5 Vector-Based Heterologous Prime-Boost COVID-19 Vaccine: An
 Interim Analysis of a Randomised Controlled Phase 3 Trial in
 Russia.”</span> <em>The Lancet</em> 397 (10275): 671–81.
+</div>
+<div id="ref-Marcus1976" class="csl-entry">
+Marcus, Ruth, Eric Peritz, and K. R. Gabriel. 1976. <span>“On Closed
+Testing Procedures with Special Reference to Ordered Analysis of
+Variance.”</span> <em>Biometrika</em> 63 (3): 655–60.
 </div>
 </div>
 </div>

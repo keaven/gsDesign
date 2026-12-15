@@ -5,9 +5,9 @@
       fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
     }
   };
-</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Exact confidence intervals for vaccine or prevention efficacy — ciBinomialExact"><meta name="description" content="Computes a fixed look Clopper–Pearson confidence interval for vaccine or
-prevention efficacy after conditioning on the total number of events."><meta property="og:description" content="Computes a fixed look Clopper–Pearson confidence interval for vaccine or
-prevention efficacy after conditioning on the total number of events."><meta property="og:image" content="https://keaven.github.io/gsDesign/logo.png"></head><body>
+</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Exact confidence intervals for vaccine or prevention efficacy — ciBinomialExact"><meta name="description" content="Computes an exact confidence interval for vaccine or prevention efficacy
+at a fixed look, conditional on the total number of events."><meta property="og:description" content="Computes an exact confidence interval for vaccine or prevention efficacy
+at a fixed look, conditional on the total number of events."><meta property="og:image" content="https://keaven.github.io/gsDesign/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -15,7 +15,7 @@ prevention efficacy after conditioning on the total number of events."><meta pro
 
     <a class="navbar-brand me-2" href="../index.html">gsDesign</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">4.0.0.9001</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">4.0.0.9002</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,8 +79,8 @@ prevention efficacy after conditioning on the total number of events."><meta pro
     </div>
 
     <div class="ref-description section level2">
-    <p>Computes a fixed look Clopper–Pearson confidence interval for vaccine or
-prevention efficacy after conditioning on the total number of events.</p>
+    <p>Computes an exact confidence interval for vaccine or prevention efficacy
+at a fixed look, conditional on the total number of events.</p>
     </div>
 
     <div class="section level2">
@@ -90,7 +90,8 @@ prevention efficacy after conditioning on the total number of events.</p>
 <span>  <span class="va">n</span>,</span>
 <span>  ratio <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  conf.level <span class="op">=</span> <span class="fl">0.95</span>,</span>
-<span>  alternative <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"two.sided"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span><span class="op">)</span></span>
+<span>  alternative <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"two.sided"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span><span class="op">)</span>,</span>
+<span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"clopper-pearson"</span>, <span class="st">"blaker"</span>, <span class="st">"bsc"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -118,21 +119,88 @@ prevention efficacy after conditioning on the total number of events.</p>
 <dd><p>Character string specifying a two-sided interval, a
 lower confidence bound, or an upper confidence bound for efficacy.</p></dd>
 
+
+<dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
+<dd><p>Two-sided interval method. Choose <code>"clopper-pearson"</code>
+(default), <code>"blaker"</code>, or <code>"bsc"</code> (Blyth–Still–Casella).
+One-sided bounds always use Clopper–Pearson. Requesting another method
+for a one-sided bound gives a warning.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A one-row data frame containing the observed counts, randomization
-  ratio, efficacy estimate, confidence limits, and confidence level.</p>
+  ratio, efficacy estimate, confidence limits, confidence level and the
+  <code>method</code> used.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Conditional on <code>n</code>, <code>x</code> is binomial with event probability
-<code>p</code> in the experimental group. Clopper–Pearson limits for <code>p</code>
+<code>p</code> in the experimental group. The limits for <code>p</code>
 are transformed using
 <code>efficacy = 1 - p / (ratio * (1 - p))</code>. Because this transformation is
 decreasing, the probability limits are reversed on the efficacy scale.
 The same calculation applies to vaccine efficacy (VE) and prevention
 efficacy (PE).</p>
+<p>At confidence level \(1-\alpha\), all three two-sided methods bound
+total noncoverage by \(\alpha\). Clopper–Pearson bounds each
+tail by \(\alpha/2\). The other methods can give shorter intervals by
+allowing unequal tail probabilities.</p>
+<p>Blaker's exact test adds the smaller tail probability to the largest
+opposite tail probability no greater than it. The interval spans the
+outer limits of the accepted set and may fill gaps in that set. Intervals
+are nested across confidence levels, though an endpoint may stay fixed.</p>
+<p>Blyth–Still–Casella (BSC) uses Casella's (1986) refinement with the
+endpoint selection rule implemented in the open source <span class="pkg">rbscCI</span>
+package (Huang and Winstein, 2024). The algorithm starts with the
+Clopper–Pearson intervals for all counts at fixed <code>n</code>. In descending
+count order, it raises each lower probability limit as far as coverage
+permits and lowers the upper limit for the complementary count by the
+same amount.
+If two limits meet and coverage prevents them from passing each other,
+they remain together at that point. The midpoint convention used by
+<span class="pkg">BlythStillCasellaCI</span> can give different limits.</p>
+<p>Both Blaker and this BSC construction give intervals contained in the
+corresponding Clopper–Pearson interval. BSC intervals need not be
+nested across confidence levels or shortest for each observed count.</p>
+<p>For both examples in Garner (2015, p. 4), the 95% BSC limits for
+\(p\) agree with the published StatXact® results to four
+decimal places. StatXact is a registered trademark of Cytel Inc.</p>
+<p>These are marginal intervals. In closed testing, use prespecified valid
+local tests for every intersection containing the hypothesis, including
+the hypothesis itself. For a one-sided efficacy test at level \(a\),
+use the corresponding one-sided bound at confidence level \(1-a\).
+A two-sided Blaker or BSC interval at \(1-2a\) does not guarantee
+one-sided error control at \(a\). See the Vaccine efficacy trial design
+vignette for a worked example and a coverage comparison.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="acknowledgments">Acknowledgments<a class="anchor" aria-label="anchor" href="#acknowledgments"></a></h2>
+
+
+<p>Nan Xiao compared the BSC endpoint conventions, contributed an R
+prototype for the refinement and independently checked the results.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
+    <p>Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
+fiducial limits illustrated in the case of the binomial.
+<em>Biometrika</em>, 26, 404–413.</p>
+<p>Blaker, H. (2000). Confidence curves and improved exact confidence
+intervals for discrete distributions.
+<em>Canadian Journal of Statistics</em>, 28, 783–798.</p>
+<p>Blyth, C. R. and Still, H. A. (1983). Binomial confidence intervals.
+<em>Journal of the American Statistical Association</em>, 78, 108–116.</p>
+<p>Casella, G. (1986). Refining binomial confidence intervals.
+<em>Canadian Journal of Statistics</em>, 14, 113–129.</p>
+<p>Huang, S. and Winstein, K. (2024). <em>rbscCI: Blyth–Still–Casella
+Confidence Interval</em>. R package version 0.1.1.</p>
+<p>Garner, W. (2015). Constructing confidence intervals for a single binomial
+proportion in SAS. <em>Western Users of SAS Software</em>, paper 81.
+<a href="https://www.wuss.org/proceedings/2015/wuss2015.081.st.pdf" class="external-link">https://www.wuss.org/proceedings/2015/wuss2015.081.st.pdf</a></p>
+<p>Marcus, R., Peritz, E. and Gabriel, K. R. (1976). On closed testing
+procedures with special reference to ordered analysis of variance.
+<em>Biometrika</em>, 63, 655–660.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -145,6 +213,15 @@ efficacy (PE).</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">ciBinomialExact</span><span class="op">(</span>x <span class="op">=</span> <span class="fl">16</span>, n <span class="op">=</span> <span class="fl">78</span>, ratio <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    x  n ratio  estimate  conf.low conf.high conf.level          method</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 16 78     3 0.9139785 0.8490973 0.9536666       0.95 Clopper-Pearson</span>
+<span class="r-in"><span><span class="fu">ciBinomialExact</span><span class="op">(</span><span class="fl">16</span>, <span class="fl">78</span>, ratio <span class="op">=</span> <span class="fl">3</span>, method <span class="op">=</span> <span class="st">"blaker"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    x  n ratio  estimate  conf.low conf.high conf.level method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 16 78     3 0.9139785 0.8516271 0.9528576       0.95 Blaker</span>
+<span class="r-in"><span><span class="fu">ciBinomialExact</span><span class="op">(</span><span class="fl">16</span>, <span class="fl">78</span>, ratio <span class="op">=</span> <span class="fl">3</span>, method <span class="op">=</span> <span class="st">"bsc"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    x  n ratio  estimate  conf.low conf.high conf.level              method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 16 78     3 0.9139785 0.8516271 0.9536666       0.95 Blyth-Still-Casella</span>
+<span class="r-in"><span><span class="fu">ciBinomialExact</span><span class="op">(</span><span class="fl">16</span>, <span class="fl">78</span>, ratio <span class="op">=</span> <span class="fl">3</span>, conf.level <span class="op">=</span> <span class="fl">.975</span>, alternative <span class="op">=</span> <span class="st">"lower"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    x  n ratio  estimate  conf.low conf.high conf.level          method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 16 78     3 0.9139785 0.8490973         1      0.975 Clopper-Pearson</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -561,7 +561,7 @@ assumed HR’s drift is obtained by method-specific scaling:
 
 This reproduces the design power exactly at `hr = hr1` and scales
 correctly for other hazard ratios, matching
-[`rpact::getPowerSurvival()`](https://docs.rpact.org/reference/getPowerSurvival.html)
+[`rpact::getPowerSurvival()`](https://docs.rpact.org//reference/getPowerSurvival.html)
 to within 0.5% across methods.
 
 ``` r

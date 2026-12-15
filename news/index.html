@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gsDesign</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">4.0.0.9001</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">4.0.0.9002</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,6 +77,11 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="gsdesign-development-version">gsDesign (development version)<a class="anchor" aria-label="anchor" href="#gsdesign-development-version"></a></h2>
+<div class="section level3">
+<h3 id="new-features-development-version">New features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/ciBinomialExact.html">ciBinomialExact()</a></code> now offers Blaker and Blyth–Still–Casella two-sided intervals. The latter uses the endpoint rule implemented in rbscCI. Clopper–Pearson remains the default and is used for all one-sided bounds. The Vaccine efficacy vignette compares coverage and illustrates closed testing (<a href="https://github.com/keaven" class="external-link">@keaven</a>, <a href="https://github.com/nanxstats" class="external-link">@nanxstats</a>, <a href="https://github.com/keaven/gsDesign/issues/392" class="external-link">#392</a>, <a href="https://github.com/keaven/gsDesign/issues/393" class="external-link">#393</a>).</li>
+</ul></div>
 <div class="section level3">
 <h3 id="testing-development-version">Testing<a class="anchor" aria-label="anchor" href="#testing-development-version"></a></h3>
 <ul><li>Tests now use the dependency-free testit package instead of testthat, and plot snapshots use svglite with the Liberation fonts instead of vdiffr, removing testthat, vdiffr, and 13 other packages from the dependencies. Printed output snapshots are Markdown files that show the code with its output, and plot snapshots are SVG files that do not depend on system fonts. Local test runs stop if the package cannot be installed, tests distinguish classed errors from warnings, and creating a snapshot requires <code>--update</code>. Tests run about twice as fast on CRAN (<a href="https://github.com/nanxstats" class="external-link">@nanxstats</a>, <a href="https://github.com/keaven/gsDesign/issues/388" class="external-link">#388</a>, <a href="https://github.com/keaven/gsDesign/issues/389" class="external-link">#389</a>).</li>

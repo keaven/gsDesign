@@ -631,21 +631,190 @@ ggplot2::ggplot(
 
 ### Exact confidence intervals
 
-At a fixed analysis,
+#### Choosing a fixed look interval
+
+Suppose we had planned just one analysis at 78 events. With 16 events in
+the experimental group and 3 to 1 randomization, how much does the
+choice of exact interval affect the result?
 [`ciBinomialExact()`](https://keaven.github.io/gsDesign/reference/ciBinomialExact.md)
-computes a Clopper–Pearson interval (Clopper and Pearson 1934) for the
-conditional probability that an event is in the experimental group and
-transforms it to the VE or PE scale. The transformation is decreasing,
-so the two probability endpoints are reversed. For the 16 experimental
-group events among 78 total events reported above, the fixed look
-interval is:
+first computes limits for the conditional probability \\p\\ that an
+event occurs in the experimental group. The transformation to VE is
+decreasing, so the upper limit for \\p\\ gives the lower limit for VE.
 
 ``` r
 
-ciBinomialExact(x = 16, n = 78, ratio = ratio) |>
-  lt() |>
-  lt_format(columns = c("estimate", "conf.low", "conf.high"), decimals = 3)
+ci_methods <- c("clopper-pearson", "blaker", "bsc")
+fixed_ci <- do.call(rbind, lapply(ci_methods, function(method) {
+  ciBinomialExact(16, 78, ratio = ratio, method = method)
+}))
+knitr::kable(
+  data.frame(
+    Method = fixed_ci$method,
+    Estimate = sprintf("%.3f%%", 100 * fixed_ci$estimate),
+    Lower = sprintf("%.3f%%", 100 * fixed_ci$conf.low),
+    Upper = sprintf("%.3f%%", 100 * fixed_ci$conf.high)
+  ),
+  align = "lrrr",
+  caption = "Estimated VE and two-sided 95% confidence limits at a fixed look."
+)
 ```
+
+| Method              | Estimate |   Lower |   Upper |
+|:--------------------|---------:|--------:|--------:|
+| Clopper-Pearson     |  91.398% | 84.910% | 95.367% |
+| Blaker              |  91.398% | 85.163% | 95.286% |
+| Blyth-Still-Casella |  91.398% | 85.163% | 95.367% |
+
+Estimated VE and two-sided 95% confidence limits at a fixed look.
+{.table}
+
+All three methods guarantee at least 95% coverage under the conditional
+binomial model. They differ in how they allocate the 5% error
+probability.
+
+- **Clopper–Pearson** (Clopper and Pearson 1934), the default, limits
+  the probability of missing the true value in each direction to 2.5%.
+- **Blaker** (Blaker 2000) adds the smaller tail probability to the
+  largest opposite tail probability no greater than it. The interval
+  spans the outer limits of the values accepted by this two-sided test,
+  including any gaps. Increasing the confidence level can leave a limit
+  unchanged, but the intervals remain nested.
+- **Blyth–Still–Casella (BSC)** (Blyth and Still 1983; Casella 1986)
+  shortens intervals across the family of possible counts. It can give
+  different results from Blaker because it constructs the acceptance
+  regions jointly. Neither method guarantees the shortest interval for
+  every observation, especially after transformation to VE.
+
+**Which BSC convention?** Several choices of coincident endpoints can
+give the required coverage. We use Casella’s refinement (Casella 1986)
+with the endpoint selection rule implemented in the open source `rbscCI`
+package (Huang and Winstein 2024). Starting with the Clopper–Pearson
+intervals for all counts, we visit counts \\k=n,\ldots,1\\ in that
+order. We raise the lower limit for \\k\\ and lower the upper limit for
+\\n-k\\ by the same amount, preserving coverage. When a lower limit
+reaches an upper limit, they can pass each other only if the remaining
+counts still provide the required coverage. Otherwise they stay together
+where they met. The `BlythStillCasellaCI` package instead takes the
+midpoint of the allowable range for coincident endpoints, which can give
+different results.
+
+Nan Xiao compared these conventions, contributed an R prototype and
+independently checked the results. For 0 successes in 20 trials and 81
+successes in 263 trials, the 95% BSC limits for \\p\\ agree with the
+published StatXact® results (Garner 2015, 4) to four decimal places.
+StatXact is a registered trademark of Cytel Inc.
+
+Both Blaker and this BSC construction stay within the Clopper–Pearson
+interval. For 16 of 78 events, BSC gives the same lower VE limit as
+Blaker and the same upper VE limit as Clopper–Pearson to the precision
+shown above. The calculation retains unrounded probability limits when
+transforming to VE.
+
+**BSC intervals need not nest.** For example, take 1 experimental event
+out of 6. Convert the lower VE bound back to the upper probability
+limit.
+
+``` r
+
+event_probability <- function(ve, ratio) {
+  odds <- ratio * (1 - ve)
+  odds / (1 + odds)
+}
+bsc_upper <- vapply(c(.94, .95), function(level) {
+  ci <- ciBinomialExact(1, 6, ratio = ratio, conf.level = level, method = "bsc")
+  event_probability(ci$conf.low, ratio)
+}, numeric(1))
+```
+
+The upper limit for \\p\\ falls from 0.62038 at 94% to 0.59812 at 95%.
+For example, \\p=0.61\\ is inside the 94% interval and outside the 95%
+interval.
+
+#### Coverage at 78 events
+
+For each true VE on the grid, we sum the binomial probabilities of all
+counts from 0 through 78 whose intervals contain that VE. The dashed
+line marks nominal coverage. The jumps occur when a count enters or
+leaves the set of covering intervals. The panels use the same scale.
+
+``` r
+
+ve_grid <- seq(0, 1, length.out = 2001)
+coverage <- do.call(rbind, lapply(ci_methods, function(method) {
+  intervals <- do.call(rbind, lapply(0:78, function(x) {
+    ciBinomialExact(x, 78, ratio = ratio, method = method)
+  }))
+  probability <- vapply(ve_grid, function(ve) {
+    covers <- intervals$conf.low <= ve & ve <= intervals$conf.high
+    sum(dbinom(intervals$x[covers], 78, event_probability(ve, ratio)))
+  }, numeric(1))
+  data.frame(ve = ve_grid, coverage = probability, method = intervals$method[1])
+}))
+coverage$method <- factor(coverage$method, levels = fixed_ci$method)
+
+ggplot2::ggplot(coverage, ggplot2::aes(ve, coverage, colour = method)) +
+  ggplot2::geom_hline(yintercept = .95, linetype = "dashed") +
+  ggplot2::geom_line(show.legend = FALSE) +
+  ggplot2::facet_wrap(~method, ncol = 1) +
+  ggplot2::scale_colour_manual(values = c("#325A88", "#00796B", "#AB4A18")) +
+  ggplot2::scale_x_continuous(labels = scales::label_percent()) +
+  ggplot2::scale_y_continuous(
+    breaks = c(.95, .975, 1), labels = scales::label_percent(accuracy = .1)
+  ) +
+  ggplot2::labs(x = "True vaccine efficacy", y = "Exact coverage") +
+  ggplot2::theme_bw()
+```
+
+![Exact coverage of 95% Clopper-Pearson, Blaker and Blyth-Still-Casella
+intervals across true vaccine efficacy at 78
+events.](VaccineEfficacy_files/figure-html/fixed-look-coverage-1.png)
+
+Clopper–Pearson often exceeds the nominal coverage by more than the
+other two methods. Blaker and BSC can use more of the available total
+error by allowing either tail to exceed 2.5%. This matters for
+directional decisions.
+
+#### One-sided bounds and closed testing
+
+Consider two elementary hypotheses tested with a one-sided familywise
+error rate of 0.025. Under closed testing (Marcus et al. 1976),
+rejecting the VE hypothesis requires rejecting every intersection
+containing it, including the VE hypothesis itself, with prespecified
+valid local tests. Suppose the Bonferroni test for the intersection
+rejects if either one-sided p-value is at most 0.0125. A p-value of
+0.010 for the other endpoint rejects the intersection.
+
+Now test \\H_0: \mathrm{VE} \le 85\\\\ at the local level \\a=0.025\\.
+Fewer experimental events support greater VE, so we use the lower tail
+of the binomial count at the null boundary.
+
+``` r
+
+p_ve <- pbinom(16, 78, event_probability(.85, ratio))
+lower_ve <- ciBinomialExact(
+  16, 78, ratio = ratio, conf.level = 1 - .025, alternative = "lower"
+)$conf.low
+```
+
+The one-sided p-value is 0.02642 and the 97.5% lower Clopper–Pearson
+bound is 84.910%. The VE hypothesis remains unrejected, even though both
+95% Blaker and BSC intervals exclude 85%. Use the one-sided bound at
+level \\1-a\\ for this decision.
+[`ciBinomialExact()`](https://keaven.github.io/gsDesign/reference/ciBinomialExact.md)
+always uses Clopper–Pearson for one-sided bounds.
+
+For a **two-sided point null**, a prespecified Blaker test may reject a
+value inside a gap filled by the interval. BSC exclusion is a valid test
+at a specified level, but non-nesting prevents inversion to a single
+ordinary p-value across levels. All intervals above are marginal.
+Simultaneous intervals compatible with a closed testing procedure
+require a separate construction.
+
+#### Repeated and sequential intervals
+
+For a trial monitored over time, the fixed look choices above do not
+adjust for stopping. They leave the spending functions, boundaries and
+repeated and sequential intervals unchanged.
 
 Repeated intervals are obtained by inverting the exact group sequential
 test at each analysis (Jennison and Turnbull 1984; Coe and Tamhane
@@ -700,6 +869,17 @@ failure rates dropout rates, and trial duration.
 
 ## References
 
+Blaker, Helge. 2000. “Confidence Curves and Improved Exact Confidence
+Intervals for Discrete Distributions.” *Canadian Journal of Statistics*
+28 (4): 783–98.
+
+Blyth, Colin R, and Harold A Still. 1983. “Binomial Confidence
+Intervals.” *Journal of the American Statistical Association* 78 (381):
+108–16.
+
+Casella, George. 1986. “Refining Binomial Confidence Intervals.”
+*Canadian Journal of Statistics* 14 (2): 113–29.
+
 Chan, Ivan SF, and Norman R Bohidar. 1998. “Exact Power and Sample Size
 for Vaccine Efficacy Studies.” *Communications in Statistics-Theory and
 Methods* 27 (6): 1305–22.
@@ -711,6 +891,14 @@ Fiducial Limits Illustrated in the Case of the Binomial.” *Biometrika*
 Coe, Paul R., and Ajit C. Tamhane. 1993. “Exact Repeated Confidence
 Intervals for Bernoulli Parameters in a Group Sequential Clinical
 Trial.” *Controlled Clinical Trials* 14 (1): 19–29.
+
+Garner, Will. 2015. “Constructing Confidence Intervals for a Single
+Binomial Proportion in SAS.” *Proceedings of the Western Users of SAS
+Software Conference*.
+<https://www.wuss.org/proceedings/2015/wuss2015.081.st.pdf>.
+
+Huang, Shimeng, and Keith Winstein. 2024. *rbscCI: Blyth-Still-Casella
+Confidence Interval*. <https://CRAN.R-project.org/package=rbscCI>.
 
 Jennison, Christopher, and Bruce W. Turnbull. 1984. “Repeated Confidence
 Intervals for Group Sequential Clinical Trials.” *Controlled Clinical
@@ -728,3 +916,7 @@ Logunov, Denis Y, Inna V Dolzhikova, Dmitry V Shcheblyakov, et al. 2021.
 “Safety and Efficacy of an rAd26 and rAd5 Vector-Based Heterologous
 Prime-Boost COVID-19 Vaccine: An Interim Analysis of a Randomised
 Controlled Phase 3 Trial in Russia.” *The Lancet* 397 (10275): 671–81.
+
+Marcus, Ruth, Eric Peritz, and K. R. Gabriel. 1976. “On Closed Testing
+Procedures with Special Reference to Ordered Analysis of Variance.”
+*Biometrika* 63 (3): 655–60.
