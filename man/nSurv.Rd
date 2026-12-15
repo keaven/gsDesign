@@ -103,10 +103,10 @@ timing[1] < timing[2] < ... < timing[k-1] < timing[k]=1}. For
 the targeted proportion of final planned events available at an interim
 analysis.}
 
-\item{tol}{For cases when \code{T} or \code{minfup} values are derived
-through root finding (\code{T} or \code{minfup} input as \code{NULL}),
-\code{tol} provides the level of error input to the \code{uniroot()}
-root-finding function. The default is the same as for \code{\link{uniroot}}.}
+\item{tol}{A single positive, finite numeric tolerance passed to
+\code{\link[stats]{uniroot}} when solving for \code{T}, \code{minfup},
+or an interim analysis time. The default is the same as for
+\code{uniroot()}.}
 
 \item{tIA}{Timing of an interim analysis; should be between 0 and
 \code{y$T}.}

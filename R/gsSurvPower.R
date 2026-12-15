@@ -333,8 +333,8 @@
 #'   bound spending whenever a selected spending time vector would otherwise
 #'   end below 1.
 #'   Default \code{FALSE}.
-#' @param tol Tolerance for \code{\link[stats]{uniroot}} when solving for
-#'   analysis times.
+#' @param tol A single positive, finite numeric tolerance passed to
+#'   \code{\link[stats]{uniroot}} when solving for analysis times.
 #'
 #' @return An object of class
 #'   \code{c("gsSurvPower", "gsSurv", "gsDesign")} containing:
@@ -455,6 +455,7 @@ gsSurvPower <- function(
     maxCalendarTime = NULL,
     minNPerStratum = NULL) {
   spending <- match.arg(spending)
+  .followUpCheckVector(tol, "tol", scalar = TRUE)
   call_object <- match.call()
   call_args <- as.list(call_object)
   input_arguments <- mget(

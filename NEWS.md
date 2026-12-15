@@ -8,6 +8,12 @@
   The Vaccine efficacy vignette compares coverage and illustrates closed
   testing (@keaven, @nanxstats, #392, #393).
 
+## Bug fixes
+
+- `nSurv()`, `gsSurv()`, `gsSurvPower()`, and `tEventsIA()` now require a
+  single positive, finite numeric `tol`. This prevents negative tolerances
+  from disabling convergence checks in newer versions of `uniroot()` (#394).
+
 ## Testing
 
 - Tests now use the dependency-free testit package instead of testthat, and
