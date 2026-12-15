@@ -1,5 +1,13 @@
 # gsDesign (development version)
 
+## New features
+
+- `ciBinomialExact()` now offers Blaker and Blyth--Still--Casella two-sided
+  intervals. The latter uses the endpoint rule implemented in rbscCI.
+  Clopper--Pearson remains the default and is used for all one-sided bounds.
+  The Vaccine efficacy vignette compares coverage and illustrates closed
+  testing (@keaven, @nanxstats, #392, #393).
+
 ## Testing
 
 - Tests now use the dependency-free testit package instead of testthat, and

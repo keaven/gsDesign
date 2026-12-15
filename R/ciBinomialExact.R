@@ -1,7 +1,7 @@
 #' Exact confidence intervals for vaccine or prevention efficacy
 #'
-#' Computes a fixed look Clopper--Pearson confidence interval for vaccine or
-#' prevention efficacy after conditioning on the total number of events.
+#' Computes an exact confidence interval for vaccine or prevention efficacy
+#' at a fixed look, conditional on the total number of events.
 #'
 #' @param x Number of events in the experimental group.
 #' @param n Total number of events.
@@ -9,18 +9,90 @@
 #' @param conf.level Confidence level.
 #' @param alternative Character string specifying a two-sided interval, a
 #'   lower confidence bound, or an upper confidence bound for efficacy.
+#' @param method Two-sided interval method. Choose \code{"clopper-pearson"}
+#'   (default), \code{"blaker"}, or \code{"bsc"} (Blyth--Still--Casella).
+#'   One-sided bounds always use Clopper--Pearson. Requesting another method
+#'   for a one-sided bound gives a warning.
 #'
 #' @return A one-row data frame containing the observed counts, randomization
-#'   ratio, efficacy estimate, confidence limits, and confidence level.
+#'   ratio, efficacy estimate, confidence limits, confidence level and the
+#'   \code{method} used.
 #'
 #' @details
 #' Conditional on \code{n}, \code{x} is binomial with event probability
-#' \code{p} in the experimental group. Clopper--Pearson limits for \code{p}
+#' \code{p} in the experimental group. The limits for \code{p}
 #' are transformed using
 #' \code{efficacy = 1 - p / (ratio * (1 - p))}. Because this transformation is
 #' decreasing, the probability limits are reversed on the efficacy scale.
 #' The same calculation applies to vaccine efficacy (VE) and prevention
 #' efficacy (PE).
+#'
+#' At confidence level \eqn{1-\alpha}, all three two-sided methods bound
+#' total noncoverage by \eqn{\alpha}. Clopper--Pearson bounds each
+#' tail by \eqn{\alpha/2}. The other methods can give shorter intervals by
+#' allowing unequal tail probabilities.
+#'
+#' Blaker's exact test adds the smaller tail probability to the largest
+#' opposite tail probability no greater than it. The interval spans the
+#' outer limits of the accepted set and may fill gaps in that set. Intervals
+#' are nested across confidence levels, though an endpoint may stay fixed.
+#'
+#' Blyth--Still--Casella (BSC) uses Casella's (1986) refinement with the
+#' endpoint selection rule implemented in the open source \pkg{rbscCI}
+#' package (Huang and Winstein, 2024). The algorithm starts with the
+#' Clopper--Pearson intervals for all counts at fixed \code{n}. In descending
+#' count order, it raises each lower probability limit as far as coverage
+#' permits and lowers the upper limit for the complementary count by the
+#' same amount.
+#' If two limits meet and coverage prevents them from passing each other,
+#' they remain together at that point. The midpoint convention used by
+#' \pkg{BlythStillCasellaCI} can give different limits.
+#'
+#' Both Blaker and this BSC construction give intervals contained in the
+#' corresponding Clopper--Pearson interval. BSC intervals need not be
+#' nested across confidence levels or shortest for each observed count.
+#'
+#' For both examples in Garner (2015, p. 4), the 95\% BSC limits for
+#' \eqn{p} agree with the published StatXact\enc{®}{(R)} results to four
+#' decimal places. StatXact is a registered trademark of Cytel Inc.
+#'
+#' These are marginal intervals. In closed testing, use prespecified valid
+#' local tests for every intersection containing the hypothesis, including
+#' the hypothesis itself. For a one-sided efficacy test at level \eqn{a},
+#' use the corresponding one-sided bound at confidence level \eqn{1-a}.
+#' A two-sided Blaker or BSC interval at \eqn{1-2a} does not guarantee
+#' one-sided error control at \eqn{a}. See the Vaccine efficacy trial design
+#' vignette for a worked example and a coverage comparison.
+#'
+#' @section Acknowledgments:
+#' Nan Xiao compared the BSC endpoint conventions, contributed an R
+#' prototype for the refinement and independently checked the results.
+#'
+#' @references
+#' Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
+#' fiducial limits illustrated in the case of the binomial.
+#' \emph{Biometrika}, 26, 404--413.
+#'
+#' Blaker, H. (2000). Confidence curves and improved exact confidence
+#' intervals for discrete distributions.
+#' \emph{Canadian Journal of Statistics}, 28, 783--798.
+#'
+#' Blyth, C. R. and Still, H. A. (1983). Binomial confidence intervals.
+#' \emph{Journal of the American Statistical Association}, 78, 108--116.
+#'
+#' Casella, G. (1986). Refining binomial confidence intervals.
+#' \emph{Canadian Journal of Statistics}, 14, 113--129.
+#'
+#' Huang, S. and Winstein, K. (2024). \emph{rbscCI: Blyth--Still--Casella
+#' Confidence Interval}. R package version 0.1.1.
+#'
+#' Garner, W. (2015). Constructing confidence intervals for a single binomial
+#' proportion in SAS. \emph{Western Users of SAS Software}, paper 81.
+#' \url{https://www.wuss.org/proceedings/2015/wuss2015.081.st.pdf}
+#'
+#' Marcus, R., Peritz, E. and Gabriel, K. R. (1976). On closed testing
+#' procedures with special reference to ordered analysis of variance.
+#' \emph{Biometrika}, 63, 655--660.
 #'
 #' @seealso \code{\link{repeatedCIBinomialExact}},
 #'   \code{\link{sequentialCIBinomialExact}}
@@ -29,18 +101,39 @@
 #'
 #' @examples
 #' ciBinomialExact(x = 16, n = 78, ratio = 3)
+#' ciBinomialExact(16, 78, ratio = 3, method = "blaker")
+#' ciBinomialExact(16, 78, ratio = 3, method = "bsc")
+#' ciBinomialExact(16, 78, ratio = 3, conf.level = .975, alternative = "lower")
 ciBinomialExact <- function(
-    x,
-    n,
-    ratio = 1,
-    conf.level = 0.95,
-    alternative = c("two.sided", "lower", "upper")) {
+  x,
+  n,
+  ratio = 1,
+  conf.level = 0.95,
+  alternative = c("two.sided", "lower", "upper"),
+  method = c("clopper-pearson", "blaker", "bsc")
+) {
   alternative <- match.arg(alternative)
+  method <- match.arg(method)
   validateExactCIInputs(x = x, n = n, ratio = ratio, conf.level = conf.level)
+  if (alternative != "two.sided" && method != "clopper-pearson") {
+    warning(
+      "Blaker and BSC apply only to two-sided intervals. ",
+      "Using Clopper-Pearson for the one-sided bound.",
+      call. = FALSE
+    )
+    method <- "clopper-pearson"
+  }
 
   alpha <- 1 - conf.level
   p_hat <- x / n
-  if (alternative == "two.sided") {
+  if (method == "blaker") {
+    p_lower <- blakerLowerLimit(x, n, alpha)
+    p_upper <- 1 - blakerLowerLimit(n - x, n, alpha)
+  } else if (method == "bsc") {
+    limits <- bscBinomialLimits(n, alpha)
+    p_lower <- limits[[x + 1, 1]]
+    p_upper <- limits[[x + 1, 2]]
+  } else if (alternative == "two.sided") {
     p_lower <- if (x == 0) 0 else stats::qbeta(alpha / 2, x, n - x + 1)
     p_upper <- if (x == n) 1 else stats::qbeta(1 - alpha / 2, x + 1, n - x)
   } else if (alternative == "lower") {
@@ -59,7 +152,12 @@ ciBinomialExact <- function(
     conf.low = efficacyFromEventProbability(p_upper, ratio),
     conf.high = efficacyFromEventProbability(p_lower, ratio),
     conf.level = conf.level,
-    method = "Clopper-Pearson",
+    method = switch(
+      method,
+      "clopper-pearson" = "Clopper-Pearson",
+      blaker = "Blaker",
+      bsc = "Blyth-Still-Casella"
+    ),
     stringsAsFactors = FALSE
   )
 }
@@ -183,16 +281,17 @@ ciBinomialExact <- function(
 #' )
 #' }
 repeatedCIBinomialExact <- function(
-    gsD,
-    n.I = NULL,
-    x = NULL,
-    conf.level = 0.95,
-    tol = 1e-8,
-    maxiter = 100,
-    usTime = NULL,
-    finalReview = NULL,
-    sfu = NULL,
-    sfupar = NULL) {
+  gsD,
+  n.I = NULL,
+  x = NULL,
+  conf.level = 0.95,
+  tol = 1e-8,
+  maxiter = 100,
+  usTime = NULL,
+  finalReview = NULL,
+  sfu = NULL,
+  sfupar = NULL
+) {
   observed <- validateExactSequentialCIInputs(
     gsD = gsD,
     n.I = n.I,
@@ -217,18 +316,37 @@ repeatedCIBinomialExact <- function(
     sfupar = sfupar
   )
   target <- exactSpendTarget(spend_at(tail_alpha))
-  p_upper <- vapply(seq_along(x), function(j) {
-    exactThetaSup(n.I, target, j, x[j], tol = tol, maxiter = maxiter)
-  }, numeric(1))
-  p_lower <- vapply(seq_along(x), function(j) {
-    1 - exactThetaSup(n.I, target, j, n.I[j] - x[j], tol = tol, maxiter = maxiter)
-  }, numeric(1))
+  p_upper <- vapply(
+    seq_along(x),
+    function(j) {
+      exactThetaSup(n.I, target, j, x[j], tol = tol, maxiter = maxiter)
+    },
+    numeric(1)
+  )
+  p_lower <- vapply(
+    seq_along(x),
+    function(j) {
+      1 -
+        exactThetaSup(
+          n.I,
+          target,
+          j,
+          n.I[j] - x[j],
+          tol = tol,
+          maxiter = maxiter
+        )
+    },
+    numeric(1)
+  )
 
   data.frame(
     Analysis = seq_along(x),
     n.I = n.I,
     x = x,
-    estimate = efficacyFromEventProbability(ifelse(n.I > 0, x / n.I, NA_real_), ratio),
+    estimate = efficacyFromEventProbability(
+      ifelse(n.I > 0, x / n.I, NA_real_),
+      ratio
+    ),
     conf.low = efficacyFromEventProbability(p_upper, ratio),
     conf.high = efficacyFromEventProbability(p_lower, ratio),
     conf.level = conf.level,
@@ -272,16 +390,17 @@ repeatedCIBinomialExact <- function(
 #' sequentialCIBinomialExact(design, counts, x = c(12, 23, 38))
 #' }
 sequentialCIBinomialExact <- function(
-    gsD,
-    n.I = NULL,
-    x = NULL,
-    conf.level = 0.95,
-    tol = 1e-8,
-    maxiter = 100,
-    usTime = NULL,
-    finalReview = NULL,
-    sfu = NULL,
-    sfupar = NULL) {
+  gsD,
+  n.I = NULL,
+  x = NULL,
+  conf.level = 0.95,
+  tol = 1e-8,
+  maxiter = 100,
+  usTime = NULL,
+  finalReview = NULL,
+  sfu = NULL,
+  sfupar = NULL
+) {
   out <- repeatedCIBinomialExact(
     gsD = gsD,
     n.I = n.I,
@@ -306,48 +425,97 @@ efficacyFromEventProbability <- function(p, ratio) {
 }
 
 validateExactCIInputs <- function(x, n, ratio, conf.level) {
-  if (!is.numeric(x) || length(x) != 1 || !is.finite(x) || x != floor(x) || x < 0) {
+  if (
+    !is.numeric(x) || length(x) != 1 || !is.finite(x) || x != floor(x) || x < 0
+  ) {
     stop("x must be a non-negative integer", call. = FALSE)
   }
-  if (!is.numeric(n) || length(n) != 1 || !is.finite(n) || n != floor(n) || n < 1) {
+  if (
+    !is.numeric(n) || length(n) != 1 || !is.finite(n) || n != floor(n) || n < 1
+  ) {
     stop("n must be a positive integer", call. = FALSE)
   }
-  if (x > n) stop("x cannot exceed n", call. = FALSE)
-  if (!is.numeric(ratio) || length(ratio) != 1 || !is.finite(ratio) || ratio <= 0) {
+  if (x > n) {
+    stop("x cannot exceed n", call. = FALSE)
+  }
+  if (
+    !is.numeric(ratio) || length(ratio) != 1 || !is.finite(ratio) || ratio <= 0
+  ) {
     stop("ratio must be a finite positive scalar", call. = FALSE)
   }
-  if (!is.numeric(conf.level) || length(conf.level) != 1 ||
-      !is.finite(conf.level) || conf.level <= 0 || conf.level >= 1) {
+  if (
+    !is.numeric(conf.level) ||
+      length(conf.level) != 1 ||
+      !is.finite(conf.level) ||
+      conf.level <= 0 ||
+      conf.level >= 1
+  ) {
     stop("conf.level must be a scalar strictly between 0 and 1", call. = FALSE)
   }
 }
 
-validateExactSequentialCIInputs <- function(gsD, n.I, x, conf.level, tol, maxiter) {
+validateExactSequentialCIInputs <- function(
+  gsD,
+  n.I,
+  x,
+  conf.level,
+  tol,
+  maxiter
+) {
   if (!inherits(gsD, "gsSurv")) {
     stop("gsD must be an object of class gsSurv", call. = FALSE)
   }
   if (!(gsD$test.type %in% c(1, 4, 6, 8))) {
     stop("gsD$test.type must be 1, 4, 6, or 8", call. = FALSE)
   }
-  if (is.null(x) || !is.numeric(x) || length(x) < 1 ||
-      any(!is.finite(x)) || any(x != floor(x)) || any(x < 0)) {
-    stop("x must contain non-negative integer experimental arm event counts", call. = FALSE)
+  if (
+    is.null(x) ||
+      !is.numeric(x) ||
+      length(x) < 1 ||
+      any(!is.finite(x)) ||
+      any(x != floor(x)) ||
+      any(x < 0)
+  ) {
+    stop(
+      "x must contain non-negative integer experimental arm event counts",
+      call. = FALSE
+    )
   }
-  if (is.null(n.I)) n.I <- toInteger(gsD)$n.I
-  if (!is.numeric(n.I) || length(n.I) != length(x) || any(!is.finite(n.I)) ||
-      any(n.I != floor(n.I)) || any(n.I < 0)) {
-    stop("n.I must contain non-negative integers with the same length as x", call. = FALSE)
+  if (is.null(n.I)) {
+    n.I <- toInteger(gsD)$n.I
   }
-  if (any(x > n.I)) stop("x cannot exceed n.I", call. = FALSE)
+  if (
+    !is.numeric(n.I) ||
+      length(n.I) != length(x) ||
+      any(!is.finite(n.I)) ||
+      any(n.I != floor(n.I)) ||
+      any(n.I < 0)
+  ) {
+    stop(
+      "n.I must contain non-negative integers with the same length as x",
+      call. = FALSE
+    )
+  }
+  if (any(x > n.I)) {
+    stop("x cannot exceed n.I", call. = FALSE)
+  }
   validateExactCountHistory(n.I = n.I, x = x)
   validateExactCIInputs(
-    x = 0, n = 1, ratio = gsD$ratio, conf.level = conf.level
+    x = 0,
+    n = 1,
+    ratio = gsD$ratio,
+    conf.level = conf.level
   )
   if (!is.numeric(tol) || length(tol) != 1 || !is.finite(tol) || tol <= 0) {
     stop("tol must be a positive scalar", call. = FALSE)
   }
-  if (!is.numeric(maxiter) || length(maxiter) != 1 || !is.finite(maxiter) ||
-      maxiter < 1 || maxiter != floor(maxiter)) {
+  if (
+    !is.numeric(maxiter) ||
+      length(maxiter) != 1 ||
+      !is.finite(maxiter) ||
+      maxiter < 1 ||
+      maxiter != floor(maxiter)
+  ) {
     stop("maxiter must be a positive integer", call. = FALSE)
   }
   list(n.I = as.integer(n.I), x = as.integer(x))
