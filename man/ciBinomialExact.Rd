@@ -59,7 +59,7 @@ outer limits of the accepted set and may fill gaps in that set. Intervals
 are nested across confidence levels, though an endpoint may stay fixed.
 
 Blyth--Still--Casella (BSC) uses Casella's (1986) refinement with the
-endpoint selection rule implemented in the open-source \pkg{rbscCI}
+endpoint selection rule implemented in the open source \pkg{rbscCI}
 package (Huang and Winstein, 2024). The algorithm starts with the
 Clopper--Pearson intervals for all counts at fixed \code{n}. In descending
 count order, it raises each lower probability limit as far as coverage
@@ -102,19 +102,18 @@ Clopper, C. J. and Pearson, E. S. (1934). The use of confidence or
 fiducial limits illustrated in the case of the binomial.
 \emph{Biometrika}, 26, 404--413.
 
-Blaker, H. (2000). Confidence curves and improved exact confidence intervals
-for discrete distributions. \emph{Canadian Journal of Statistics}, 28, 783--798.
-\doi{10.2307/3315916}
+Blaker, H. (2000). Confidence curves and improved exact confidence
+intervals for discrete distributions.
+\emph{Canadian Journal of Statistics}, 28, 783--798.
 
 Blyth, C. R. and Still, H. A. (1983). Binomial confidence intervals.
 \emph{Journal of the American Statistical Association}, 78, 108--116.
-\doi{10.1080/01621459.1983.10477938}
 
 Casella, G. (1986). Refining binomial confidence intervals.
-\emph{Canadian Journal of Statistics}, 14, 113--129. \doi{10.2307/3314658}
+\emph{Canadian Journal of Statistics}, 14, 113--129.
 
 Huang, S. and Winstein, K. (2024). \emph{rbscCI: Blyth--Still--Casella
-Confidence Interval}. R package version 0.1.1. \doi{10.32614/CRAN.package.rbscCI}
+Confidence Interval}. R package version 0.1.1.
 
 Garner, W. (2015). Constructing confidence intervals for a single binomial
 proportion in SAS. \emph{Western Users of SAS Software}, paper 81.
@@ -122,7 +121,7 @@ proportion in SAS. \emph{Western Users of SAS Software}, paper 81.
 
 Marcus, R., Peritz, E. and Gabriel, K. R. (1976). On closed testing
 procedures with special reference to ordered analysis of variance.
-\emph{Biometrika}, 63, 655--660. \doi{10.1093/biomet/63.3.655}
+\emph{Biometrika}, 63, 655--660.
 }
 \seealso{
 \code{\link{repeatedCIBinomialExact}},

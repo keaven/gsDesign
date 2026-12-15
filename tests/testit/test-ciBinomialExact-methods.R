@@ -70,7 +70,7 @@ assert("BSC reproduces StatXact 95% probability limits at printed precision", {
   }
 })
 
-assert("the efficacy transformation preserves zero and all-event limits", {
+assert("the efficacy transformation preserves limits at zero and all events", {
   for (method in c("clopper-pearson", "blaker", "bsc")) {
     zero <- ciBinomialExact(0, 10, ratio = 2, method = method)
     all_events <- ciBinomialExact(10, 10, ratio = .5, method = method)
@@ -152,10 +152,10 @@ if (not_cran) {
           (max(abs(limits[, 1] + rev(limits[, 2]) - 1)) < 1e-13)
           (minimum_coverage(limits) >= level - 1e-12)
         }
-      for (limits in list(blaker, bsc)) {
-        (all(limits[, 1] >= cp[, 1] - 1e-13))
-        (all(limits[, 2] <= cp[, 2] + 1e-13))
-      }
+        for (limits in list(blaker, bsc)) {
+          (all(limits[, 1] >= cp[, 1] - 1e-13))
+          (all(limits[, 2] <= cp[, 2] + 1e-13))
+        }
         if (!is.null(previous)) {
           (all(blaker[, 1] <= previous + 1e-13))
         }
