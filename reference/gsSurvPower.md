@@ -331,8 +331,9 @@ gsSurvPower(
 
 - tol:
 
-  Tolerance for [`uniroot`](https://rdrr.io/r/stats/uniroot.html) when
-  solving for analysis times.
+  A single positive, finite numeric tolerance passed to
+  [`uniroot`](https://rdrr.io/r/stats/uniroot.html) when solving for
+  analysis times.
 
 - targetEventsPerStratum:
 

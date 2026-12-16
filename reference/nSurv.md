@@ -122,11 +122,10 @@ print(x, digits = 3, show_gsDesign = FALSE, show_strata = TRUE, ...)
 
 - tol:
 
-  For cases when `T` or `minfup` values are derived through root finding
-  (`T` or `minfup` input as `NULL`), `tol` provides the level of error
-  input to the [`uniroot()`](https://rdrr.io/r/stats/uniroot.html)
-  root-finding function. The default is the same as for
-  [`uniroot`](https://rdrr.io/r/stats/uniroot.html).
+  A single positive, finite numeric tolerance passed to
+  [`uniroot`](https://rdrr.io/r/stats/uniroot.html) when solving for
+  `T`, `minfup`, or an interim analysis time. The default is the same as
+  for [`uniroot()`](https://rdrr.io/r/stats/uniroot.html).
 
 - tIA:
 
@@ -960,7 +959,7 @@ print(xtable::xtable(x_gs,
   caption = "Caption example for xtable output."
 ))
 #> % latex table generated in R 4.6.2 by xtable 1.8-8 package
-#> % Tue Dec 15 00:28:38 2026
+#> % Wed Dec 16 06:33:36 2026
 #> \begin{table}[ht]
 #> \centering
 #> \begin{tabular}{rllll}

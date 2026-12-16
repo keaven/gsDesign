@@ -14,6 +14,27 @@
   [\#392](https://github.com/keaven/gsDesign/issues/392),
   [\#393](https://github.com/keaven/gsDesign/issues/393)).
 
+### Bug fixes
+
+- [`nSurv()`](https://keaven.github.io/gsDesign/reference/nSurv.md),
+  [`gsSurv()`](https://keaven.github.io/gsDesign/reference/nSurv.md),
+  [`gsSurvPower()`](https://keaven.github.io/gsDesign/reference/gsSurvPower.md),
+  [`tEventsIA()`](https://keaven.github.io/gsDesign/reference/nSurv.md),
+  [`gsDesign()`](https://keaven.github.io/gsDesign/reference/gsDesign.md),
+  and
+  [`gsSurvCalendar()`](https://keaven.github.io/gsDesign/reference/gsSurvCalendar.md)
+  now require a single positive, finite numeric `tol` and report
+  anything else with the same error on every version of R. Zero and
+  negative tolerances, which
+  [`uniroot()`](https://rdrr.io/r/stats/uniroot.html) accepts from R
+  4.7.0, where a negative one switches off its convergence check, remain
+  errors. Logical and character tolerances, which were converted, and
+  vectors, which were cut to their first element, are now errors too
+  ([@keaven](https://github.com/keaven),
+  [@nanxstats](https://github.com/nanxstats),
+  [\#394](https://github.com/keaven/gsDesign/issues/394),
+  [\#395](https://github.com/keaven/gsDesign/issues/395)).
+
 ### Testing
 
 - Tests now use the dependency-free testit package instead of testthat,
