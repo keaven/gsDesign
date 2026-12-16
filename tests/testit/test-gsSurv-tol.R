@@ -1,8 +1,18 @@
 assert("survival calculations require a positive finite numeric tolerance", {
   design <- gsSurv(k = 2, test.type = 1)
   invalid <- list(
-    -1, 0, Inf, -Inf, NA_real_, NaN, NULL, numeric(0),
-    c(1e-6, 1e-5), matrix(1e-6), TRUE, "1e-6"
+    -1,
+    0,
+    Inf,
+    -Inf,
+    NA_real_,
+    NaN,
+    NULL,
+    numeric(0),
+    c(1e-6, 1e-5),
+    matrix(1e-6),
+    TRUE,
+    "1e-6"
   )
   msg <- "tol must contain finite, positive numeric values"
   for (tol in invalid) {
@@ -10,6 +20,8 @@ assert("survival calculations require a positive finite numeric tolerance", {
     (has_error(gsSurv(k = 1, tol = tol), msg))
     (has_error(gsSurvPower(design, targetEvents = design$n.I, tol = tol), msg))
     (has_error(tEventsIA(design, tol = tol), msg))
+    (has_error(gsDesign(tol = tol), msg))
+    (has_error(gsSurvCalendar(calendarTime = c(12, 24, 36), tol = tol), msg))
   }
 })
 
