@@ -19,10 +19,12 @@ blakerLowerLimit <- function(x, n, alpha) {
       right - stats::pbinom(k, n, p)
     )
   }
-  if (crossing(lower) >= 0) {
+  crossing_lower <- crossing(lower)
+  if (crossing_lower >= 0) {
     return(lower)
   }
-  if (crossing(upper) <= 0) {
+  crossing_upper <- crossing(upper)
+  if (crossing_upper <= 0) {
     return(upper)
   }
 
@@ -32,6 +34,8 @@ blakerLowerLimit <- function(x, n, alpha) {
   root <- gsUniroot(
     crossing,
     c(lower, upper),
+    f.lower = crossing_lower,
+    f.upper = crossing_upper,
     tol = tol,
     check.conv = TRUE
   )$root

@@ -98,7 +98,8 @@ gsSurv <- function(
     }
 
     minfup <- gsUniroot(
-      fixed_accrual_difference, interval = c(.01, 10000), tol = tol
+      fixed_accrual_difference, interval = c(.01, 10000),
+      f.lower = left, f.upper = right, tol = tol
     )$root
     T <- sum(R) + minfup
   }

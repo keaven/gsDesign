@@ -745,7 +745,10 @@ gsDesign <- function(k = 3, test.type = 4, alpha = 0.025, beta = 0.1, astar = 0.
     if (upper_diff < 0) {
       stop("Unable to derive sample size with selective bounds")
     }
-    scale <- gsUniroot(power_diff, interval = c(0.2, upper_scale), tol = x$tol)$root
+    scale <- gsUniroot(
+      power_diff, interval = c(0.2, upper_scale), f.upper = upper_diff,
+      tol = x$tol
+    )$root
     x <- power_diff(scale, return_design = TRUE)
     x$preserve.k <- NULL
   }
@@ -1814,9 +1817,17 @@ gsHarmBoundUpdate <- function(x) {
       } else if (desired >= high_probability - x$tol) {
         bound <- upper_limit
       } else {
+        # The probability at the upper limit is known if the search ends there
+        search_upper <- min(upper_limit, 20)
         bound <- gsUniroot(
           function(z) crossing(z) - desired,
-          interval = c(-20, min(upper_limit, 20)), tol = x$tol
+          interval = c(-20, search_upper),
+          f.upper = if (search_upper == upper_limit) {
+            high_probability - desired
+          } else {
+            crossing(search_upper) - desired
+          },
+          tol = x$tol
         )$root
       }
       x$harm$bound[j] <- bound
@@ -1865,9 +1876,24 @@ gsFutilityBoundUpdate <- function(x) {
       } else if (desired >= high_probability - x$tol) {
         bound <- upper_limit
       } else {
+        # The probabilities at the limits are known where the search ends
+        # there
+        search_lower <- max(lower_limit, -20)
+        search_upper <- min(upper_limit, 20)
         bound <- gsUniroot(
           function(z) crossing(z) - desired,
-          interval = c(max(lower_limit, -20), min(upper_limit, 20)), tol = x$tol
+          interval = c(search_lower, search_upper),
+          f.lower = if (search_lower == lower_limit) {
+            low_probability - desired
+          } else {
+            crossing(search_lower) - desired
+          },
+          f.upper = if (search_upper == upper_limit) {
+            high_probability - desired
+          } else {
+            crossing(search_upper) - desired
+          },
+          tol = x$tol
         )$root
       }
       x$lower$bound[j] <- bound

@@ -1145,7 +1145,8 @@ gsSurvPower <- function(
       }
       events - target
     }
-    if (objective(search_upper_bound) < 0) {
+    upper_value <- objective(search_upper_bound)
+    if (upper_value < 0) {
       target_label <- if (is.null(stratum_index)) {
         " events"
       } else {
@@ -1154,12 +1155,14 @@ gsSurvPower <- function(
       warning("Target ", round(target), target_label, " may not be achievable")
       return(list(time = search_upper_bound, achievable = FALSE))
     }
-    if (objective(0.001) >= 0) {
+    lower_value <- objective(0.001)
+    if (lower_value >= 0) {
       return(list(time = 0.001, achievable = TRUE))
     }
     list(
       time = gsUniroot(
-        objective, c(0.001, search_upper_bound), tol = tol
+        objective, c(0.001, search_upper_bound),
+        f.lower = lower_value, f.upper = upper_value, tol = tol
       )$root,
       achievable = TRUE
     )
