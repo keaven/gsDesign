@@ -324,7 +324,7 @@ LFPWESolveAccrualDuration <- function(
       "Increase accrual rates (gamma), decrease beta, or adjust assumptions."
     ))
   }
-  root <- stats::uniroot(objective, interval = c(.01, 10000), tol = tol)$root
+  root <- gsUniroot(objective, interval = c(.01, 10000), tol = tol)$root
   objective(root, simple = FALSE)
 }
 
@@ -369,7 +369,7 @@ LFPWESolveFollowupDuration <- function(
       "Increase accrual rates (gamma), decrease beta, or adjust assumptions."
     ))
   }
-  root <- stats::uniroot(objective, interval = c(.01, 10000), tol = tol)$root
+  root <- gsUniroot(objective, interval = c(.01, 10000), tol = tol)$root
   objective(root, simple = FALSE)
 }
 
@@ -484,7 +484,6 @@ KTZ <- function(
 
 
 # KT function [sinew] ----
-#' @importFrom stats uniroot
 KT <- function(
   alpha = .025, sided = 1, beta = .1,
   lambdaC = log(2) / 6, hr = .5, hr0 = 1, etaC = 0, etaE = 0,
@@ -540,7 +539,7 @@ KT <- function(
         "Increase accrual rates (gamma), decrease beta, or adjust assumptions."
       ))
     }
-    y <- uniroot(
+    y <- gsUniroot(
       f = KTZ, interval = c(.01, 10000), lambdaC = lambdaC,
       etaC = etaC, etaE = etaE, gamma = gamma, ratio = ratio,
       R = R, S = S, beta = beta, alpha = alpha, sided = sided,
@@ -582,7 +581,7 @@ KT <- function(
         ))
       }
     }
-    y <- uniroot(
+    y <- gsUniroot(
       f = KTZ, interval = minfup + c(.01, 10000), lambdaC = lambdaC,
       n1Target = n1Target,
       etaC = etaC, etaE = etaE, gamma = gamma, ratio = ratio,

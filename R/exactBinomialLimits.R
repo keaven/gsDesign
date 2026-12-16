@@ -29,7 +29,7 @@ blakerLowerLimit <- function(x, n, alpha) {
   # Round outward within numerical tolerance so reflected limits that
   # should coincide cannot leave a gap in coverage.
   tol <- 1e-15
-  root <- stats::uniroot(
+  root <- gsUniroot(
     crossing,
     c(lower, upper),
     tol = tol,

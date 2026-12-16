@@ -8,6 +8,14 @@
   the function value at the root and the final bracket. It requires a single
   positive, finite tolerance and accepts function values that are already
   known at the end points of the interval (@nanxstats, #394, #397).
+- All searches for a root of a function of one variable now use `gsUniroot()`
+  instead of `stats::uniroot()`. Results are unchanged, and they no longer
+  depend on the version of R: `uniroot()` changes in R 4.7.0, where it stops
+  evaluating the function at the root and accepts tolerances that are zero
+  or negative. Each search needs one evaluation of the function fewer than
+  with `uniroot()` through R 4.6, and a tolerance that is not a single
+  positive, finite number is an error in every function
+  (@nanxstats, #394, #398).
 
 ## New features
 

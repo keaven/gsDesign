@@ -103,10 +103,10 @@ timing[1] < timing[2] < ... < timing[k-1] < timing[k]=1}. For
 the targeted proportion of final planned events available at an interim
 analysis.}
 
-\item{tol}{A single positive, finite numeric tolerance passed to
-\code{\link[stats]{uniroot}} when solving for \code{T}, \code{minfup},
-or an interim analysis time. The default is the same as for
-\code{uniroot()}.}
+\item{tol}{A single positive, finite number: the absolute tolerance of the
+root search when solving for \code{T}, \code{minfup}, or an interim
+analysis time. The default is the same as for
+\code{\link[stats]{uniroot}}.}
 
 \item{tIA}{Timing of an interim analysis; should be between 0 and
 \code{y$T}.}
@@ -721,8 +721,6 @@ Freedman LS (1982), Tables of the Number of Patients Required in Clinical
 Trials Using the Logrank Test. \emph{Statistics in Medicine}, 1, 121-129.
 }
 \seealso{
-\code{\link[stats]{uniroot}}
-
 \code{vignette("SurvivalEnrollmentPlanning", package = "gsDesign")}
   for enrollment ramp-up and duration planning,
   \code{vignette("gsSurvBasicExamples", package = "gsDesign")} for basic

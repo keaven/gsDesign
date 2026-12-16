@@ -50,7 +50,7 @@ Mild restrictions are required on spending functions used, but these are satisfi
 such as the Lan-DeMets spending function approximating an O'Brien-Fleming bound or a Hwang-Shih-DeCani spending function; see Maurer and Bretz (2013).
 }
 \details{
-Solution is found with a search using \code{uniroot}.
+Solution is found with a root search.
 This finds the maximum alpha-level for which an efficacy bound is crossed, 
 completely ignoring any futility bound.
 }

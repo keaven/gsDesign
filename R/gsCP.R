@@ -305,12 +305,12 @@ gsPI <- function(x, i = 1, zi = 0, j = 2, level = .95, theta = c(0, 3), wgts = c
   checkLengths(theta, wgts)
   post <- stats::dnorm(zi, mean = sqrt(x$n.I[i]) * theta) * wgts
   post <- post / sum(post)
-  lower <- stats::uniroot(
+  lower <- gsUniroot(
     f = postfn, interval = c(-20, 20), PP = 1 - (1 - level) / 2,
     d = x, i = i, zi = zi, j = j, theta = theta, wgts = post
   )$root
   if (level == 0) return(lower)
-  upper <- stats::uniroot(
+  upper <- gsUniroot(
     f = postfn, interval = c(-20, 20), PP = (1 - level) / 2,
     d = x, i = i, zi = zi, j = j, theta = theta, wgts = post
   )$root

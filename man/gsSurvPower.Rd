@@ -239,8 +239,8 @@ bound spending whenever a selected spending time vector would otherwise
 end below 1.
 Default \code{FALSE}.}
 
-\item{tol}{A single positive, finite numeric tolerance passed to
-\code{\link[stats]{uniroot}} when solving for analysis times.}
+\item{tol}{A single positive, finite number: the absolute tolerance of the
+root search when solving for analysis times.}
 
 \item{targetEventsPerStratum}{Per-stratum event requirements. Numeric matrix
 with \code{k} rows and one column per stratum; \code{NA} omits a stratum
