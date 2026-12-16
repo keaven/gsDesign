@@ -17,6 +17,11 @@ ciBinomial <- function(x1, x2, n1, n2, alpha = .05, adj = 0, scale = "Difference
   scale <- match.arg(tolower(scale), c("difference", "rr", "or"))
   checkLengths(x1, x2)
 
+  # Tolerance of the root searches for the limits. The default of the root
+  # finder, about 1.2e-4, exceeds the limits themselves for a difference of
+  # rates of rare events.
+  tol <- 1e-12
+
   if (scale == "difference") {
     delta <- x1 / n1 - x2 / n2
 
@@ -28,7 +33,7 @@ ciBinomial <- function(x1, x2, n1, n2, alpha = .05, adj = 0, scale = "Difference
     } else {
       lower <- gsUniroot(bpdiff,
         interval = c(-.9999, delta), x1 = x1, x2 = x2,
-        n1 = n1, n2 = n2, adj = adj, alpha = alpha
+        n1 = n1, n2 = n2, adj = adj, alpha = alpha, tol = tol
       )$root
     }
 
@@ -41,7 +46,7 @@ ciBinomial <- function(x1, x2, n1, n2, alpha = .05, adj = 0, scale = "Difference
       upper <- gsUniroot(bpdiff,
         interval = c(delta, .9999), lower.tail = TRUE,
         x1 = x1, x2 = x2, n1 = n1, n2 = n2, adj = adj,
-        alpha = alpha
+        alpha = alpha, tol = tol
       )$root
     }
   } else if (scale == "rr") {
@@ -50,7 +55,7 @@ ciBinomial <- function(x1, x2, n1, n2, alpha = .05, adj = 0, scale = "Difference
     } else {
       lower <- gsUniroot(bpdiff,
         interval = c(-20, 20), x1 = x1, x2 = x2,
-        n1 = n1, n2 = n2, adj = adj, scale = "RR", alpha = alpha
+        n1 = n1, n2 = n2, adj = adj, scale = "RR", alpha = alpha, tol = tol
       )$root
       lower <- exp(lower)
     }
@@ -60,7 +65,7 @@ ciBinomial <- function(x1, x2, n1, n2, alpha = .05, adj = 0, scale = "Difference
       upper <- gsUniroot(bpdiff,
         interval = c(-20, 20), lower.tail = TRUE,
         x1 = x1, x2 = x2, n1 = n1, n2 = n2, adj = adj, scale = "RR",
-        alpha = alpha
+        alpha = alpha, tol = tol
       )$root
       upper <- exp(upper)
     }
@@ -70,7 +75,7 @@ ciBinomial <- function(x1, x2, n1, n2, alpha = .05, adj = 0, scale = "Difference
     } else {
       lower <- gsUniroot(bpdiff,
         interval = c(-10, 10), x1 = x1, x2 = x2,
-        n1 = n1, n2 = n2, adj = adj, scale = scale, alpha = alpha
+        n1 = n1, n2 = n2, adj = adj, scale = scale, alpha = alpha, tol = tol
       )$root
       lower <- exp(lower)
     }
@@ -80,7 +85,7 @@ ciBinomial <- function(x1, x2, n1, n2, alpha = .05, adj = 0, scale = "Difference
       upper <- gsUniroot(bpdiff,
         interval = c(-10, 10), lower.tail = TRUE,
         x1 = x1, x2 = x2, n1 = n1, n2 = n2, adj = adj, scale = scale,
-        alpha = alpha
+        alpha = alpha, tol = tol
       )$root
       upper <- exp(upper)
     }

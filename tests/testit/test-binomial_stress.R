@@ -340,7 +340,7 @@ assert("test.ciBinomial.misc", {
     )),
     c(
       -0.1658,
-      0.2843608
+      0.2843813
     ),
     tolerance = 0.0001
   ))
