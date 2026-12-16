@@ -29,6 +29,9 @@
   Local test runs stop if the package cannot be installed, tests distinguish
   classed errors from warnings, and creating a snapshot requires `--update`.
   Tests run about twice as fast on CRAN (@nanxstats, #388, #389).
+- Regression tests pin the results of the functions that find a root with
+  `uniroot()`, reaching all 32 calls in the package, so that a change in
+  root finding shows (@nanxstats, #394, #396).
 
 # gsDesign 4.0.0 (December 2026)
 
