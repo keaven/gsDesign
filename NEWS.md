@@ -25,6 +25,17 @@
   The Vaccine efficacy vignette compares coverage and illustrates closed
   testing (@keaven, @nanxstats, #392, #393).
 
+## Performance
+
+- Root searches no longer evaluate the function again at end points of the
+  search interval where its value is already known. This applies to
+  `gsDesign()` with selective bounds or harm bounds, `gsSurv()`, `nSurv()`,
+  `gsSurvPower()`, `gsCPOSFutilitySpending()` at fixed information, and the
+  Blaker limits of `ciBinomialExact()`. Results are unchanged. Together with
+  the evaluation saved at the root, root searches in the tests, examples, and
+  vignettes evaluate their functions 27% less often than with `uniroot()` in
+  R 4.6 (@nanxstats, #394, #399).
+
 ## Bug fixes
 
 - `nSurv()`, `gsSurv()`, `gsSurvPower()`, `tEventsIA()`, `gsDesign()`, and

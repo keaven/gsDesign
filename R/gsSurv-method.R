@@ -324,7 +324,10 @@ LFPWESolveAccrualDuration <- function(
       "Increase accrual rates (gamma), decrease beta, or adjust assumptions."
     ))
   }
-  root <- gsUniroot(objective, interval = c(.01, 10000), tol = tol)$root
+  root <- gsUniroot(
+    objective, interval = c(.01, 10000), f.lower = left, f.upper = right,
+    tol = tol
+  )$root
   objective(root, simple = FALSE)
 }
 
@@ -369,7 +372,10 @@ LFPWESolveFollowupDuration <- function(
       "Increase accrual rates (gamma), decrease beta, or adjust assumptions."
     ))
   }
-  root <- gsUniroot(objective, interval = c(.01, 10000), tol = tol)$root
+  root <- gsUniroot(
+    objective, interval = c(.01, 10000), f.lower = left, f.upper = right,
+    tol = tol
+  )$root
   objective(root, simple = FALSE)
 }
 
@@ -540,7 +546,7 @@ KT <- function(
       ))
     }
     y <- gsUniroot(
-      f = KTZ, interval = c(.01, 10000), lambdaC = lambdaC,
+      f = KTZ, interval = c(.01, 10000), f.lower = left, lambdaC = lambdaC,
       etaC = etaC, etaE = etaE, gamma = gamma, ratio = ratio,
       R = R, S = S, beta = beta, alpha = alpha, sided = sided,
       hr0 = hr0, hr = hr, tol = tol, n1Target = n1Target
@@ -582,8 +588,8 @@ KT <- function(
       }
     }
     y <- gsUniroot(
-      f = KTZ, interval = minfup + c(.01, 10000), lambdaC = lambdaC,
-      n1Target = n1Target,
+      f = KTZ, interval = minfup + c(.01, 10000), f.lower = left,
+      lambdaC = lambdaC, n1Target = n1Target,
       etaC = etaC, etaE = etaE, gamma = gamma, ratio = ratio,
       R = R, S = S, minfup = minfup, beta = beta,
       alpha = alpha, sided = sided, hr0 = hr0, hr = hr, tol = tol

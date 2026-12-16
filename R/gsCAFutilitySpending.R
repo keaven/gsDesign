@@ -175,6 +175,7 @@ gsCAFutilitySpending <- function(x, target_ca, i = seq_along(target_ca),
     }
     if (!is.null(previous) && value * previous$value < 0) {
       root <- gsUniroot(evaluate_beta, c(previous$beta, beta),
+                        f.lower = previous$value, f.upper = value,
                         tol = min(x$tol / 10, 1e-8))$root
       break
     }
