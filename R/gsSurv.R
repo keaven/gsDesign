@@ -15,6 +15,7 @@ gsSurv <- function(
   method = c("LachinFoulkes", "Schoenfeld", "Freedman", "BernsteinLagakos")
 ) { # KA: usTime and lsTime added 10/8/2017
   method <- match.arg(method)
+  .followUpCheckVector(tol, "tol", scalar = TRUE)
   input_vals <- list(
     gamma = gamma,
     R = R,

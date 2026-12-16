@@ -173,10 +173,10 @@
 #'   default.
 #' @param beta Type II error rate. Default is 0.10 (90\% power); \code{NULL} if power
 #'   is to be computed based on other input values.
-#' @param tol For cases when \code{T} or \code{minfup} values are derived
-#'   through root finding (\code{T} or \code{minfup} input as \code{NULL}),
-#'   \code{tol} provides the level of error input to the \code{uniroot()}
-#'   root-finding function. The default is the same as for \code{\link{uniroot}}.
+#' @param tol A single positive, finite numeric tolerance passed to
+#'   \code{\link[stats]{uniroot}} when solving for \code{T}, \code{minfup},
+#'   or an interim analysis time. The default is the same as for
+#'   \code{uniroot()}.
 #' @param method One of \code{"LachinFoulkes"} (default), \code{"Schoenfeld"},
 #'   \code{"Freedman"}, or \code{"BernsteinLagakos"}.
 #'   Note: \code{"Schoenfeld"} and \code{"Freedman"} methods only support
@@ -516,6 +516,7 @@ nSurv <- function(
   method = c("LachinFoulkes", "Schoenfeld", "Freedman", "BernsteinLagakos")
 ) {
   method <- match.arg(method)
+  .followUpCheckVector(tol, "tol", scalar = TRUE)
   input_vals <- list(
     gamma = gamma,
     R = R,

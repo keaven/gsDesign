@@ -8,6 +8,17 @@
   The Vaccine efficacy vignette compares coverage and illustrates closed
   testing (@keaven, @nanxstats, #392, #393).
 
+## Bug fixes
+
+- `nSurv()`, `gsSurv()`, `gsSurvPower()`, `tEventsIA()`, `gsDesign()`, and
+  `gsSurvCalendar()` now require a single positive, finite numeric `tol`
+  and report anything else with the same error on every version of R.
+  Zero and negative tolerances, which `uniroot()` accepts from R 4.7.0,
+  where a negative one switches off its convergence check, remain errors.
+  Logical and character tolerances, which were converted, and vectors,
+  which were cut to their first element, are now errors too
+  (@keaven, @nanxstats, #394, #395).
+
 ## Testing
 
 - Tests now use the dependency-free testit package instead of testthat, and

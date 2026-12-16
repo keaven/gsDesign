@@ -2250,6 +2250,7 @@ gsDErrorCheck <- function(x) {
     }
   }
   # check input values for tol, r
+  .followUpCheckVector(x$tol, "tol", scalar = TRUE)
   checkScalar(x$tol, "numeric", c(0, 0.1), c(FALSE, TRUE))
   checkScalar(x$r, "integer", c(1, 80))
 
