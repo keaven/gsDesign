@@ -504,7 +504,7 @@ z2Fisher <- function(z1, x, ...) {
 
 #' @export 
 #' @rdname ssrCP
-#' @importFrom stats pnorm dnorm uniroot
+#' @importFrom stats pnorm dnorm
 Power.ssrCP <- function(x, theta = NULL, delta = NULL, r = 18) {
   if (!inherits(x, "ssrCP")) {
     stop("Power.ssrCP must be called with x of class ssrCP")
@@ -557,7 +557,7 @@ Power.ssrCP <- function(x, theta = NULL, delta = NULL, r = 18) {
   # check if minimum conditional power met at interim lower bound,
   # if not, compute probability of no SSR and accumulate
   if (cpmin < x$cpadj[1]) {
-    changepoint <- stats::uniroot(condPowerDiff,
+    changepoint <- gsUniroot(condPowerDiff,
       interval = c(
         x$x$lower$bound[1],
         x$x$upper$bound[1]
@@ -587,7 +587,7 @@ Power.ssrCP <- function(x, theta = NULL, delta = NULL, r = 18) {
   # if it is, compute probability of no final sample
   # size increase just below upper bound
   if (cpmax > x$cpadj[2]) {
-    changepoint2 <- stats::uniroot(condPowerDiff,
+    changepoint2 <- gsUniroot(condPowerDiff,
       interval = c(changepoint, x$x$upper$bound[1]),
       target = x$cpadj[2], n2 = x$x$n.I[2] - x$x$n.I[1],
       z2 = x$z2fn, theta = x$theta, x = x$x
@@ -614,7 +614,7 @@ Power.ssrCP <- function(x, theta = NULL, delta = NULL, r = 18) {
   ) > 0) {
     # find point at which sample size based on cp
     # is same as max allowed
-    changepoint3 <- stats::uniroot(condPowerDiff,
+    changepoint3 <- gsUniroot(condPowerDiff,
       interval = c(changepoint, 15),
       target = 1 - x$beta, x = x$x,
       n2 = x$maxinc * x$x$n.I[2] - x$x$n.I[1],

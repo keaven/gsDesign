@@ -332,7 +332,7 @@ Miettinen, O and Nurminen, M (1985), Comparative analysis of two rates.
 \emph{Statistics in Medicine}; 4 : 213-226.
 }
 \seealso{
-\code{\link[stats]{Normal}},\code{\link[stats]{uniroot}}
+\code{\link[stats]{Normal}}
 }
 \author{
 Keaven Anderson \email{keaven_anderson@merck.com}

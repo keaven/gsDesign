@@ -1,9 +1,9 @@
 # ciBinomial roxy [sinew] ----
 #' @seealso
-#'  \code{\link[stats]{Normal}},\code{\link[stats]{uniroot}}
+#'  \code{\link[stats]{Normal}}
 #' @rdname varBinomial
 #' @export
-#' @importFrom stats qnorm uniroot
+#' @importFrom stats qnorm
 # ciBinomial function [sinew] ----
 ciBinomial <- function(x1, x2, n1, n2, alpha = .05, adj = 0, scale = "Difference") {
   # check input arguments
@@ -26,7 +26,7 @@ ciBinomial <- function(x1, x2, n1, n2, alpha = .05, adj = 0, scale = "Difference
     < stats::qnorm(alpha / 2)) {
       lower <- -1
     } else {
-      lower <- stats::uniroot(bpdiff,
+      lower <- gsUniroot(bpdiff,
         interval = c(-.9999, delta), x1 = x1, x2 = x2,
         n1 = n1, n2 = n2, adj = adj, alpha = alpha
       )$root
@@ -38,7 +38,7 @@ ciBinomial <- function(x1, x2, n1, n2, alpha = .05, adj = 0, scale = "Difference
     > -stats::qnorm(alpha / 2)) {
       upper <- 1
     } else {
-      upper <- stats::uniroot(bpdiff,
+      upper <- gsUniroot(bpdiff,
         interval = c(delta, .9999), lower.tail = TRUE,
         x1 = x1, x2 = x2, n1 = n1, n2 = n2, adj = adj,
         alpha = alpha
@@ -48,7 +48,7 @@ ciBinomial <- function(x1, x2, n1, n2, alpha = .05, adj = 0, scale = "Difference
     if (x1 == 0) {
       lower <- 0
     } else {
-      lower <- stats::uniroot(bpdiff,
+      lower <- gsUniroot(bpdiff,
         interval = c(-20, 20), x1 = x1, x2 = x2,
         n1 = n1, n2 = n2, adj = adj, scale = "RR", alpha = alpha
       )$root
@@ -57,7 +57,7 @@ ciBinomial <- function(x1, x2, n1, n2, alpha = .05, adj = 0, scale = "Difference
     if (x2 == 0) {
       upper <- Inf
     } else {
-      upper <- stats::uniroot(bpdiff,
+      upper <- gsUniroot(bpdiff,
         interval = c(-20, 20), lower.tail = TRUE,
         x1 = x1, x2 = x2, n1 = n1, n2 = n2, adj = adj, scale = "RR",
         alpha = alpha
@@ -68,7 +68,7 @@ ciBinomial <- function(x1, x2, n1, n2, alpha = .05, adj = 0, scale = "Difference
     if (x1 == 0 || x2 == n2) {
       lower <- -Inf
     } else {
-      lower <- stats::uniroot(bpdiff,
+      lower <- gsUniroot(bpdiff,
         interval = c(-10, 10), x1 = x1, x2 = x2,
         n1 = n1, n2 = n2, adj = adj, scale = scale, alpha = alpha
       )$root
@@ -77,7 +77,7 @@ ciBinomial <- function(x1, x2, n1, n2, alpha = .05, adj = 0, scale = "Difference
     if (x2 == 0 || x1 == n1) {
       upper <- Inf
     } else {
-      upper <- stats::uniroot(bpdiff,
+      upper <- gsUniroot(bpdiff,
         interval = c(-10, 10), lower.tail = TRUE,
         x1 = x1, x2 = x2, n1 = n1, n2 = n2, adj = adj, scale = scale,
         alpha = alpha

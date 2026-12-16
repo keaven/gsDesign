@@ -745,7 +745,7 @@ gsDesign <- function(k = 3, test.type = 4, alpha = 0.025, beta = 0.1, astar = 0.
     if (upper_diff < 0) {
       stop("Unable to derive sample size with selective bounds")
     }
-    scale <- stats::uniroot(power_diff, interval = c(0.2, upper_scale), tol = x$tol)$root
+    scale <- gsUniroot(power_diff, interval = c(0.2, upper_scale), tol = x$tol)$root
     x <- power_diff(scale, return_design = TRUE)
     x$preserve.k <- NULL
   }
@@ -1049,8 +1049,6 @@ gsDensity <- function(x, theta = 0, i = 1, zi = 0, r = 18) {
 # Hidden Functions
 ###
 
-# gsDType1 roxy [sinew] ----
-#' @importFrom stats uniroot
 # gsDType1 function [sinew] ----
 gsDType1 <- function(x, ss = 1) {
   # gsDType1: calculate bound assuming one-sided rule (only upper bound)
@@ -1082,7 +1080,7 @@ gsDType1 <- function(x, ss = 1) {
 
   # set information to get desired power (only if sample size is being computed)
   if (max(x$n.I) == 0) {
-    x$n.I <- stats::uniroot(gsbetadiff,
+    x$n.I <- gsUniroot(gsbetadiff,
       lower = x$n.fix, upper = 10 * x$n.fix, theta = x$delta, beta = x$beta,
       time = x$timing, a = a, b = x$upper$bound, tol = x$tol, r = x$r
     )$root * x$timing
@@ -1102,8 +1100,6 @@ gsDType1 <- function(x, ss = 1) {
   x
 }
 
-# gsDType2and5 roxy [sinew] ----
-#' @importFrom stats uniroot
 # gsDType2and5 function [sinew] ----
 gsDType2and5 <- function(x) {
   # gsDType2and5: calculate bound assuming two-sided rule, binding, all alpha spending
@@ -1124,7 +1120,7 @@ gsDType2and5 <- function(x) {
 
     # set information to get desired power
     if (max(x$n.I) == 0) {
-      x$n.I <- stats::uniroot(gsbetadiff,
+      x$n.I <- gsUniroot(gsbetadiff,
         lower = x$n.fix, upper = 10 * x$n.fix, theta = x$delta, beta = x$beta,
         time = x$timing, a = x$lower$bound, b = x$upper$bound, tol = x$tol, r = x$r
       )$root * x$timing
@@ -1487,8 +1483,6 @@ gsDType4ss <- function(x) {
   x
 }
 
-# gsDType6 roxy [sinew] ----
-#' @importFrom stats uniroot
 # gsDType6 function [sinew] ----
 gsDType6 <- function(x) {
   # Check added by K. Wills 12/4/2008
@@ -1535,7 +1529,7 @@ gsDType6 <- function(x) {
   }
   # find information needed
   if (max(x$n.I) == 0) {
-    x$n.I <- stats::uniroot(gsbetadiff,
+    x$n.I <- gsUniroot(gsbetadiff,
       lower = x$n.fix, upper = 10 * x$n.fix, theta = x$delta, beta = x$beta, time = x$timing,
       a = x$lower$bound, b = x$upper$bound, tol = x$tol, r = x$r
     )$root * x$timing
@@ -1657,7 +1651,7 @@ gsbetadiff <- function(Imax, theta, beta, time, a, b, tol = 0.000001, r = 18) {
 }
 
 # gsI roxy [sinew] ----
-#' @importFrom stats qnorm uniroot
+#' @importFrom stats qnorm
 # gsI function [sinew] ----
 gsI <- function(I, theta, beta, trueneg, falsepos, symmetric, tol = 0.000001, r = 18) {
   # gsI: find gs design with falsepos and trueneg
@@ -1667,7 +1661,7 @@ gsI <- function(I, theta, beta, trueneg, falsepos, symmetric, tol = 0.000001, r 
   x <- gsBound(I, trueneg, falsepos, tol, r)
   alpha <- sum(falsepos)
   I0 <- ((stats::qnorm(alpha) + stats::qnorm(beta)) / theta)^2
-  x$I <- stats::uniroot(gsbetadiff,
+  x$I <- gsUniroot(gsbetadiff,
     lower = I0, upper = 10 * I0, theta = theta, beta = beta, time = tx,
     a = x$a, b = x$b, tol = tol, r = r
   )$root * tx
@@ -1699,14 +1693,12 @@ gsbetadiff1 <- function(Imax, theta, tx, problo, b, tol = 0.000001, r = 18) {
   sum(problo) - 1 + x$powr
 }
 
-# gsI1 roxy [sinew] ----
-#' @importFrom stats uniroot
 # gsI1 function [sinew] ----
 gsI1 <- function(theta, I, beta, b, Ilow, Ihigh, tol = 0.000001, r = 18) {
   # gsI1: get lower bound and maximum information (Imax)
   k <- length(I)
   tx <- I / I[k]
-  xr <- stats::uniroot(gsbetadiff1,
+  xr <- gsUniroot(gsbetadiff1,
     lower = Ilow, upper = Ihigh, theta = theta, tx = tx,
     problo = beta, b = b, tol = tol, r = r
   )
@@ -1822,7 +1814,7 @@ gsHarmBoundUpdate <- function(x) {
       } else if (desired >= high_probability - x$tol) {
         bound <- upper_limit
       } else {
-        bound <- stats::uniroot(
+        bound <- gsUniroot(
           function(z) crossing(z) - desired,
           interval = c(-20, min(upper_limit, 20)), tol = x$tol
         )$root
@@ -1873,7 +1865,7 @@ gsFutilityBoundUpdate <- function(x) {
       } else if (desired >= high_probability - x$tol) {
         bound <- upper_limit
       } else {
-        bound <- stats::uniroot(
+        bound <- gsUniroot(
           function(z) crossing(z) - desired,
           interval = c(max(lower_limit, -20), min(upper_limit, 20)), tol = x$tol
         )$root

@@ -63,7 +63,7 @@
 #'   estimate after group sequential testing.
 #' @rdname sequentiaPValue
 #' @details 
-#' Solution is found with a search using \code{uniroot}.
+#' Solution is found with a root search.
 #' This finds the maximum alpha-level for which an efficacy bound is crossed, 
 #' completely ignoring any futility bound.
 #' @export
@@ -105,8 +105,8 @@ sequentialPValue <- function(gsD = gsDesign(),
   if (min(gsBound1(I=n.I, theta=0, a=rep(-Inf, length(Z)),
                    probhi=probhi)$b-Z) < 0) return(min(interval))
   # if answer is between interval bounds, find it with root-finding
-  x <- try(uniroot(sequentialZdiff, interval = -qnorm(interval), gsD = gsD, n.I = n.I, Z = Z,
-               usTime=usTime))
+  x <- try(gsUniroot(sequentialZdiff, interval = -qnorm(interval), gsD = gsD, n.I = n.I, Z = Z,
+                 usTime=usTime))
   if(inherits(x, "try-error")) stop("Failed to find root for sequential p-value")
   pnorm(-x$root)
 }

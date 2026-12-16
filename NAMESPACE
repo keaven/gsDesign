@@ -195,8 +195,7 @@ importFrom(stats,
   qt,
   rbinom,
   reshape,
-  setNames,
-  uniroot
+  setNames
 )
 importFrom(tibble,as_tibble)
 importFrom(tidyr,pivot_longer)

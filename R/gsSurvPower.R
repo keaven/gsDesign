@@ -333,8 +333,8 @@
 #'   bound spending whenever a selected spending time vector would otherwise
 #'   end below 1.
 #'   Default \code{FALSE}.
-#' @param tol A single positive, finite numeric tolerance passed to
-#'   \code{\link[stats]{uniroot}} when solving for analysis times.
+#' @param tol A single positive, finite number: the absolute tolerance of the
+#'   root search when solving for analysis times.
 #'
 #' @return An object of class
 #'   \code{c("gsSurvPower", "gsSurv", "gsDesign")} containing:
@@ -1158,7 +1158,7 @@ gsSurvPower <- function(
       return(list(time = 0.001, achievable = TRUE))
     }
     list(
-      time = uniroot(
+      time = gsUniroot(
         objective, c(0.001, search_upper_bound), tol = tol
       )$root,
       achievable = TRUE

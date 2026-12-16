@@ -863,7 +863,7 @@ gsCPFutilitySpending <- function(x, target_cp, i = seq_along(target_cp),
       other <- values[[neighbor]]
       if (values[[j]]$residual[1L] * other$residual[1L] >= 0) next
       ends <- sort(c(j, neighbor))
-      root <- tryCatch(stats::uniroot(
+      root <- tryCatch(gsUniroot(
         function(p) collect(p)$residual[1L], interval = grid[ends],
         f.lower = values[[ends[1L]]]$residual[1L],
         f.upper = values[[ends[2L]]]$residual[1L],

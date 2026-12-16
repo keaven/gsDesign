@@ -1345,7 +1345,7 @@ sfPower <- function(alpha, t, param) {
 #' @keywords design
 #' @rdname sfTDist
 #' @export
-#' @importFrom stats qt uniroot pt
+#' @importFrom stats qt pt
 # sfTDist function [sinew] ----
 sfTDist <- function(alpha, t, param) {
   x <- list(
@@ -1404,7 +1404,7 @@ sfTDist <- function(alpha, t, param) {
       stop("6-parameter specification of t-distribution spending function did not produce a solution")
     }
 
-    sol <- stats::uniroot(Tdistdiff, interval = c(1, 200), t0 = t0, p0 = p0)
+    sol <- gsUniroot(Tdistdiff, interval = c(1, 200), t0 = t0, p0 = p0)
     df <- sol$root
     xv <- stats::qt(t0, df)
     y <- stats::qt(p0, df)
