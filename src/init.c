@@ -33,6 +33,14 @@ static R_NativePrimitiveArgType gsdensity_t[] = {
 static R_NativePrimitiveArgType stdnorpts_t[] = {INTSXP, REALSXP, REALSXP,
                                                  REALSXP};
 
+/* `.Call("gsuniroot")`, defined in gsroot.c. */
+SEXP gsuniroot(SEXP f, SEXP env, SEXP lower, SEXP upper, SEXP f_lower,
+               SEXP f_upper, SEXP tol, SEXP maxiter);
+
+/* define array of all .Call entry points */
+static const R_CallMethodDef CallEntries[] = {
+    {"gsuniroot", (DL_FUNC)&gsuniroot, 8}, {NULL, NULL, 0}};
+
 /* define array of all C entry points */
 static const R_CMethodDef CEntries[] = {
     {"gsbound", (DL_FUNC)&gsbound, 11, gsbound_t},
@@ -51,7 +59,7 @@ static const R_CMethodDef CEntries[] = {
  * @return Nothing.
  */
 void R_init_gsDesign(DllInfo *dll) {
-  R_registerRoutines(dll, CEntries, NULL, NULL, NULL);
+  R_registerRoutines(dll, CEntries, CallEntries, NULL, NULL);
 
   /* the DLL is to be searched for entry points specified by character strings
    * as well */
