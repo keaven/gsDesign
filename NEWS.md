@@ -46,6 +46,12 @@
   Logical and character tolerances, which were converted, and vectors,
   which were cut to their first element, are now errors too
   (@keaven, @nanxstats, #394, #395).
+- `ciBinomial()` now searches for its confidence limits with a tolerance of
+  1e-12 instead of the default of the root finder, about 1.2e-4. That
+  default exceeds the limits themselves for a difference of rates of rare
+  events: with 8 and 2 events among 15,000 per group, the lower limit was
+  reported as -3.0e-6, and is now -1.6e-5. For common events the limits
+  change by about 1e-5 in relative terms (@nanxstats, #394, #400).
 
 ## Testing
 

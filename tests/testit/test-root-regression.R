@@ -4,8 +4,9 @@
 # The fixture file pins their results at the values they had with
 # stats::uniroot() in gsDesign 4.0.0.9002. R 4.6.2 and R-devel (r91092), in
 # which uniroot() no longer evaluates the function at the root, gave the same
-# values to the last bit. Together the cases reach all 32 calls of the root
-# finder in the package.
+# values to the last bit. The limits of ciBinomial() are the exception: they
+# are pinned at the values of the search with a tolerance of 1e-12. Together
+# the cases reach all 32 calls of the root finder in the package.
 #
 # A change to the root finder that is meant to preserve behavior must keep
 # these tests passing; an intentional change of algorithm or tolerance must
