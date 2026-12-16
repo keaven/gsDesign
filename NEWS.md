@@ -1,5 +1,14 @@
 # gsDesign (development version)
 
+## Major changes
+
+- The package has its own root finder for functions of one variable,
+  `gsUniroot()` in R and `gs_zeroin()` in C, for internal use. It is the
+  search of `uniroot()` through R 4.6, visiting the same points, and returns
+  the function value at the root and the final bracket. It requires a single
+  positive, finite tolerance and accepts function values that are already
+  known at the end points of the interval (@nanxstats, #394, #397).
+
 ## New features
 
 - `ciBinomialExact()` now offers Blaker and Blyth--Still--Casella two-sided

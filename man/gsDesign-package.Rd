@@ -29,6 +29,7 @@ Authors:
 Other contributors:
 \itemize{
   \item Merck & Co., Inc., Rahway, NJ, USA and its affiliates (ROR: 02891sr49, \verb{https://ror.org/02891sr49}) [copyright holder]
+  \item R Core Team (Root finder derived from uniroot() and zeroin.c in R) [contributor, copyright holder]
 }
 
 }

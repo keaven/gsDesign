@@ -46,4 +46,22 @@ double probneg(double theta, int m, double ak, double *z, double *h,
 double probpos(double theta, int m, double bk, double *z, double *h,
                double Ikm1, double Ik);
 
+
+/* Root finding (see gsroot.c) */
+
+/* Function of one variable; `info` carries what it needs besides `x` */
+typedef double (*gs_root_fn)(double x, void *info);
+
+/* Result of gs_zeroin() */
+typedef struct {
+  double root;    /* Best approximation of the root */
+  double f_root;  /* Function value at `root` */
+  double other;   /* Other end of the final bracket */
+  double f_other; /* Function value at `other` */
+  int iter;       /* Iterations used, or -1 if there was no convergence */
+} gs_root;
+
+void gs_zeroin(double a, double b, double fa, double fb, gs_root_fn f,
+               void *info, double tol, int maxit, gs_root *res);
+
 #endif
