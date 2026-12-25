@@ -2763,3 +2763,62 @@ assert("targetN works with multi-period enrollment", {
   # Total enrollment should match
   (all.equal(sum(as.numeric(pwr$gamma) * pwr$R), total_N, tolerance = 1e-6))
 })
+
+assert("gsSurvPower finds the first attainment of a rounded enrollment minimum", {
+  rates <- c(15, 30, 30)
+  plan <- gsSurv(
+    k = 2, test.type = 4, alpha = 0.025, beta = 0.1, timing = 0.6,
+    sfu = sfLDOF, sfl = sfHSD, sflpar = -2, lambdaC = log(2) / 12,
+    hr = 0.75, eta = -log(1 - 0.012) / 12, gamma = rates,
+    R = c(3, 3, 18), T = NULL, minfup = NULL
+  )
+  evaluate <- function(gamma = NULL, n = 675, ...) {
+    gsSurvPower(
+      x = plan, gamma = gamma, targetEvents = plan$n.I,
+      minN = c(n, NA), minFollowUp = c(6, NA), ...
+    )
+  }
+  reference <- gsSurvPower(
+    x = plan, targetEvents = plan$n.I, plannedCalendarTime = c(30, NA)
+  )
+  fitted <- evaluate()
+  (abs(evaluate(rates)$T[1] - 30) < 0.001)
+  (abs(evaluate(rates * (1 - 1e-10))$T[1] - 30) < 0.001)
+  (all.equal(fitted$T, reference$T, tolerance = 1e-5))
+  (abs(fitted$power - reference$power) < 1e-5)
+  (has_error(evaluate(rates, 676), "minN at analysis 1 requires 676"))
+  (has_warning(
+    capped <- evaluate(rates, 676, maxCalendarTime = c(32, NA)),
+    "attainable enrollment is 675"
+  ))
+  (capped$T[1] == 32)
+})
+
+assert("gsSurvPower checks stratum capacity and trailing zero accrual", {
+  run <- function(n, ...) {
+    gsSurvPower(
+      k = 2, test.type = 1, alpha = 0.025, sided = 1,
+      lambdaC = matrix(log(2) / c(6, 12), ncol = 2), hr = 0.7,
+      gamma = matrix(c(4, 0, 6, 6), nrow = 2), R = c(8, 4),
+      minNPerStratum = matrix(c(n, NA, NA, NA), nrow = 2),
+      plannedCalendarTime = c(1, 24), ...
+    )
+  }
+  (abs(run(32)$T[1] - 8) < 0.001)
+  (abs(run(32 + 1e-8)$T[1] - 8) < 0.001)
+  (has_error(run(33), "minNPerStratum in stratum 1 at analysis 1"))
+  (has_warning(
+    capped <- run(33, maxExtension = c(10, NA)),
+    "attainable enrollment is 32"
+  ))
+  (capped$T[1] == 11)
+})
+
+assert("gsSurvPower recognizes rounding just before an enrollment pause", {
+  fit <- gsSurvPower(
+    k = 2, test.type = 1, lambdaC = log(2) / 8, hr = 0.7,
+    gamma = c(10 - 1e-9, 0, 10), R = c(5, 5, 5),
+    plannedCalendarTime = c(1, 30), minN = c(50, NA)
+  )
+  (abs(fit$T[1] - 5) < 0.001)
+})
