@@ -311,7 +311,7 @@ An object of class
     \item \code{criteria}: One row per active timing criterion per analysis
       with columns \code{analysis}, \code{criterion}, \code{stratum}
       (\code{NA} for overall criteria), \code{label}, \code{candidate_time},
-      \code{attained}, \code{binding}, and \code{target}.
+      \code{target}, \code{attained}, and \code{binding}.
   }}
 }
 \description{
