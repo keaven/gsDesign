@@ -2,6 +2,10 @@
 
 ## New features
 
+- `gsSurvPower(diagnostics = TRUE)` returns `schedule$analyses` and `schedule$criteria` to
+  explain analysis dates, including tied constraints, deadlines and
+  unmet targets. Both tables use values from the existing solver.
+
 - `ciBinomialExact()` now offers Blaker and Blyth--Still--Casella two-sided
   intervals. The latter uses the endpoint rule implemented in rbscCI.
   Clopper--Pearson remains the default and is used for all one-sided bounds.
