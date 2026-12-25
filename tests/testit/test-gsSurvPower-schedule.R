@@ -56,3 +56,14 @@ assert("gsSurvPower builds schedule details only when requested", {
   (has_error(do.call(gsSurvPower, c(args, list(diagnostics = NA))), "diagnostics"))
   (has_error(do.call(gsSurvPower, c(args, list(diagnostics = 1))), "diagnostics"))
 })
+
+assert("hard cutoffs and the positive time floor retain their own dates", {
+  fit <- function(n) gsSurvPower(
+    k = 1, test.type = 1, lambdaC = 0.06, hr = 0.7, gamma = 10,
+    R = 12, minN = n, maxCalendarTime = 9.99995, diagnostics = TRUE
+  )
+  early <- fit(100)$schedule$analyses
+  (early$capped && !early$all_targets_attained)
+  (early$binding_reason %==% "maxCalendarTime")
+  (fit(0)$schedule$analyses$binding_reason %==% "positiveTime")
+})

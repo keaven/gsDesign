@@ -1318,7 +1318,10 @@ gsSurvPower <- function(
     }
     floor_time <- if (length(floor_times) > 0) max(floor_times) else 0.001
     # Zero enrollment needs no wait. Only the analysis itself must be positive.
-    if (floor_time == 0) floor_time <- 0.001
+    if (floor_time == 0) {
+      floor_time <- 0.001
+      add_criterion("positiveTime", "positiveTime", floor_time, floor_time)
+    }
 
     overall_event_solution <- NULL
     event_times <- numeric(0)
@@ -1441,8 +1444,12 @@ gsSurvPower <- function(
     is_cap <- rules$criterion %in% c("maxExtension", "maxCalendarTime")
     chosen <- analysis_time[rules$analysis]
     count_tol <- sqrt(.Machine$double.eps) * pmax(1, abs(rules$target))
-    rules$attained <- chosen + tol >= rules$candidate_time
-    rules$attained[is_cap] <- chosen[is_cap] <= rules$candidate_time[is_cap] + tol
+    # Root-finding tolerance applies to event dates only. A hard deadline
+    # can precede an exact enrollment or follow-up date by less than tol.
+    date_tol <- 8 * .Machine$double.eps * pmax(1, chosen)
+    date_tol[!is.na(rules$achievable)] <- tol
+    rules$attained <- chosen + date_tol >= rules$candidate_time
+    rules$attained[is_cap] <- chosen[is_cap] <= rules$candidate_time[is_cap] + date_tol[is_cap]
     for (j in which(!is_cap)) {
       i <- rules$analysis[j]
       stratum <- rules$stratum[j]
@@ -1456,11 +1463,15 @@ gsSurvPower <- function(
           n + min(1e-4, count_tol[j]) >= rules$target[j]
       }
     }
-    rules$achievable <- NULL
-    capped <- !is.na(cap_time) & (cap_time < uncapped_time - tol)
+    capped <- !is.na(cap_time) & (cap_time < uncapped_time)
     # A deadline binds only if it shortens the otherwise selected date.
+    # A numerical event root can coincide with an exact calendar floor.
+    root_wins <- unique(rules$analysis[!is.na(rules$achievable) &
+      rules$candidate_time == chosen])
+    rules$achievable <- NULL
+    date_tol[!is_cap & rules$analysis %in% root_wins] <- tol
     rules$binding <- is_cap == capped[rules$analysis] &
-      abs(rules$candidate_time - chosen) <= tol
+      abs(rules$candidate_time - chosen) <= date_tol
     binding_reason <- character(analysis_count)
     all_targets_attained <- logical(analysis_count)
     for (i in seq_len(analysis_count)) {
