@@ -111,3 +111,11 @@ liberation_fonts <- function() {
     symbol = faces("Sans")
   )
 }
+
+# Print an RTF file. r2rtf before 1.4.0 wrote the typo `\ffroman` in the font table
+cat_rtf <- function(path) {
+  cat(
+    sub("\\ffroman", "\\froman", readLines(path), fixed = TRUE),
+    sep = "\n"
+  )
+}
