@@ -1092,7 +1092,10 @@ gsSurvPower <- function(
     analysis_index,
     has_deadline,
     stratum_index = NULL) {
-  if (target == 0) return(0.001)
+  if (length(R) != nrow(gamma)) {
+    stop("R must match the number of enrollment periods in gamma")
+  }
+  if (target == 0) return(0)
   rate <- if (is.null(stratum_index)) rowSums(gamma) else gamma[, stratum_index]
   enrolled <- cumsum(rate * R)
   capacity <- enrolled[length(enrolled)]
@@ -1114,8 +1117,10 @@ gsSurvPower <- function(
     return(Inf)
   }
   # Enrollment is linear within each accrual period. Use count tolerance
-  # only to recognize a period endpoint, including the start of a pause.
-  period <- which(enrolled >= target - count_tol)[1]
+  # only at the end of accrual or before a pause. A small positive rate
+  # still contributes time, even if it adds very few participants.
+  plateau <- c(rate[-1L] == 0, TRUE)
+  period <- which(enrolled >= target | (plateau & target - enrolled <= count_tol))[1]
   previous <- seq_len(period - 1L)
   remaining <- target - sum(rate[previous] * R[previous])
   sum(R[previous]) + min(R[period], remaining / rate[period])
@@ -1226,6 +1231,8 @@ gsSurvPower <- function(
       floor_times <- c(floor_times, sum(R) + final_min_follow_up)
     }
     floor_time <- if (length(floor_times) > 0) max(floor_times) else 0.001
+    # Zero enrollment needs no wait. Only the analysis itself must be positive.
+    if (floor_time == 0) floor_time <- 0.001
 
     overall_event_solution <- NULL
     event_times <- numeric(0)

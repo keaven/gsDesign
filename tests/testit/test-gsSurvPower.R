@@ -2831,3 +2831,22 @@ assert("gsSurvPower preserves interior enrollment targets at tight tolerance", {
   )
   (abs(fit$T[1] - 1000) < 1e-8)
 })
+
+assert("gsSurvPower distinguishes zero enrollment from slow positive accrual", {
+  fit <- gsSurvPower(
+    k = 3, test.type = 1, lambdaC = 0.1, hr = 0.7,
+    gamma = c(10, 1e-8, 10), R = c(5, 10, 5),
+    minN = c(0, 50 + 5e-8, NA), minFollowUp = c(2, 0, NA),
+    plannedCalendarTime = c(NA, NA, 25)
+  )
+  (abs(fit$T[1] - 2) < 1e-8)
+  (abs(fit$T[2] - 10) < 1e-5)
+  (has_error(
+    gsSurvPower(
+      k = 2, test.type = 1, lambdaC = 0.1, hr = 0.7,
+      gamma = c(10, 20), R = 6, minN = c(80, NA),
+      plannedCalendarTime = c(1, 25)
+    ),
+    "R must match the number of enrollment periods"
+  ))
+})
