@@ -259,7 +259,8 @@ for analyses without an absolute calendar time cap.}
 
 \item{minNPerStratum}{Per-stratum minimum enrollment requirements. Numeric
 matrix with \code{k} rows and one column per stratum; \code{NA} omits a
-stratum requirement at an analysis.}
+stratum requirement at an analysis. See \code{minN} for the behavior
+when a requirement is unreachable.}
 }
 \value{
 An object of class

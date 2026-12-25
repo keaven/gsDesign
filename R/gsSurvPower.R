@@ -311,7 +311,8 @@
 #'   or previous analysis time), it warns and uses the deadline instead.
 #' @param minNPerStratum Per-stratum minimum enrollment requirements. Numeric
 #'   matrix with \code{k} rows and one column per stratum; \code{NA} omits a
-#'   stratum requirement at an analysis.
+#'   stratum requirement at an analysis. See \code{minN} for the behavior
+#'   when a requirement is unreachable.
 #' @param minFollowUp Minimum follow-up time after all active \code{minN} and
 #'   \code{minNPerStratum} requirements are reached. Scalar or vector of
 #'   length \code{k}. Must be >= 0. Use \code{NA} for no additional follow-up
@@ -644,6 +645,7 @@ gsSurvPower <- function(
   )
   analysis_schedule <- .gsSurvPower_solve_analysis_schedule(
     timing_inputs = timing_inputs,
+    gamma = normalized_rates$gamma,
     expected_counts_at_time = expected_counts_at_time,
     R = R,
     tol = tol
@@ -1085,22 +1087,15 @@ gsSurvPower <- function(
 
 .gsSurvPower_find_time_for_enrollment <- function(
     target,
-    expected_counts_at_time,
-    accrual_end,
-    tol,
+    gamma,
+    R,
     analysis_index,
     has_deadline,
     stratum_index = NULL) {
-  enrollment <- function(current_time) {
-    counts <- expected_counts_at_time(current_time)
-    if (is.null(stratum_index)) {
-      counts$total_n
-    } else {
-      counts$eNC[stratum_index] + counts$eNE[stratum_index]
-    }
-  }
-  upper <- accrual_end
-  capacity <- enrollment(upper)
+  if (target == 0) return(0.001)
+  rate <- if (is.null(stratum_index)) rowSums(gamma) else gamma[, stratum_index]
+  enrolled <- cumsum(rate * R)
+  capacity <- enrolled[length(enrolled)]
   # Count tolerance is independent of the time tolerance. Never forgive
   # a missing participant, even in a very large study.
   count_tol <- min(1e-4, sqrt(.Machine$double.eps) * target)
@@ -1118,25 +1113,17 @@ gsSurvPower <- function(
     warning(msg, ". Using the calendar deadline.", call. = FALSE)
     return(Inf)
   }
-  # Use the same tolerance during enrollment pauses and at accrual end.
-  target <- target - count_tol
-  lower <- min(0.001, upper)
-  if (enrollment(lower) >= target) return(lower)
-
-  for (iteration in seq_len(100)) {
-    midpoint <- (lower + upper) / 2
-    if (enrollment(midpoint) >= target) {
-      upper <- midpoint
-    } else {
-      lower <- midpoint
-    }
-    if (upper - lower <= tol) break
-  }
-  upper
+  # Enrollment is linear within each accrual period. Use count tolerance
+  # only to recognize a period endpoint, including the start of a pause.
+  period <- which(enrolled >= target - count_tol)[1]
+  previous <- seq_len(period - 1L)
+  remaining <- target - sum(rate[previous] * R[previous])
+  sum(R[previous]) + min(R[period], remaining / rate[period])
 }
 
 .gsSurvPower_solve_analysis_schedule <- function(
     timing_inputs,
+    gamma,
     expected_counts_at_time,
     R,
     tol) {
@@ -1214,11 +1201,10 @@ gsSurvPower <- function(
     if (!is.na(min_enrolled[analysis_index])) {
       enrollment_time <- .gsSurvPower_find_time_for_enrollment(
         target = min_enrolled[analysis_index],
-        expected_counts_at_time = expected_counts_at_time,
-        accrual_end = sum(R),
+        gamma = gamma,
+        R = R,
         analysis_index = analysis_index,
-        has_deadline = has_deadline,
-        tol = tol
+        has_deadline = has_deadline
       )
       floor_times <- c(floor_times, enrollment_time + follow_up_time)
     }
@@ -1228,11 +1214,10 @@ gsSurvPower <- function(
     for (stratum_index in active_enrollment_strata) {
       enrollment_time <- .gsSurvPower_find_time_for_enrollment(
         target = min_enrolled_per_stratum[analysis_index, stratum_index],
-        expected_counts_at_time = expected_counts_at_time,
-        accrual_end = sum(R),
+        gamma = gamma,
+        R = R,
         analysis_index = analysis_index,
         has_deadline = has_deadline,
-        tol = tol,
         stratum_index = stratum_index
       )
       floor_times <- c(floor_times, enrollment_time + follow_up_time)

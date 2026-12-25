@@ -2822,3 +2822,12 @@ assert("gsSurvPower recognizes rounding just before an enrollment pause", {
   )
   (abs(fit$T[1] - 5) < 0.001)
 })
+
+assert("gsSurvPower preserves interior enrollment targets at tight tolerance", {
+  fit <- gsSurvPower(
+    k = 2, test.type = 1, hr = 0.7, lambdaC = 0.01, gamma = 10,
+    R = 2000, minN = c(10000, NA), plannedCalendarTime = c(1, 1500),
+    tol = 1e-8, ratio = 2
+  )
+  (abs(fit$T[1] - 1000) < 1e-8)
+})
