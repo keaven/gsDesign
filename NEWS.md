@@ -10,6 +10,10 @@
 
 ## Bug fixes
 
+- `gsSurvPower()` now tolerates rounding at the end of enrollment and
+  reports unreachable `minN` and `minNPerStratum` requirements instead
+  of using the numerical search limit as an enrollment date.
+
 - `nSurv()`, `gsSurv()`, `gsSurvPower()`, `tEventsIA()`, `gsDesign()`, and
   `gsSurvCalendar()` now require a single positive, finite numeric `tol`
   and report anything else with the same error on every version of R.

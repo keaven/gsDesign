@@ -209,7 +209,11 @@ analysis. Use \code{NA} for later analyses without a spacing requirement.}
 Scalar or vector of length \code{k}. Can be used with
 \code{minFollowUp} as the primary timing criterion; the resulting
 analysis times and expected event totals must be strictly increasing. Use
-\code{NA} for analyses without an overall enrollment requirement.}
+\code{NA} for analyses without an overall enrollment requirement.
+If total or stratum enrollment cannot reach its minimum by the end
+of accrual, the calculation stops. With a hard calendar deadline
+(\code{maxCalendarTime} or \code{maxExtension} relative to a planned
+or previous analysis time), it warns and uses the deadline instead.}
 
 \item{minFollowUp}{Minimum follow-up time after all active \code{minN} and
 \code{minNPerStratum} requirements are reached. Scalar or vector of
@@ -255,7 +259,8 @@ for analyses without an absolute calendar time cap.}
 
 \item{minNPerStratum}{Per-stratum minimum enrollment requirements. Numeric
 matrix with \code{k} rows and one column per stratum; \code{NA} omits a
-stratum requirement at an analysis.}
+stratum requirement at an analysis. See \code{minN} for the behavior
+when a requirement is unreachable.}
 }
 \value{
 An object of class

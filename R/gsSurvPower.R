@@ -305,9 +305,14 @@
 #'   \code{minFollowUp} as the primary timing criterion; the resulting
 #'   analysis times and expected event totals must be strictly increasing. Use
 #'   \code{NA} for analyses without an overall enrollment requirement.
+#'   If total or stratum enrollment cannot reach its minimum by the end
+#'   of accrual, the calculation stops. With a hard calendar deadline
+#'   (\code{maxCalendarTime} or \code{maxExtension} relative to a planned
+#'   or previous analysis time), it warns and uses the deadline instead.
 #' @param minNPerStratum Per-stratum minimum enrollment requirements. Numeric
 #'   matrix with \code{k} rows and one column per stratum; \code{NA} omits a
-#'   stratum requirement at an analysis.
+#'   stratum requirement at an analysis. See \code{minN} for the behavior
+#'   when a requirement is unreachable.
 #' @param minFollowUp Minimum follow-up time after all active \code{minN} and
 #'   \code{minNPerStratum} requirements are reached. Scalar or vector of
 #'   length \code{k}. Must be >= 0. Use \code{NA} for no additional follow-up
@@ -640,6 +645,7 @@ gsSurvPower <- function(
   )
   analysis_schedule <- .gsSurvPower_solve_analysis_schedule(
     timing_inputs = timing_inputs,
+    gamma = normalized_rates$gamma,
     expected_counts_at_time = expected_counts_at_time,
     R = R,
     tol = tol
@@ -1081,38 +1087,48 @@ gsSurvPower <- function(
 
 .gsSurvPower_find_time_for_enrollment <- function(
     target,
-    expected_counts_at_time,
-    search_upper_bound,
-    tol,
+    gamma,
+    R,
+    analysis_index,
+    has_deadline,
     stratum_index = NULL) {
-  objective <- function(current_time) {
-    counts <- expected_counts_at_time(current_time)
-    enrolled <- if (is.null(stratum_index)) {
-      counts$total_n
-    } else {
-      counts$eNC[stratum_index] + counts$eNE[stratum_index]
-    }
-    enrolled - target
+  if (length(R) != nrow(gamma)) {
+    stop("R must match the number of enrollment periods in gamma")
   }
-  lower <- 0.001
-  upper <- search_upper_bound
-  if (objective(upper) < 0) return(upper)
-  if (objective(lower) >= 0) return(lower)
-
-  for (iteration in seq_len(100)) {
-    midpoint <- (lower + upper) / 2
-    if (objective(midpoint) >= 0) {
-      upper <- midpoint
+  if (target == 0) return(0)
+  rate <- if (is.null(stratum_index)) rowSums(gamma) else gamma[, stratum_index]
+  enrolled <- cumsum(rate * R)
+  capacity <- enrolled[length(enrolled)]
+  # Count tolerance is independent of the time tolerance. Never forgive
+  # a missing participant, even in a very large study.
+  count_tol <- min(1e-4, sqrt(.Machine$double.eps) * target)
+  if (target - capacity > count_tol) {
+    label <- if (is.null(stratum_index)) {
+      "minN"
     } else {
-      lower <- midpoint
+      paste0("minNPerStratum in stratum ", stratum_index)
     }
-    if (upper - lower <= tol) break
+    msg <- paste0(
+      label, " at analysis ", analysis_index, " requires ", target,
+      " participants but attainable enrollment is ", capacity
+    )
+    if (!has_deadline) stop(msg, call. = FALSE)
+    warning(msg, ". Using the calendar deadline.", call. = FALSE)
+    return(Inf)
   }
-  upper
+  # Enrollment is linear within each accrual period. Use count tolerance
+  # only at the end of accrual or before a pause. A small positive rate
+  # still contributes time, even if it adds very few participants.
+  plateau <- c(rate[-1L] == 0, TRUE)
+  period <- which(enrolled >= target | (plateau & target - enrolled <= count_tol))[1]
+  previous <- seq_len(period - 1L)
+  remaining <- target - sum(rate[previous] * R[previous])
+  sum(R[previous]) + min(R[period], remaining / rate[period])
 }
 
 .gsSurvPower_solve_analysis_schedule <- function(
     timing_inputs,
+    gamma,
     expected_counts_at_time,
     R,
     tol) {
@@ -1184,12 +1200,16 @@ gsSurvPower <- function(
     } else {
       0
     }
+    has_deadline <- !is.na(max_calendar_time[analysis_index]) ||
+      (!is.na(max_extension[analysis_index]) &&
+        (!is.na(planned_time[analysis_index]) || analysis_index > 1))
     if (!is.na(min_enrolled[analysis_index])) {
       enrollment_time <- .gsSurvPower_find_time_for_enrollment(
         target = min_enrolled[analysis_index],
-        expected_counts_at_time = expected_counts_at_time,
-        search_upper_bound = search_upper_bound,
-        tol = tol
+        gamma = gamma,
+        R = R,
+        analysis_index = analysis_index,
+        has_deadline = has_deadline
       )
       floor_times <- c(floor_times, enrollment_time + follow_up_time)
     }
@@ -1199,9 +1219,10 @@ gsSurvPower <- function(
     for (stratum_index in active_enrollment_strata) {
       enrollment_time <- .gsSurvPower_find_time_for_enrollment(
         target = min_enrolled_per_stratum[analysis_index, stratum_index],
-        expected_counts_at_time = expected_counts_at_time,
-        search_upper_bound = search_upper_bound,
-        tol = tol,
+        gamma = gamma,
+        R = R,
+        analysis_index = analysis_index,
+        has_deadline = has_deadline,
         stratum_index = stratum_index
       )
       floor_times <- c(floor_times, enrollment_time + follow_up_time)
@@ -1210,6 +1231,8 @@ gsSurvPower <- function(
       floor_times <- c(floor_times, sum(R) + final_min_follow_up)
     }
     floor_time <- if (length(floor_times) > 0) max(floor_times) else 0.001
+    # Zero enrollment needs no wait. Only the analysis itself must be positive.
+    if (floor_time == 0) floor_time <- 0.001
 
     overall_event_solution <- NULL
     event_times <- numeric(0)
