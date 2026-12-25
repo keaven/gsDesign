@@ -5,7 +5,7 @@ path <- tempfile(fileext = ".rtf")
 xgs <- gsSurv(lambdaC = 0.2, hr = 0.5, eta = 0.1, T = 2, minfup = 1.5)
 tbl <- gsBoundSummary(xgs, timename = "Year", tdigits = 1)
 as_rtf(tbl, file = path)
-cat(readLines(path), sep = "\n")
+cat_rtf(path)
 ```
 ```
 {\rtf1\ansi
@@ -17,7 +17,7 @@ cat(readLines(path), sep = "\n")
 {\f4\fswiss\fcharset1\fprq2 Helvetica;}
 {\f5\fswiss\fcharset1\fprq2 Calibri;}
 {\f6\froman\fcharset1\fprq2 Georgia;}
-{\f7\ffroman\fcharset1\fprq2 Cambria;}
+{\f7\froman\fcharset1\fprq2 Cambria;}
 {\f8\fmodern\fcharset0\fprq2 Courier New;}
 {\f9\ftech\fcharset2\fprq2 Symbol;}
 }
@@ -227,7 +227,7 @@ ss <- nSurvival(lambda1 = 0.2, lambda2 = 0.1, eta = 0.1, Ts = 2, Tr = 0.5, sided
 xs <- gsDesign(nFixSurv = ss$n, n.fix = ss$nEvents, delta1 = log(ss$lambda2 / ss$lambda1))
 tbl <- gsBoundSummary(xs, logdelta = TRUE, ratio = ss$ratio)
 as_rtf(tbl, file = path)
-cat(readLines(path), sep = "\n")
+cat_rtf(path)
 ```
 ```
 {\rtf1\ansi
@@ -239,7 +239,7 @@ cat(readLines(path), sep = "\n")
 {\f4\fswiss\fcharset1\fprq2 Helvetica;}
 {\f5\fswiss\fcharset1\fprq2 Calibri;}
 {\f6\froman\fcharset1\fprq2 Georgia;}
-{\f7\ffroman\fcharset1\fprq2 Cambria;}
+{\f7\froman\fcharset1\fprq2 Cambria;}
 {\f8\fmodern\fcharset0\fprq2 Courier New;}
 {\f9\ftech\fcharset2\fprq2 Symbol;}
 }
@@ -449,7 +449,7 @@ ss <- nSurvival(lambda1 = 0.2, lambda2 = 0.1, eta = 0.1, Ts = 2, Tr = 0.5, sided
 xs <- gsDesign(nFixSurv = ss$n, n.fix = ss$nEvents, delta1 = log(ss$lambda2 / ss$lambda1))
 tbl <- gsBoundSummary(xs, logdelta = TRUE, ratio = ss$ratio)
 as_rtf(tbl, file = path, footnote_specify = "Z", footnote_text = "Z-Score")
-cat(readLines(path), sep = "\n")
+cat_rtf(path)
 ```
 ```
 {\rtf1\ansi
@@ -461,7 +461,7 @@ cat(readLines(path), sep = "\n")
 {\f4\fswiss\fcharset1\fprq2 Helvetica;}
 {\f5\fswiss\fcharset1\fprq2 Calibri;}
 {\f6\froman\fcharset1\fprq2 Georgia;}
-{\f7\ffroman\fcharset1\fprq2 Cambria;}
+{\f7\froman\fcharset1\fprq2 Cambria;}
 {\f8\fmodern\fcharset0\fprq2 Courier New;}
 {\f9\ftech\fcharset2\fprq2 Symbol;}
 }
@@ -670,7 +670,7 @@ path <- tempfile(fileext = ".rtf")
 zz <- gsBinomialExact(k = 3, theta = seq(0.1, 0.9, 0.1), n.I = c(12, 24, 36), a = c(-1, 0, 11), b = c(5, 9, 12))
 tbl <- as_table(zz)
 as_rtf(tbl, file = path, title = "Power/type I error and expected sample size for a group sequential design")
-cat(readLines(path), sep = "\n")
+cat_rtf(path)
 ```
 ```
 {\rtf1\ansi
@@ -682,7 +682,7 @@ cat(readLines(path), sep = "\n")
 {\f4\fswiss\fcharset1\fprq2 Helvetica;}
 {\f5\fswiss\fcharset1\fprq2 Calibri;}
 {\f6\froman\fcharset1\fprq2 Georgia;}
-{\f7\ffroman\fcharset1\fprq2 Cambria;}
+{\f7\froman\fcharset1\fprq2 Cambria;}
 {\f8\fmodern\fcharset0\fprq2 Courier New;}
 {\f9\ftech\fcharset2\fprq2 Symbol;}
 }
@@ -823,7 +823,7 @@ safety_power <- gsBinomialExact(
 )
 tbl <- as_table(safety_power)
 as_rtf(tbl, file = path, theta_label = "Underlying\nAE Rate", prob_decimals = 3, bound_label = c("Low Rate", "High Rate"))
-cat(readLines(path), sep = "\n")
+cat_rtf(path)
 ```
 ```
 {\rtf1\ansi
@@ -835,7 +835,7 @@ cat(readLines(path), sep = "\n")
 {\f4\fswiss\fcharset1\fprq2 Helvetica;}
 {\f5\fswiss\fcharset1\fprq2 Calibri;}
 {\f6\froman\fcharset1\fprq2 Georgia;}
-{\f7\ffroman\fcharset1\fprq2 Cambria;}
+{\f7\froman\fcharset1\fprq2 Cambria;}
 {\f8\fmodern\fcharset0\fprq2 Courier New;}
 {\f9\ftech\fcharset2\fprq2 Symbol;}
 }
