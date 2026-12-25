@@ -49,7 +49,8 @@ gsSurvPower(
   tol = .Machine$double.eps^0.25,
   targetEventsPerStratum = NULL,
   maxCalendarTime = NULL,
-  minNPerStratum = NULL
+  minNPerStratum = NULL,
+  diagnostics = FALSE
 )
 }
 \arguments{
@@ -209,7 +210,11 @@ analysis. Use \code{NA} for later analyses without a spacing requirement.}
 Scalar or vector of length \code{k}. Can be used with
 \code{minFollowUp} as the primary timing criterion; the resulting
 analysis times and expected event totals must be strictly increasing. Use
-\code{NA} for analyses without an overall enrollment requirement.}
+\code{NA} for analyses without an overall enrollment requirement.
+If total or stratum enrollment cannot reach its minimum by the end
+of accrual, the calculation stops. With a hard calendar deadline
+(\code{maxCalendarTime} or \code{maxExtension} relative to a planned
+or previous analysis time), it warns and uses the deadline instead.}
 
 \item{minFollowUp}{Minimum follow-up time after all active \code{minN} and
 \code{minNPerStratum} requirements are reached. Scalar or vector of
@@ -255,7 +260,13 @@ for analyses without an absolute calendar time cap.}
 
 \item{minNPerStratum}{Per-stratum minimum enrollment requirements. Numeric
 matrix with \code{k} rows and one column per stratum; \code{NA} omits a
-stratum requirement at an analysis.}
+stratum requirement at an analysis. See \code{minN} for the behavior
+when a requirement is unreachable.}
+
+\item{diagnostics}{Logical. When \code{TRUE}, attaches a \code{schedule}
+list with \code{analyses} and \code{criteria} data frames summarizing
+timing decisions from the solver state. Default \code{FALSE} omits
+schedule diagnostics and avoids building those tables.}
 }
 \value{
 An object of class
@@ -289,6 +300,19 @@ An object of class
   include each bound type, when relevant.}
 \item{lambdaC, etaC, etaE, gamma, R, S, ratio, minfup}{Rate and timing inputs
   used in the calculation.}
+\item{schedule}{Included when \code{diagnostics = TRUE}. A list with two
+  data frames derived directly from the solver state:
+  \itemize{
+    \item \code{analyses}: One row per analysis (\code{1:k}) with columns
+      \code{analysis}, \code{time}, \code{binding_reason}
+      (semicolon-separated labels when criteria tie),
+      \code{all_targets_attained}, \code{capped}, \code{expected_n}, and
+      \code{expected_events}.
+    \item \code{criteria}: One row per active timing criterion per analysis
+      with columns \code{analysis}, \code{criterion}, \code{stratum}
+      (\code{NA} for overall criteria), \code{label}, \code{candidate_time},
+      \code{target}, \code{attained}, and \code{binding}.
+  }}
 }
 \description{
 \code{gsSurvPower()} computes power for a group sequential survival design
@@ -418,6 +442,15 @@ For analysis \code{i}, the analysis time \code{T[i]} is determined as:
     analysis date.
 }
 
+\strong{Schedule diagnostics:}
+When \code{diagnostics = TRUE}, \code{gsSurvPower()} attaches a
+\code{schedule} list constructed directly from the solver state without
+recomputing expected counts or root searches. \code{schedule$analyses}
+summarizes each analysis (chosen time, binding reason(s) including ties,
+target attainment, cap status, and expected enrollment and events).
+\code{schedule$criteria} records each active timing rule (overall and
+per-stratum) with its candidate time, attainment, binding flag, and target.
+
 \strong{Normalization and consistency:}
 When \code{x} is provided, \code{x$n.fix} is used for the
 \code{gsDesign::gsDesign()} call to ensure the internal drift parameter
@@ -475,6 +508,11 @@ design <- gsSurv(
 )
 pwr <- gsSurvPower(x = design, plannedCalendarTime = design$T)
 pwr$power  # should be 0.9
+
+# Request timing details only when needed
+review <- gsSurvPower(x = design, targetEvents = design$n.I, diagnostics = TRUE)
+review$schedule$analyses[, c("time", "binding_reason")]
+subset(review$schedule$criteria, analysis == 1 & binding)
 
 # Power under a worse HR
 gsSurvPower(x = design, hr = 0.8, plannedCalendarTime = design$T)$power

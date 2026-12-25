@@ -127,6 +127,15 @@
 #'     analysis date.
 #' }
 #'
+#' \strong{Schedule diagnostics:}
+#' When \code{diagnostics = TRUE}, \code{gsSurvPower()} attaches a
+#' \code{schedule} list constructed directly from the solver state without
+#' recomputing expected counts or root searches. \code{schedule$analyses}
+#' summarizes each analysis (chosen time, binding reason(s) including ties,
+#' target attainment, cap status, and expected enrollment and events).
+#' \code{schedule$criteria} records each active timing rule (overall and
+#' per-stratum) with its candidate time, attainment, binding flag, and target.
+#'
 #' \strong{Normalization and consistency:}
 #' When \code{x} is provided, \code{x$n.fix} is used for the
 #' \code{gsDesign::gsDesign()} call to ensure the internal drift parameter
@@ -305,9 +314,14 @@
 #'   \code{minFollowUp} as the primary timing criterion; the resulting
 #'   analysis times and expected event totals must be strictly increasing. Use
 #'   \code{NA} for analyses without an overall enrollment requirement.
+#'   If total or stratum enrollment cannot reach its minimum by the end
+#'   of accrual, the calculation stops. With a hard calendar deadline
+#'   (\code{maxCalendarTime} or \code{maxExtension} relative to a planned
+#'   or previous analysis time), it warns and uses the deadline instead.
 #' @param minNPerStratum Per-stratum minimum enrollment requirements. Numeric
 #'   matrix with \code{k} rows and one column per stratum; \code{NA} omits a
-#'   stratum requirement at an analysis.
+#'   stratum requirement at an analysis. See \code{minN} for the behavior
+#'   when a requirement is unreachable.
 #' @param minFollowUp Minimum follow-up time after all active \code{minN} and
 #'   \code{minNPerStratum} requirements are reached. Scalar or vector of
 #'   length \code{k}. Must be >= 0. Use \code{NA} for no additional follow-up
@@ -335,6 +349,10 @@
 #'   Default \code{FALSE}.
 #' @param tol A single positive, finite numeric tolerance passed to
 #'   \code{\link[stats]{uniroot}} when solving for analysis times.
+#' @param diagnostics Logical. When \code{TRUE}, attaches a \code{schedule}
+#'   list with \code{analyses} and \code{criteria} data frames summarizing
+#'   timing decisions from the solver state. Default \code{FALSE} omits
+#'   schedule diagnostics and avoids building those tables.
 #'
 #' @return An object of class
 #'   \code{c("gsSurvPower", "gsSurv", "gsDesign")} containing:
@@ -367,6 +385,19 @@
 #'   include each bound type, when relevant.}
 #' \item{lambdaC, etaC, etaE, gamma, R, S, ratio, minfup}{Rate and timing inputs
 #'   used in the calculation.}
+#' \item{schedule}{Included when \code{diagnostics = TRUE}. A list with two
+#'   data frames derived directly from the solver state:
+#'   \itemize{
+#'     \item \code{analyses}: One row per analysis (\code{1:k}) with columns
+#'       \code{analysis}, \code{time}, \code{binding_reason}
+#'       (semicolon-separated labels when criteria tie),
+#'       \code{all_targets_attained}, \code{capped}, \code{expected_n}, and
+#'       \code{expected_events}.
+#'     \item \code{criteria}: One row per active timing criterion per analysis
+#'       with columns \code{analysis}, \code{criterion}, \code{stratum}
+#'       (\code{NA} for overall criteria), \code{label}, \code{candidate_time},
+#'       \code{target}, \code{attained}, and \code{binding}.
+#'   }}
 #'
 #' @examples
 #' # Create a design, then evaluate power at the design HR
@@ -377,6 +408,11 @@
 #' )
 #' pwr <- gsSurvPower(x = design, plannedCalendarTime = design$T)
 #' pwr$power  # should be 0.9
+#'
+#' # Request timing details only when needed
+#' review <- gsSurvPower(x = design, targetEvents = design$n.I, diagnostics = TRUE)
+#' review$schedule$analyses[, c("time", "binding_reason")]
+#' subset(review$schedule$criteria, analysis == 1 & binding)
 #'
 #' # Power under a worse HR
 #' gsSurvPower(x = design, hr = 0.8, plannedCalendarTime = design$T)$power
@@ -453,9 +489,14 @@ gsSurvPower <- function(
     tol = .Machine$double.eps^0.25,
     targetEventsPerStratum = NULL,
     maxCalendarTime = NULL,
-    minNPerStratum = NULL) {
+    minNPerStratum = NULL,
+    diagnostics = FALSE) {
   spending <- match.arg(spending)
   .followUpCheckVector(tol, "tol", scalar = TRUE)
+  if (!is.logical(diagnostics) || length(diagnostics) != 1L ||
+      is.na(diagnostics)) {
+    stop("diagnostics must be TRUE or FALSE")
+  }
   call_object <- match.call()
   call_args <- as.list(call_object)
   input_arguments <- mget(
@@ -640,9 +681,11 @@ gsSurvPower <- function(
   )
   analysis_schedule <- .gsSurvPower_solve_analysis_schedule(
     timing_inputs = timing_inputs,
+    gamma = normalized_rates$gamma,
     expected_counts_at_time = expected_counts_at_time,
     R = R,
-    tol = tol
+    tol = tol,
+    diagnostics = diagnostics
   )
 
   settings <- list(
@@ -1081,41 +1124,52 @@ gsSurvPower <- function(
 
 .gsSurvPower_find_time_for_enrollment <- function(
     target,
-    expected_counts_at_time,
-    search_upper_bound,
-    tol,
+    gamma,
+    R,
+    analysis_index,
+    has_deadline,
     stratum_index = NULL) {
-  objective <- function(current_time) {
-    counts <- expected_counts_at_time(current_time)
-    enrolled <- if (is.null(stratum_index)) {
-      counts$total_n
-    } else {
-      counts$eNC[stratum_index] + counts$eNE[stratum_index]
-    }
-    enrolled - target
+  if (length(R) != nrow(gamma)) {
+    stop("R must match the number of enrollment periods in gamma")
   }
-  lower <- 0.001
-  upper <- search_upper_bound
-  if (objective(upper) < 0) return(upper)
-  if (objective(lower) >= 0) return(lower)
-
-  for (iteration in seq_len(100)) {
-    midpoint <- (lower + upper) / 2
-    if (objective(midpoint) >= 0) {
-      upper <- midpoint
+  if (target == 0) return(0)
+  rate <- if (is.null(stratum_index)) rowSums(gamma) else gamma[, stratum_index]
+  enrolled <- cumsum(rate * R)
+  capacity <- enrolled[length(enrolled)]
+  # Count tolerance is independent of the time tolerance. Never forgive
+  # a missing participant, even in a very large study.
+  count_tol <- min(1e-4, sqrt(.Machine$double.eps) * target)
+  if (target - capacity > count_tol) {
+    label <- if (is.null(stratum_index)) {
+      "minN"
     } else {
-      lower <- midpoint
+      paste0("minNPerStratum in stratum ", stratum_index)
     }
-    if (upper - lower <= tol) break
+    msg <- paste0(
+      label, " at analysis ", analysis_index, " requires ", target,
+      " participants but attainable enrollment is ", capacity
+    )
+    if (!has_deadline) stop(msg, call. = FALSE)
+    warning(msg, ". Using the calendar deadline.", call. = FALSE)
+    return(Inf)
   }
-  upper
+  # Enrollment is linear within each accrual period. Use count tolerance
+  # only at the end of accrual or before a pause. A small positive rate
+  # still contributes time, even if it adds very few participants.
+  plateau <- c(rate[-1L] == 0, TRUE)
+  period <- which(enrolled >= target | (plateau & target - enrolled <= count_tol))[1]
+  previous <- seq_len(period - 1L)
+  remaining <- target - sum(rate[previous] * R[previous])
+  sum(R[previous]) + min(R[period], remaining / rate[period])
 }
 
 .gsSurvPower_solve_analysis_schedule <- function(
     timing_inputs,
+    gamma,
     expected_counts_at_time,
     R,
-    tol) {
+    tol,
+    diagnostics = FALSE) {
   planned_time <- timing_inputs$planned_time
   max_extension <- timing_inputs$max_extension
   max_calendar_time <- timing_inputs$max_calendar_time
@@ -1167,16 +1221,42 @@ gsSurvPower <- function(
 
   analysis_time <- numeric(analysis_count)
   target_determines_analysis <- rep(FALSE, analysis_count)
+  if (diagnostics) {
+    uncapped_time <- rep(NA_real_, analysis_count)
+    cap_time <- rep(NA_real_, analysis_count)
+    crit <- list()
+  }
+  add_criterion <- function(
+      criterion, label, target, candidate_time,
+      stratum = NA_integer_, achievable = NA) {
+    if (!diagnostics) return(invisible(NULL))
+    crit[[length(crit) + 1L]] <<- list(
+      analysis = as.integer(analysis_index),
+      criterion = criterion,
+      stratum = as.integer(stratum),
+      label = label,
+      candidate_time = as.numeric(candidate_time),
+      target = as.numeric(target),
+      achievable = achievable
+    )
+  }
 
   for (analysis_index in seq_len(analysis_count)) {
     floor_times <- numeric(0)
     if (!is.na(planned_time[analysis_index])) {
       floor_times <- c(floor_times, planned_time[analysis_index])
+      add_criterion(
+        "plannedCalendarTime", "plannedCalendarTime",
+        planned_time[analysis_index], planned_time[analysis_index]
+      )
     }
     if (analysis_index > 1 && !is.na(min_time_from_previous[analysis_index])) {
-      floor_times <- c(
-        floor_times,
-        analysis_time[analysis_index - 1] + min_time_from_previous[analysis_index]
+      spacing_time <- analysis_time[analysis_index - 1] +
+        min_time_from_previous[analysis_index]
+      floor_times <- c(floor_times, spacing_time)
+      add_criterion(
+        "minTimeFromPreviousAnalysis", "minTimeFromPreviousAnalysis",
+        min_time_from_previous[analysis_index], spacing_time
       )
     }
     follow_up_time <- if (!is.na(min_follow_up[analysis_index])) {
@@ -1184,14 +1264,30 @@ gsSurvPower <- function(
     } else {
       0
     }
+    ext_base <- if (!is.na(planned_time[analysis_index])) {
+      planned_time[analysis_index]
+    } else if (analysis_index > 1) {
+      analysis_time[analysis_index - 1]
+    } else {
+      NA_real_
+    }
+    has_deadline <- !is.na(max_calendar_time[analysis_index]) ||
+      (!is.na(max_extension[analysis_index]) && !is.na(ext_base))
+    fup_suffix <- if (follow_up_time > 0) " + minFollowUp" else ""
     if (!is.na(min_enrolled[analysis_index])) {
       enrollment_time <- .gsSurvPower_find_time_for_enrollment(
         target = min_enrolled[analysis_index],
-        expected_counts_at_time = expected_counts_at_time,
-        search_upper_bound = search_upper_bound,
-        tol = tol
+        gamma = gamma,
+        R = R,
+        analysis_index = analysis_index,
+        has_deadline = has_deadline
       )
-      floor_times <- c(floor_times, enrollment_time + follow_up_time)
+      min_n_time <- enrollment_time + follow_up_time
+      floor_times <- c(floor_times, min_n_time)
+      add_criterion(
+        "minN", paste0("minN", fup_suffix),
+        min_enrolled[analysis_index], min_n_time
+      )
     }
     active_enrollment_strata <- which(
       !is.na(min_enrolled_per_stratum[analysis_index, ])
@@ -1199,17 +1295,33 @@ gsSurvPower <- function(
     for (stratum_index in active_enrollment_strata) {
       enrollment_time <- .gsSurvPower_find_time_for_enrollment(
         target = min_enrolled_per_stratum[analysis_index, stratum_index],
-        expected_counts_at_time = expected_counts_at_time,
-        search_upper_bound = search_upper_bound,
-        tol = tol,
+        gamma = gamma,
+        R = R,
+        analysis_index = analysis_index,
+        has_deadline = has_deadline,
         stratum_index = stratum_index
       )
-      floor_times <- c(floor_times, enrollment_time + follow_up_time)
+      min_n_stratum_time <- enrollment_time + follow_up_time
+      floor_times <- c(floor_times, min_n_stratum_time)
+      add_criterion(
+        "minNPerStratum",
+        paste0("minNPerStratum[", stratum_index, "]", fup_suffix),
+        min_enrolled_per_stratum[analysis_index, stratum_index],
+        min_n_stratum_time,
+        stratum = stratum_index
+      )
     }
     if (analysis_index == analysis_count && !is.na(final_min_follow_up)) {
-      floor_times <- c(floor_times, sum(R) + final_min_follow_up)
+      minfup_time <- sum(R) + final_min_follow_up
+      floor_times <- c(floor_times, minfup_time)
+      add_criterion("minfup", "minfup", final_min_follow_up, minfup_time)
     }
     floor_time <- if (length(floor_times) > 0) max(floor_times) else 0.001
+    # Zero enrollment needs no wait. Only the analysis itself must be positive.
+    if (floor_time == 0) {
+      floor_time <- 0.001
+      add_criterion("positiveTime", "positiveTime", floor_time, floor_time)
+    }
 
     overall_event_solution <- NULL
     event_times <- numeric(0)
@@ -1218,6 +1330,11 @@ gsSurvPower <- function(
         total_event_targets[analysis_index]
       )
       event_times <- c(event_times, overall_event_solution$time)
+      add_criterion(
+        "targetEvents", "targetEvents",
+        total_event_targets[analysis_index], overall_event_solution$time,
+        achievable = overall_event_solution$achievable
+      )
     }
     active_event_strata <- which(
       !is.na(target_events_per_stratum[analysis_index, ])
@@ -1228,44 +1345,43 @@ gsSurvPower <- function(
         stratum_index = stratum_index
       )
       event_times <- c(event_times, stratum_solution$time)
-    }
-
-    if (length(event_times) > 0) {
-      event_time <- max(event_times)
-      if (event_time <= floor_time) {
-        analysis_time[analysis_index] <- floor_time
-      } else if (!is.na(max_extension[analysis_index])) {
-        analysis_time[analysis_index] <- min(
-          event_time,
-          floor_time + max_extension[analysis_index]
-        )
-      } else {
-        analysis_time[analysis_index] <- event_time
-      }
-    } else {
-      event_time <- NA_real_
-      analysis_time[analysis_index] <- floor_time
-    }
-
-    # maxExtension is a hard cap on top of the analysis floor.
-    if (!is.na(max_extension[analysis_index]) &&
-        !is.na(planned_time[analysis_index])) {
-      analysis_time[analysis_index] <- min(
-        analysis_time[analysis_index],
-        planned_time[analysis_index] + max_extension[analysis_index]
+      add_criterion(
+        "targetEventsPerStratum",
+        paste0("targetEventsPerStratum[", stratum_index, "]"),
+        target_events_per_stratum[analysis_index, stratum_index],
+        stratum_solution$time,
+        stratum = stratum_index,
+        achievable = stratum_solution$achievable
       )
-    } else if (!is.na(max_extension[analysis_index]) && analysis_index > 1) {
-      analysis_time[analysis_index] <- min(
-        analysis_time[analysis_index],
-        analysis_time[analysis_index - 1] + max_extension[analysis_index]
+    }
+
+    uncapped_i <- max(c(floor_time, event_times))
+    cap_times <- numeric(0)
+    if (!is.na(max_extension[analysis_index])) {
+      max_ext_time <- min(floor_time, ext_base, na.rm = TRUE) +
+        max_extension[analysis_index]
+      cap_times <- c(cap_times, max_ext_time)
+      add_criterion(
+        "maxExtension", "maxExtension",
+        max_extension[analysis_index], max_ext_time
       )
     }
     if (!is.na(max_calendar_time[analysis_index])) {
-      analysis_time[analysis_index] <- min(
-        analysis_time[analysis_index],
-        max_calendar_time[analysis_index]
+      cap_times <- c(cap_times, max_calendar_time[analysis_index])
+      add_criterion(
+        "maxCalendarTime", "maxCalendarTime",
+        max_calendar_time[analysis_index], max_calendar_time[analysis_index]
       )
     }
+    if (diagnostics) {
+      uncapped_time[analysis_index] <- uncapped_i
+      cap_time[analysis_index] <- if (length(cap_times) > 0) {
+        min(cap_times)
+      } else {
+        NA_real_
+      }
+    }
+    analysis_time[analysis_index] <- min(c(uncapped_i, cap_times))
     target_determines_analysis[analysis_index] <-
       !is.null(overall_event_solution) &&
       overall_event_solution$achievable &&
@@ -1317,6 +1433,68 @@ gsSurvPower <- function(
     }
   }
 
+  schedule <- NULL
+  if (diagnostics) {
+    stratum_events <- as.matrix(control_events) + as.matrix(experimental_events)
+    stratum_n <- as.matrix(control_enrollment) + as.matrix(experimental_enrollment)
+    total_n <- unname(rowSums(stratum_n))
+    total_ev <- unname(as.numeric(total_events))
+
+    rules <- as.data.frame(dplyr::bind_rows(crit))
+    is_cap <- rules$criterion %in% c("maxExtension", "maxCalendarTime")
+    chosen <- analysis_time[rules$analysis]
+    count_tol <- sqrt(.Machine$double.eps) * pmax(1, abs(rules$target))
+    # Root-finding tolerance applies to event dates only. A hard deadline
+    # can precede an exact enrollment or follow-up date by less than tol.
+    date_tol <- 8 * .Machine$double.eps * pmax(1, chosen)
+    date_tol[!is.na(rules$achievable)] <- tol
+    rules$attained <- chosen + date_tol >= rules$candidate_time
+    rules$attained[is_cap] <- chosen[is_cap] <= rules$candidate_time[is_cap] + date_tol[is_cap]
+    for (j in which(!is_cap)) {
+      i <- rules$analysis[j]
+      stratum <- rules$stratum[j]
+      if (rules$criterion[j] %in% c("targetEvents", "targetEventsPerStratum")) {
+        events <- if (is.na(stratum)) total_ev[i] else stratum_events[i, stratum]
+        rules$attained[j] <- (rules$achievable[j] && rules$attained[j]) ||
+          events + count_tol[j] >= rules$target[j]
+      } else if (rules$criterion[j] %in% c("minN", "minNPerStratum")) {
+        n <- if (is.na(stratum)) total_n[i] else stratum_n[i, stratum]
+        rules$attained[j] <- rules$attained[j] &&
+          n + min(1e-4, count_tol[j]) >= rules$target[j]
+      }
+    }
+    capped <- !is.na(cap_time) & (cap_time < uncapped_time)
+    # A deadline binds only if it shortens the otherwise selected date.
+    # A numerical event root can coincide with an exact calendar floor.
+    root_wins <- unique(rules$analysis[!is.na(rules$achievable) &
+      rules$candidate_time == chosen])
+    rules$achievable <- NULL
+    date_tol[!is_cap & rules$analysis %in% root_wins] <- tol
+    rules$binding <- is_cap == capped[rules$analysis] &
+      abs(rules$candidate_time - chosen) <= date_tol
+    binding_reason <- character(analysis_count)
+    all_targets_attained <- logical(analysis_count)
+    for (i in seq_len(analysis_count)) {
+      here <- rules$analysis == i
+      binding_reason[i] <- paste(rules$label[here & rules$binding], collapse = "; ")
+      all_targets_attained[i] <- all(rules$attained[here & !is_cap])
+    }
+
+    schedule <- list(
+      analyses = data.frame(
+        analysis = seq_len(analysis_count),
+        time = unname(as.numeric(analysis_time)),
+        binding_reason = binding_reason,
+        all_targets_attained = all_targets_attained,
+        capped = capped,
+        expected_n = total_n,
+        expected_events = total_ev,
+        stringsAsFactors = FALSE
+      ),
+      criteria = rules
+    )
+  }
+
   list(
     analysis_time = analysis_time,
     eDC = control_events,
@@ -1324,7 +1502,8 @@ gsSurvPower <- function(
     eNC = control_enrollment,
     eNE = experimental_enrollment,
     total_events = total_events,
-    timing = total_events / max(total_events)
+    timing = total_events / max(total_events),
+    schedule = schedule
   )
 }
 
@@ -1682,6 +1861,10 @@ gsSurvPower <- function(
   result$theta <- bound_result$probabilities$theta
   result$power <- sum(bound_result$probabilities$upper$prob[, 2])
   result$beta <- 1 - result$power
+
+  if (!is.null(analysis_schedule$schedule)) {
+    result$schedule <- analysis_schedule$schedule
+  }
 
   class(result) <- c("gsSurvPower", "gsSurv", "gsDesign")
   gsSurvAddN(.gsSurvPower_label_output_matrices(result))

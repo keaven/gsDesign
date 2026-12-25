@@ -2,6 +2,10 @@
 
 ## New features
 
+- `gsSurvPower(diagnostics = TRUE)` returns `schedule$analyses` and `schedule$criteria` to
+  explain analysis dates, including tied constraints, deadlines and
+  unmet targets. Both tables use values from the existing solver.
+
 - `ciBinomialExact()` now offers Blaker and Blyth--Still--Casella two-sided
   intervals. The latter uses the endpoint rule implemented in rbscCI.
   Clopper--Pearson remains the default and is used for all one-sided bounds.
@@ -9,6 +13,10 @@
   testing (@keaven, @nanxstats, #392, #393).
 
 ## Bug fixes
+
+- `gsSurvPower()` now tolerates rounding at the end of enrollment and
+  reports unreachable `minN` and `minNPerStratum` requirements instead
+  of using the numerical search limit as an enrollment date.
 
 - `nSurv()`, `gsSurv()`, `gsSurvPower()`, `tEventsIA()`, `gsDesign()`, and
   `gsSurvCalendar()` now require a single positive, finite numeric `tol`
