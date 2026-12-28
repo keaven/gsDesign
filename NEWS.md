@@ -2,6 +2,9 @@
 
 ## New features
 
+- `VEtable()` now summarizes type 4 `gsSurv` plans at the design alternative.
+  The Vaccine efficacy vignette compares approximate and exact bounds
+  using the same analysis times, enrollment and case targets (#407).
 - `ciBinomialExact()` now offers Blaker and Blyth--Still--Casella two-sided
   intervals. The latter uses the endpoint rule implemented in rbscCI.
   Clopper--Pearson remains the default and is used for all one-sided bounds.
@@ -10,6 +13,8 @@
 
 ## Bug fixes
 
+- `gsBoundSummary()` now directs users to `VEtable()` when asked to label
+  survival hazard ratios as VE or PE (#407).
 - `nSurv()`, `gsSurv()`, `gsSurvPower()`, `tEventsIA()`, `gsDesign()`, and
   `gsSurvCalendar()` now require a single positive, finite numeric `tol`
   and report anything else with the same error on every version of R.

@@ -22,7 +22,8 @@
 
 \item{title}{Table title.}
 
-\item{subtitle}{Optional table subtitle.}
+\item{subtitle}{Table subtitle. By default identifies the approximate
+time-to-event or exact conditional binomial method.}
 
 \item{efficacy_label}{Whether to label efficacy as vaccine efficacy
 (\code{"VE"}) or prevention efficacy (\code{"PE"}).}
@@ -47,7 +48,9 @@ design <- gsSurv(
   k = 2, test.type = 4, timing = .6, ratio = 3,
   hr = .3, hr0 = .7
 )
-VEtable(toBinomialExact(design), ve = c(.5, .7)) |>
-  lt()
+plan <- toInteger(design)
+VEtable(plan, ve = .7) |> lt(efficacy_label = "PE")
+VEtable(toBinomialExact(plan), ve = c(.5, .7), tteDesign = plan) |>
+  lt(efficacy_label = "PE")
 
 }
