@@ -189,15 +189,21 @@ sequential boundaries from the asymptotic design can be used directly. The
 remainder of this vignette performs the conversion for a design whose planned
 analysis uses the exact conditional binomial method.
 
-Now we convert this to a design with integer event counts at analyses.
-This is achieved by rounding event counts down and rounding total sample size to an integer allocation.
-This will result in a slight change in event fractions at interim analyses as well as a slight change from the targeted 90% power.
-We now explain the rationale behind the spending function choices.
-Recall that the hazard ratio (HR) is 1 minus the VE.
-The `~HR at bound` represents the approximate hazard ratio required to cross a bound.
-Thus, small HR's at the interim analyses along with small cumulative $\alpha$-spending suggest crossing an interim efficacy bound would provide a result strong enough to potentially justify the new treatment.
-The hazard ratio of ~0.69 (VE ~ 0.31) for the interim 1 futility bound mean that the efficacy trend would be essentially no better than the null hypothesis if the futility bound were crossed.
-The second analysis futility bound with approximate VE of 0.5 would be worth discussion with a data monitoring committee as well as other planners for the trial; a custom spending function \citep{AndClark} could be used to set both the first and second interim bounds to desired levels.
+We call `toInteger()` once to obtain a common plan for the approximate and
+exact tables. It rounds the final case target up in this example, derives
+integer interim targets from the planned information fractions and adjusts
+enrollment to retain the 3:1 allocation. These changes can shift interim
+timing and power slightly.
+
+The `~HR at bound` row gives the approximate hazard ratio required to
+cross each bound. The small amount of alpha spent early means that an
+interim efficacy decision requires strong evidence of benefit.
+At the first interim, the futility bound corresponds to a hazard ratio of
+about 0.67 (VE 0.33), close to the null hypothesis of VE 0.30.
+At the second interim, the futility bound corresponds to about 49% VE.
+To set both interim bounds to clinically relevant levels, trial planners
+can fit a custom spending function as described by Anderson and Clark in
+*Fitting spending functions*.
 
 ```{r}
 xx <- toInteger(x)
@@ -231,37 +237,49 @@ futility boundary targets beta spending under the alternative, while the harm
 boundary targets `astar` spending under the null. Exact efficacy repeated and
 sequential p-values remain available for all four non-binding test types and
 intentionally ignore their non-binding lower and harm bounds.
-The bound counts are described in this initial table displayed.
-`N` is the total event count, `a` the maximum number of events in the experimental group to cross the efficacy bound.
-For example, if 12 or fewer of 30 events at interim 1 are in the experimental group the efficacy bound has been crossed.
-The futility bound is in `b`; at the first interim, if 21 or more of 30 total events are in the experimental group then the futility bound would be crossed and the alternate hypothesis could be rejected.
-The second and third tables below give probabilities of crossing the upper (futility) and lower (efficacy) bounds under the null (`theta` = 0.6774) and alternate (`theta` = 0.4737) hypotheses, respectively; these calculations are done under the exact binomial distribution assumptions.
 
 ```{r}
-xb <- toBinomialExact(x)
+xb <- toBinomialExact(xx)
 ```
 
-### Combined summary table
+### Comparing approximate and exact efficacy bounds
 
-We produce a summary table with `VEtable()`.
-This combines information from the time-to-event design for calendar timing of analyses (Time) and expected sample size at each analysis (N) along with bounds and operating characteristics for the design.
-Although the function and its `ve` argument use vaccine efficacy terminology,
-the supplied values can represent prevention efficacy for a non-vaccine
-preventive intervention.
+Use the same plan `xx` for both tables so that each row refers to the same
+analysis time (`Time`), cumulative enrollment (`N`) and total cases (`Cases`).
+The approximate table accepts type 4 survival plans and reports power at
+the design alternative, here 70% VE. It converts each active Z bound to
+a hazard ratio using the 3:1 allocation and null HR of 0.70, then subtracts
+that ratio from one before rounding. The `deltaname` argument of
+`gsBoundSummary()` cannot perform this conversion.
 
 ```{r}
-gsDesign::VEtable(xb, ve, tteDesign = x) |>
-  lt()
+VEtable(xx, ve = VE1) |> lt()
 ```
 
-When a design skips a futility look (`testLower = FALSE` at a look, e.g. from
-`gsSurv()`), the exact futility bound is a non-crossable carry-forward at the
-skipped look. `VEtable()` marks these cells as missing, and `lt()` renders them
-as an em dash (---) for the futility bound and the efficacy at that bound.
-Cumulative beta spending stays numeric at a skipped look: no additional beta is
-spent, so the value is flat (unchanged from the preceding look). Efficacy is
-tested at every look, so the efficacy bound and cumulative alpha spending are
-unaffected.
+The exact table also gives experimental case cutoffs and can show power
+for several VE assumptions. For a non-vaccine intervention, use
+`lt(efficacy_label = "PE")` with either table.
+
+```{r}
+VEtable(xb, ve, tteDesign = xx) |> lt()
+```
+
+At the first analysis, the approximate efficacy and futility bounds are
+about 77% and 33% VE. Of the 31 cases, the exact rule calls for success
+with at most 13 experimental cases and futility with at least 22.
+These cutoffs correspond to about 76% and 19% VE. The difference reflects
+the discrete case counts available for the exact test.
+
+In both tables cumulative alpha ignores non-binding futility. Cumulative
+beta and power account for stopping at either bound under the design
+alternative. Each additional power column uses the indicated VE.
+
+If a plan skips futility testing at a look (`testLower = FALSE`), both
+tables show the inactive bound as missing. The exact table also omits
+the experimental case cutoff for futility at that look. `lt()` displays
+missing values as an em dash. Cumulative beta stays flat. In the
+approximate table, skipping efficacy testing (`testUpper = FALSE`)
+likewise leaves cumulative alpha and power unchanged.
 
 The initial approximation of bounds for the exact binomial design was generated from the time-to-event design as follows.
 First, we computed nominal p-value 1-sided bounds under the null hypothesis for the efficacy bounds using the normal approximation that the time-to-event design used:
@@ -275,18 +293,20 @@ Then we took the inverse binomial distribution for these p-values assuming the t
 ```{r}
 qbinom(p = efficacyNominalPValue, size = xx$n.I, prob = p0) - 1
 ```
-This is actually the same as the final bounds computed above:
+The exact spending calculation raises the second efficacy cutoff from
+23 to 24 experimental cases and leaves the other cutoffs unchanged.
 
 ```{r}
 xb$lower$bound
 ```
-This and the initial approximation for the futility bound are returned from `toBinomialExact()`:
+`toBinomialExact()` retains the initial approximations for both bounds.
 
 ```{r}
 xb$init_approx$a
 xb$init_approx$b
 ```
-For the futility bound, only a slight adjustment was required for the final bound:
+The exact futility cutoffs increase by one case at each interim analysis.
+The final cutoff stays at 38.
 
 ```{r}
 xb$upper$bound
@@ -314,10 +334,10 @@ cumsum(nb$lower$prob[,1])
 xx$upper$sf(alpha, t = xx$timing, xx$upper$param)$spend
 ```
 
-Above we see the achieved $\alpha$-spending ignoring the futility bound is controlled at the targeted level at each analysis; because of the exact bound, control is below the target.
-For this particular example, we show below that increasing any efficacy bound by 1 not only increases above the targeted cumulative spend compared to above at each analysis (diagonal elements), but also exceeds the targeted total spend of 0.025 at the final analysis (final column).
-The latter property will not always hold. Choosing your spending function carefully (in this case, using the spending function parameter) to ensure cumulative spending for the exact design is close to the targeted $\alpha$ is worth careful examination.
-For this case, choosing the Hwang-Shih-DeCani efficacy spending parameter as $\gamma=-4$ instead of $\gamma=-3$ second property would not hold.
+Increasing any efficacy cutoff by one case exceeds the cumulative alpha
+target at that analysis (diagonal entries below). The first such change
+still leaves the final alpha below 0.025. This illustrates why we check
+spending at each analysis as well as at the end.
 
 ```{r}
 # Check that increasing any bound goes above cumulative spend

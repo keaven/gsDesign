@@ -1,37 +1,51 @@
-#' Summarize an exact binomial vaccine or prevention efficacy design
+#' Summarize a vaccine or prevention efficacy design
 #'
-#' Creates a vaccine or prevention efficacy summary table from an exact
-#' binomial design. The table includes event count bounds, efficacy at each bound,
-#' cumulative error spending, and cumulative efficacy crossing probabilities
-#' for selected efficacy assumptions. Optional time-to-event design
-#' information adds planned analysis times and expected enrollment.
+#' Reports approximate time-to-event or exact conditional binomial bounds,
+#' cumulative error spending and cumulative power for vaccine efficacy (VE)
+#' or prevention efficacy (PE).
 #'
-#' @param x An object of class \code{gsBinomialExact}, generally created by
-#'   \code{\link{toBinomialExact}}.
+#' @param x A \code{\link{gsSurv}} plan with \code{test.type = 4}, or a
+#'   \code{gsBinomialExact} design, usually from \code{\link{toBinomialExact}}.
 #' @param ve Numeric vector of vaccine or prevention efficacy assumptions
-#'   strictly between 0 and 1.
-#' @param tteDesign Optional \code{gsSurv} object with the same number of
-#'   analyses as \code{x}. When supplied, planned analysis time and expected
-#'   enrollment are included.
-#' @param ratio Experimental-to-control randomization ratio. By default, this
-#'   is taken from \code{tteDesign} or from a design created by
-#'   \code{toBinomialExact()}.
+#'   strictly between 0 and 1. Supply only the design alternative
+#'   (\code{1 - x$hr}) for a survival plan. Exact designs accept one or
+#'   more distinct values.
+#' @param tteDesign For an exact table, an optional \code{gsSurv} plan
+#'   with the same number of analyses, supplying time and enrollment.
+#'   Omit when \code{x} is itself a survival plan.
+#' @param ratio Experimental-to-control randomization ratio. For an exact
+#'   table, defaults to the ratio in \code{tteDesign} if supplied, otherwise
+#'   to \code{x$ratio}. For a survival plan, must match \code{x$ratio}.
 #'
-#' @return A tibble of class \code{gsVETable} with one row per analysis. The
-#'   columns contain analysis number, optional timing and enrollment, total
-#'   cases, exact efficacy and futility bounds, efficacy at each bound,
-#'   cumulative alpha and beta spending, and cumulative efficacy crossing
-#'   probability under each value in \code{ve}. Pass the result to
-#'   \code{\link[lt]{lt}()} for a formatted table with explanatory footnotes.
+#' @return A \code{gsVETable} tibble with one row per analysis and a
+#'   \code{method} attribute of \code{"approximate"} or \code{"exact"}.
+#'   Both tables report total cases, efficacy at each bound, cumulative
+#'   alpha and beta, and a cumulative power column for each value of
+#'   \code{ve}. A survival plan supplies analysis times and expected
+#'   enrollment rounded to the nearest participant. Only exact tables
+#'   include experimental case cutoffs (\code{Success} and \code{Futility}).
+#'   Use \code{\link[lt]{lt}()} to format the table.
 #'
 #' @details
-#' Vaccine efficacy (VE), also termed prevention efficacy (PE) for non-vaccine
-#' preventive interventions, is translated to the exact binomial probability
-#' that an event is in the experimental group using the specified randomization
-#' ratio. The argument is named `ve` because the motivating application is a
-#' vaccine trial; the same calculation applies to PE.
-#' Cumulative alpha is calculated while ignoring non-binding futility, as is
-#' required for exact efficacy Type I error control.
+#' The approximate table uses the supplied event counts and Z bounds
+#' for a preventive effect (\code{0 < hr < hr0}).
+#' Efficacy at each active bound is one minus the hazard ratio from
+#' \code{\link{gsHR}}, using the plan's null hazard ratio and allocation.
+#' Inactive bounds are shown as \code{NA}. Type 4 spends beta on
+#' non-binding futility. Alpha ignores futility, while beta and power use
+#' the plan's futility and efficacy crossing probabilities, respectively,
+#' at the design alternative. Other survival test types and power evaluations
+#' at a different hazard ratio are unsupported.
+#'
+#' The exact table converts each efficacy assumption to the probability
+#' that a case occurs in the experimental group. Alpha ignores non-binding
+#' futility. The \code{beta} column gives the cumulative probability of
+#' crossing the upper case-count bound at the alternative. For exact types
+#' 6 and 8 this is distinct from null spending on the lower or harm bound.
+#'
+#' To compare methods on the same schedule, call \code{\link{toInteger}}
+#' once and use that plan for both tables. \code{VEtable()} itself does
+#' not round event counts or recalculate boundaries.
 #'
 #' @seealso \code{\link{toBinomialExact}},
 #'   \code{vignette("VaccineEfficacy")}
@@ -39,23 +53,32 @@
 #' @export
 #'
 #' @examples
-#' x <- gsSurv(
-#'   k = 2, test.type = 4, timing = .6, ratio = 3,
-#'   hr = .3, hr0 = .7, lambdaC = .002, eta = .0001,
-#'   gamma = 10, R = 8, T = 24, minfup = 16
-#' )
-#' exact <- toBinomialExact(x)
-#' VEtable(exact, ve = c(.5, .7), tteDesign = x)
+#' plan <- toInteger(gsSurv(
+#'   k = 4, test.type = 4, alpha = .025, beta = .17,
+#'   timing = c(.2, .4, .6), ratio = 3, hr0 = .70, hr = .35,
+#'   sfu = sfExponential, sfupar = .4, sfl = sfHSD, sflpar = 2.5,
+#'   R = c(1, 1, 1, 3), gamma = c(2.5, 5, 7.5, 10),
+#'   T = 12, minfup = 6, lambdaC = -log(.985) / 12, eta = -log(.95) / 12
+#' ))
+#' # Both tables use 22, 45, 67 and 112 cases.
+#' VEtable(plan, ve = .65)
+#' VEtable(toBinomialExact(plan), ve = c(.65, .75, .85), tteDesign = plan)
 VEtable <- function(x, ve, tteDesign = NULL, ratio = NULL) {
-  if (!inherits(x, "gsBinomialExact")) {
-    stop("VEtable: x must have class gsBinomialExact", call. = FALSE)
+  survival <- inherits(x, "gsSurv")
+  if (!survival && !inherits(x, "gsBinomialExact")) {
+    stop("VEtable: x must have class gsBinomialExact or gsSurv", call. = FALSE)
   }
   if (!is.numeric(ve) || length(ve) < 1 || any(!is.finite(ve)) ||
       any(ve <= 0 | ve >= 1) || anyDuplicated(ve)) {
     stop("VEtable: ve must contain unique finite values strictly between 0 and 1", call. = FALSE)
   }
 
-  if (!is.null(tteDesign)) {
+  if (survival) {
+    if (!is.null(tteDesign)) {
+      stop("VEtable: omit tteDesign when x is a gsSurv plan", call. = FALSE)
+    }
+    tteDesign <- x
+  } else if (!is.null(tteDesign)) {
     if (!inherits(tteDesign, "gsSurv")) {
       stop("VEtable: tteDesign must have class gsSurv", call. = FALSE)
     }
@@ -74,6 +97,71 @@ VEtable <- function(x, ve, tteDesign = NULL, ratio = NULL) {
     )
   }
 
+  if (survival && !isTRUE(ratio == x$ratio)) {
+    stop("VEtable: ratio must match the gsSurv plan", call. = FALSE)
+  }
+
+  plan <- tibble::tibble(Analysis = seq_len(x$k))
+  if (!is.null(tteDesign)) {
+    # Older gsSurv objects may store enrollment only by arm and stratum.
+    if (is.null(tteDesign$N)) tteDesign <- gsSurvAddN(tteDesign)
+    plan$Time <- tteDesign$T
+    plan$N <- as.vector(round(tteDesign$N))
+  }
+  plan$Cases <- x$n.I
+
+  bounds <- if (survival) veTableSurv(x, ve) else veTableExact(x, ve, ratio)
+  out <- dplyr::bind_cols(plan, bounds)
+  class(out) <- c("gsVETable", class(out))
+  attr(out, "method") <- if (survival) "approximate" else "exact"
+  attr(out, "ve") <- ve
+  attr(out, "alpha") <- x$alpha
+  out
+}
+
+veTableSurv <- function(x, ve) {
+  if (!isTRUE(x$test.type == 4)) {
+    stop(
+      "VEtable: gsSurv plans require test.type = 4 (non-binding beta spending)",
+      call. = FALSE
+    )
+  }
+  if (!isTRUE(x$hr0 > 0) || !is.finite(x$hr0) || !isTRUE(x$hr > 0 & x$hr < x$hr0)) {
+    stop("VEtable: a survival plan requires 0 < hr < hr0", call. = FALSE)
+  }
+  if (length(ve) != 1L || abs(ve - (1 - x$hr)) > 1e-12 ||
+      !isTRUE(all.equal(x$theta[2], x$delta)) ||
+      (!is.null(x$hr1) && x$hr1 != x$hr)) {
+    stop(
+      "VEtable: gsSurv requires ve = 1 - x$hr and probabilities at the design alternative",
+      call. = FALSE
+    )
+  }
+
+  efficacy <- function(z) {
+    active <- is.finite(z)
+    value <- rep(NA_real_, x$k)
+    value[active] <- 1 - gsHR(z[active], which(active), x, ratio = x$ratio)
+    value
+  }
+
+  # The stored null probabilities can predate selective efficacy testing
+  # or a change of bounds in gsSurvPower(). Evaluate the supplied bounds then.
+  alpha <- x$falseposnb
+  if (is.null(alpha) || any(!is.finite(x$upper$bound)) || inherits(x, "gsSurvPower")) {
+    alpha <- gsprob(0, x$n.I, rep(-Inf, x$k), x$upper$bound, r = x$r)$probhi
+  }
+  out <- tibble::tibble(
+    ve_efficacy = efficacy(x$upper$bound),
+    ve_futility = efficacy(x$lower$bound),
+    alpha = cumsum(alpha),
+    beta = cumsum(x$lower$prob[, 2])
+  )
+  out[[paste0(ve * 100, "%")]] <- cumsum(x$upper$prob[, 2])
+  out
+}
+
+veTableExact <- function(x, ve, ratio) {
   prob_experimental <- ratio / (ratio + 1 / (1 - ve))
   if (x$k == 1) {
     power <- stats::pbinom(x$lower$bound, x$n.I, prob_experimental)
@@ -106,8 +194,6 @@ VEtable <- function(x, ve, tteDesign = NULL, ratio = NULL) {
   }
 
   out <- tibble::tibble(
-    Analysis = seq_len(x$k),
-    Cases = x$n.I,
     Success = x$lower$bound,
     Futility = x$upper$bound,
     ve_efficacy = efficacy_at_bound(x$lower$bound),
@@ -115,19 +201,6 @@ VEtable <- function(x, ve, tteDesign = NULL, ratio = NULL) {
     alpha = as.vector(cumsum(alpha)),
     beta = as.vector(cumsum(x$upper$prob[, 2]))
   )
-
-  if (!is.null(tteDesign)) {
-    out <- dplyr::bind_cols(
-      out["Analysis"],
-      tibble::tibble(
-        Time = tteDesign$T,
-        N = as.vector(round(tteDesign$eNC + tteDesign$eNE))
-      ),
-      out[-1]
-    )
-  }
-
-  out <- dplyr::bind_cols(out, tibble::as_tibble(power, .name_repair = "minimal"))
 
   # At skipped futility looks (testLower = FALSE) the exact futility bound is a
   # non-crossable carry-forward, so blank the futility bound and the efficacy at
@@ -142,8 +215,5 @@ VEtable <- function(x, ve, tteDesign = NULL, ratio = NULL) {
     }
   }
 
-  class(out) <- c("gsVETable", class(out))
-  attr(out, "ve") <- ve
-  attr(out, "alpha") <- x$alpha
-  out
+  dplyr::bind_cols(out, tibble::as_tibble(power, .name_repair = "minimal"))
 }

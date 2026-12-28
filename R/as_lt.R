@@ -100,7 +100,8 @@ lt.gsBoundSummary <- function(data, ...) {
 #' @param data A \code{gsVETable} object returned by \code{\link{VEtable}}.
 #' @param ... Additional arguments passed to \code{\link[lt]{lt}}.
 #' @param title Table title.
-#' @param subtitle Optional table subtitle.
+#' @param subtitle Table subtitle. By default identifies the approximate
+#'   time-to-event or exact conditional binomial method.
 #' @param efficacy_label Whether to label efficacy as vaccine efficacy
 #'   (\code{"VE"}) or prevention efficacy (\code{"PE"}).
 #' @param time_decimals Number of decimal places for analysis time.
@@ -116,8 +117,10 @@ lt.gsBoundSummary <- function(data, ...) {
 #'   k = 2, test.type = 4, timing = .6, ratio = 3,
 #'   hr = .3, hr0 = .7
 #' )
-#' VEtable(toBinomialExact(design), ve = c(.5, .7)) |>
-#'   lt()
+#' plan <- toInteger(design)
+#' VEtable(plan, ve = .7) |> lt(efficacy_label = "PE")
+#' VEtable(toBinomialExact(plan), ve = c(.5, .7), tteDesign = plan) |>
+#'   lt(efficacy_label = "PE")
 #'
 #' @rdname lt-gsVETable
 #' @exportS3Method lt::lt
@@ -138,12 +141,32 @@ lt.gsVETable <- function(
   }
   power_columns <- intersect(names(data), paste0(attr(data, "ve") * 100, "%"))
   alpha <- attr(data, "alpha")
-
-  out <- lt::lt(as.data.frame(data), ...) |>
-    lt::lt_spanner(
+  approximate <- identical(attr(data, "method"), "approximate")
+  if (is.null(subtitle)) {
+    subtitle <- if (approximate) {
+      "Approximate time-to-event design"
+    } else {
+      "Exact conditional binomial design"
+    }
+  }
+  out <- lt::lt(as.data.frame(data), ...)
+  if (approximate) {
+    bound_note <- paste("Approximate", tolower(efficacy_name), "at each bound is one minus the hazard ratio")
+    alpha_note <- "Cumulative alpha ignores non-binding futility. Cumulative beta and power account for futility."
+  } else {
+    out <- lt::lt_spanner(
+      out,
       label = "Experimental Cases at Bound",
       columns = c("Success", "Futility")
-    ) |>
+    )
+    bound_note <- paste("Exact", tolower(efficacy_name), "required to cross bound")
+    alpha_note <- paste0(
+      "Cumulative alpha-spending for efficacy ignores non-binding futility ",
+      "bound; final value <= ", alpha,
+      " and may be smaller due to discreteness"
+    )
+  }
+  out <- out |>
     lt::lt_spanner(
       label = paste("Power by", efficacy_name),
       columns = power_columns
@@ -168,30 +191,27 @@ lt.gsVETable <- function(
     lt::lt_footnote(
       "Cumulative spending at each analysis",
       where = "spanner", columns = "Error Spending"
-    ) |>
-    lt::lt_footnote(
+    )
+  if (!approximate) {
+    out <- lt::lt_footnote(
+      out,
       paste0(
         "Experimental case counts; counts between success and futility ",
         "bounds do not stop the trial"
       ),
       where = "spanner", columns = "Experimental Cases at Bound"
-    ) |>
+    )
+  }
+  out <- out |>
     lt::lt_footnote(
-      paste("Exact", tolower(efficacy_name), "required to cross bound"),
+      bound_note,
       where = "spanner", columns = paste(efficacy_name, "at Bound")
     ) |>
     lt::lt_footnote(
       paste("Cumulative power at each analysis by underlying", tolower(efficacy_name)),
       where = "spanner", columns = paste("Power by", efficacy_name)
     ) |>
-    lt::lt_footnote(
-      paste0(
-        "Cumulative alpha-spending for efficacy ignores non-binding futility ",
-        "bound; final value <= ", alpha,
-        " and may be smaller due to discreteness"
-      ),
-      where = "column", columns = "alpha"
-    ) |>
+    lt::lt_footnote(alpha_note, where = "column", columns = "alpha") |>
     lt::lt_header(title = title, subtitle = subtitle)
 
   if ("Time" %in% names(data)) {

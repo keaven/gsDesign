@@ -848,6 +848,9 @@ gsBoundSummary0 <- function(
 #' @param deltaname Natural parameter name. If default \code{NULL} is used,
 #' routine will default to \code{"HR"} when class is \code{gsSurv} or if
 #' \code{nFixSurv} was input when creating \code{x} with \code{gsDesign()}.
+#' Changing the label does not convert a hazard ratio to vaccine or
+#' prevention efficacy. Use \code{\link{VEtable}} for VE or PE at the
+#' bounds of a type 4 survival plan.
 #' @param logdelta Indicates whether natural parameter is the natural logarithm
 #' of the actual parameter. For example, the relative risk or odds-ratio would
 #' be put on the logarithmic scale since the asymptotic behavior is 'more
@@ -1047,6 +1050,12 @@ gsBoundSummary <- function(
     alpha = NULL,
     ...) {
   if (gsBoundSummaryUsesHR(x, deltaname)) {
+    if (inherits(x, "gsSurv") && !is.null(deltaname) && toupper(deltaname) %in% c("VE", "PE")) {
+      stop(
+        "gsBoundSummary: deltaname labels hazard ratios. Use VEtable() for VE or PE.",
+        call. = FALSE
+      )
+    }
     # gsDesign() retains natural scale parameters, but not survival HR fields.
     # Only interpret these as log HRs when the summary uses the log scale.
     if (logdelta || inherits(x, "gsSurv")) {

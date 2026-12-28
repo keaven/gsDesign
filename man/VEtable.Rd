@@ -2,57 +2,74 @@
 % Please edit documentation in R/VEtable.R
 \name{VEtable}
 \alias{VEtable}
-\title{Summarize an exact binomial vaccine or prevention efficacy design}
+\title{Summarize a vaccine or prevention efficacy design}
 \usage{
 VEtable(x, ve, tteDesign = NULL, ratio = NULL)
 }
 \arguments{
-\item{x}{An object of class \code{gsBinomialExact}, generally created by
-\code{\link{toBinomialExact}}.}
+\item{x}{A \code{\link{gsSurv}} plan with \code{test.type = 4}, or a
+\code{gsBinomialExact} design, usually from \code{\link{toBinomialExact}}.}
 
 \item{ve}{Numeric vector of vaccine or prevention efficacy assumptions
-strictly between 0 and 1.}
+strictly between 0 and 1. Supply only the design alternative
+(\code{1 - x$hr}) for a survival plan. Exact designs accept one or
+more distinct values.}
 
-\item{tteDesign}{Optional \code{gsSurv} object with the same number of
-analyses as \code{x}. When supplied, planned analysis time and expected
-enrollment are included.}
+\item{tteDesign}{For an exact table, an optional \code{gsSurv} plan
+with the same number of analyses, supplying time and enrollment.
+Omit when \code{x} is itself a survival plan.}
 
-\item{ratio}{Experimental-to-control randomization ratio. By default, this
-is taken from \code{tteDesign} or from a design created by
-\code{toBinomialExact()}.}
+\item{ratio}{Experimental-to-control randomization ratio. For an exact
+table, defaults to the ratio in \code{tteDesign} if supplied, otherwise
+to \code{x$ratio}. For a survival plan, must match \code{x$ratio}.}
 }
 \value{
-A tibble of class \code{gsVETable} with one row per analysis. The
-  columns contain analysis number, optional timing and enrollment, total
-  cases, exact efficacy and futility bounds, efficacy at each bound,
-  cumulative alpha and beta spending, and cumulative efficacy crossing
-  probability under each value in \code{ve}. Pass the result to
-  \code{\link[lt]{lt}()} for a formatted table with explanatory footnotes.
+A \code{gsVETable} tibble with one row per analysis and a
+  \code{method} attribute of \code{"approximate"} or \code{"exact"}.
+  Both tables report total cases, efficacy at each bound, cumulative
+  alpha and beta, and a cumulative power column for each value of
+  \code{ve}. A survival plan supplies analysis times and expected
+  enrollment rounded to the nearest participant. Only exact tables
+  include experimental case cutoffs (\code{Success} and \code{Futility}).
+  Use \code{\link[lt]{lt}()} to format the table.
 }
 \description{
-Creates a vaccine or prevention efficacy summary table from an exact
-binomial design. The table includes event count bounds, efficacy at each bound,
-cumulative error spending, and cumulative efficacy crossing probabilities
-for selected efficacy assumptions. Optional time-to-event design
-information adds planned analysis times and expected enrollment.
+Reports approximate time-to-event or exact conditional binomial bounds,
+cumulative error spending and cumulative power for vaccine efficacy (VE)
+or prevention efficacy (PE).
 }
 \details{
-Vaccine efficacy (VE), also termed prevention efficacy (PE) for non-vaccine
-preventive interventions, is translated to the exact binomial probability
-that an event is in the experimental group using the specified randomization
-ratio. The argument is named `ve` because the motivating application is a
-vaccine trial; the same calculation applies to PE.
-Cumulative alpha is calculated while ignoring non-binding futility, as is
-required for exact efficacy Type I error control.
+The approximate table uses the supplied event counts and Z bounds
+for a preventive effect (\code{0 < hr < hr0}).
+Efficacy at each active bound is one minus the hazard ratio from
+\code{\link{gsHR}}, using the plan's null hazard ratio and allocation.
+Inactive bounds are shown as \code{NA}. Type 4 spends beta on
+non-binding futility. Alpha ignores futility, while beta and power use
+the plan's futility and efficacy crossing probabilities, respectively,
+at the design alternative. Other survival test types and power evaluations
+at a different hazard ratio are unsupported.
+
+The exact table converts each efficacy assumption to the probability
+that a case occurs in the experimental group. Alpha ignores non-binding
+futility. The \code{beta} column gives the cumulative probability of
+crossing the upper case-count bound at the alternative. For exact types
+6 and 8 this is distinct from null spending on the lower or harm bound.
+
+To compare methods on the same schedule, call \code{\link{toInteger}}
+once and use that plan for both tables. \code{VEtable()} itself does
+not round event counts or recalculate boundaries.
 }
 \examples{
-x <- gsSurv(
-  k = 2, test.type = 4, timing = .6, ratio = 3,
-  hr = .3, hr0 = .7, lambdaC = .002, eta = .0001,
-  gamma = 10, R = 8, T = 24, minfup = 16
-)
-exact <- toBinomialExact(x)
-VEtable(exact, ve = c(.5, .7), tteDesign = x)
+plan <- toInteger(gsSurv(
+  k = 4, test.type = 4, alpha = .025, beta = .17,
+  timing = c(.2, .4, .6), ratio = 3, hr0 = .70, hr = .35,
+  sfu = sfExponential, sfupar = .4, sfl = sfHSD, sflpar = 2.5,
+  R = c(1, 1, 1, 3), gamma = c(2.5, 5, 7.5, 10),
+  T = 12, minfup = 6, lambdaC = -log(.985) / 12, eta = -log(.95) / 12
+))
+# Both tables use 22, 45, 67 and 112 cases.
+VEtable(plan, ve = .65)
+VEtable(toBinomialExact(plan), ve = c(.65, .75, .85), tteDesign = plan)
 }
 \seealso{
 \code{\link{toBinomialExact}},
