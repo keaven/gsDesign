@@ -152,18 +152,7 @@ toInteger <- function(x, ratio = x$ratio, roundUpFinal = TRUE) {
     if (abs(x$n.I[x$k] - final_count) > .01) {
       final_count <- if (roundUpFinal) ceiling(x$n.I[x$k]) else round(x$n.I[x$k])
     }
-    counts <- rep(final_count, x$k)
-    if (x$k > 1) {
-      counts[1:(x$k - 1)] <- round(x$timing[1:(x$k - 1)] * final_count)
-      counts[1:(x$k - 1)] <- pmax(1, pmin(counts[1:(x$k - 1)], final_count - 1))
-      if (x$k > 2) {
-        for (i in 2:(x$k - 1)) {
-          max_allowed <- final_count - (x$k - i)
-          counts[i] <- min(max_allowed, max(counts[i], counts[i - 1] + 1))
-        }
-      }
-      counts[x$k] <- max(final_count, counts[x$k - 1] + 1)
-    }
+    counts <- integerSurvCounts(x, final_count)
   } else {
     counts <- round(x$n.I) # Round sample size for non-survival designs
     # Check if control size is close to integer multiple of ratio + 1
@@ -176,7 +165,26 @@ toInteger <- function(x, ratio = x$ratio, roundUpFinal = TRUE) {
       counts[x$k] <- round(x$n.I[x$k] / (ratio + 1)) * (ratio + 1)
     }
   }
-  # update bounds and counts from original design
+  xi <- integerDesignBounds(x, counts)
+  integerDesignEnrollment(x, xi, ratio, roundUpFinal)
+}
+
+# Reserve at least one event for each subsequent analysis.
+integerSurvCounts <- function(x, final_count) {
+  if (x$k == 1L) return(final_count)
+  counts <- rep(final_count, x$k)
+  previous <- 0
+  for (i in seq_len(x$k - 1L)) {
+    target <- round(x$timing[i] * final_count)
+    counts[i] <- max(previous + 1, min(target, final_count - (x$k - i)))
+    previous <- counts[i]
+  }
+  counts[x$k] <- max(final_count, previous + 1)
+  counts
+}
+
+# Evaluate candidate bounds without solving the calendar at every event total.
+integerDesignBounds <- function(x, counts) {
   # Preserve selective bound flags and spending (lower may be NULL for test.type 1)
   lower_sf <- if (!is.null(x$lower) && is.function(x$lower$sf)) {
     x$lower$sf
@@ -245,6 +253,12 @@ toInteger <- function(x, ratio = x$ratio, roundUpFinal = TRUE) {
   if (x$test.type %in% c(4, 6)) {
     xi$falseposnb <- as.vector(gsprob(0, xi$n.I, rep(-Inf, xi$k), xi$upper$bound, r = xi$r)$probhi)
   }
+  xi
+}
+
+# Scale from the original expected event count, even when the chosen target
+# differs from the design's rounded event count.
+integerDesignEnrollment <- function(x, xi, ratio, roundUpFinal) {
   if (inherits(x, "gsSurv") || x$nFixSurv > 0) {
     xi$hr0 <- x$hr0 # H0 hazard ratio
     xi$hr <- x$hr # H1 hazard ratio

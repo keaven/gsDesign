@@ -377,7 +377,154 @@ for(i in 1:(xb$k - 1)){
 excess_beta_spend
 ```
 
-#### Bound update at time of analysis for example 2
+### Choosing the minimum number of cases for exact power
+
+At the design stage we can ask how many cases are needed to achieve 90%
+power at 70% VE. The default conversion above keeps the 68 cases from
+the integer survival plan. To search for a smaller or larger total,
+supply `targetPower`. We start from `x` to retain the original interim
+fractions of 45% and 70%.
+
+```{r}
+optimized <- toBinomialExact(x, targetPower = 1 - x$beta)
+revised <- optimized$tteDesign
+
+tibble::tibble(
+  Plan = c("Original", "Minimum for 90% power"),
+  Cases = c(paste(xx$n.I, collapse = ", "), paste(revised$n.I, collapse = ", ")),
+  Enrollment = round(c(xx$N[k], revised$N[k])),
+  `Exact power` = c(sum(xb$lower$prob[, 2]), optimized$achievedPower)
+) |>
+  lt() |>
+  lt_format(columns = "Exact power", decimals = 4)
+```
+
+The minimum is 64 cases, with 3,420 participants instead of 3,632.
+Both plans use 3:1 randomization, eight months of enrollment and a
+24-month study. The revised plan scales the enrollment rates and
+recalculates the interim analysis times. `VEtable()` uses that plan
+automatically for the exact table.
+
+```{r}
+VEtable(optimized, ve = VE1) |> lt()
+```
+
+The search keeps the number of analyses, spending functions and treatment
+allocation fixed. It recalculates integer cutoffs at each candidate
+schedule. Exact power can fall as the total increases, so the search
+checks event totals in increasing order, ruling out totals that cannot
+reach the target even with a single most powerful randomized test.
+If the search reaches its upper limit without a solution, increase
+`maxEvents` or revisit the planning assumptions.
+
+### Allowing for changes in interim timing
+
+The minimum can leave little room for changes to the planned counts.
+For example, consider a four-analysis trial targeting 83% power at 65%
+VE, with a null VE of 30%. We want to know what happens if each interim
+analysis occurs one case earlier or later than planned.
+
+```{r}
+four_look <- gsSurv(
+  k = 4, test.type = 4, alpha = .025, beta = .17,
+  timing = c(.2, .4, .6), ratio = 3, hr0 = .70, hr = .35,
+  sfu = sfExponential, sfupar = .4, sfl = sfHSD, sflpar = 2.5,
+  R = c(1, 1, 1, 3), gamma = c(2.5, 5, 7.5, 10),
+  T = 12, minfup = 6, lambdaC = -log(.985) / 12, eta = -log(.95) / 12
+)
+nominal <- toBinomialExact(four_look, targetPower = .83)
+protected <- toBinomialExact(
+  four_look, targetPower = .83, eventTolerance = 1
+)
+protected$n.I
+protected$worstCaseEvents
+c(planned = protected$achievedPower, minimum = protected$minimumPower)
+```
+
+The default plan calls for 21, 41, 62 and 103 cases. Its power is 83.47%.
+If only the third interim moves from 62 to 63 cases, recalculating the
+boundaries gives 82.69% power.
+
+```{r}
+shifted <- toBinomialExact(
+  nominal$tteDesign, observedEvents = c(21, 41, 63, 103)
+)
+sum(shifted$lower$prob[, 2])
+```
+
+With `eventTolerance = 1`, the first total to meet the target across all
+27 schedules is 106 cases. This requires 20,012 participants, compared
+with 19,448 for 103 cases. Power is 84.58% at the planned counts and
+83.31% at the least favorable counts. The final total stays fixed within
+each comparison. Only positive, strictly increasing schedules count.
+These calculations describe sensitivity to prespecified schedules. They
+do not cover choosing the timing in response to unblinded results.
+
+### Planning for the efficacy decision
+
+Choose `powerMethod` to match how success will be declared. For the same
+four-look design, suppose a graphical procedure assigns this hypothesis
+a one-sided local alpha of 0.005. We compare three rules at that level.
+
+- `"boundary"` uses the direct exact test.
+- `"repeatedCI"` requires the lower limit of a 99% repeated confidence
+  interval to exceed 30% VE. Each tail uses 0.005.
+- `"repeatedPValue"` requires a repeated p-value at or below 0.005 at
+  the current review.
+
+```{r}
+methods <- c("boundary", "repeatedCI", "repeatedPValue")
+plans <- lapply(methods, function(rule) {
+  toBinomialExact(
+    four_look, alpha = .005, targetPower = .83, powerMethod = rule
+  )
+})
+tibble::tibble(
+  Rule = methods,
+  Cases = vapply(plans, function(z) z$n.I[4], numeric(1)),
+  Enrollment = round(vapply(plans, function(z) z$tteDesign$N[4], numeric(1))),
+  Power = vapply(plans, function(z) z$achievedPower, numeric(1))
+) |>
+  lt() |>
+  lt_format(columns = "Power", decimals = 4)
+```
+
+The direct boundary permits 77 experimental cases out of 136 at the
+final analysis. Consider a path that reaches exactly that cutoff.
+
+```{r}
+direct <- plans[[1]]
+cases <- c(13, 25, 42, 77)
+ci <- repeatedCIBinomialExact(
+  direct$tteDesign, direct$n.I, cases, conf.level = .99
+)
+rp <- repeatedPValueBinomialExact(direct$tteDesign, direct$n.I, cases)
+c(lower = ci$conf.low[4], repeated_p = rp$repeated_p_value[4])
+```
+
+The lower confidence limit is 29.86% and the repeated p-value is
+0.005154. Both rules require at most 76 experimental cases here.
+Power falls from 83.09% to 81.25% at 136 cases. Both searches select
+137 cases, with power of 83.09%. The two methods can differ because
+one inverts the test over candidate efficacy values and the other over
+alpha levels. Discrete rejection regions need not be nested on either
+scale.
+
+For each schedule the search retains the direct futility and harm
+cutoffs when evaluating either repeated rule. To check timing as well,
+supply `eventTolerance` in the same call. `VEtable()` reports the
+planned counts and the selected decision rule. Use `minimumPower` to
+assess the other schedules.
+
+For graphical testing, these calculations describe one hypothesis at
+a fixed local level. Power for the full graph also depends on the other
+hypotheses, their dependence and when alpha can be transferred.
+
+### Updating bounds at the time of analysis
+
+For the analysis example we retain the original plan `xx`. Once the trial
+is underway, use `observedEvents` to update bounds against the prespecified
+plan. The planning option `targetPower` cannot be combined with this update.
 
 We now use the second interim analysis outcome from the SPUTNIK trial to show how to update bounds from above when event counts differ from planned.
 The first database was on November 18, 2020 and included 20 endpoints.

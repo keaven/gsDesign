@@ -12,6 +12,8 @@
 #'   more distinct values.
 #' @param tteDesign For an exact table, an optional \code{gsSurv} plan
 #'   with the same number of analyses, supplying time and enrollment.
+#'   Defaults to the revised plan in \code{x$tteDesign} when
+#'   \code{toBinomialExact()} searched for a target power.
 #'   Omit when \code{x} is itself a survival plan.
 #' @param ratio Experimental-to-control randomization ratio. For an exact
 #'   table, defaults to the ratio in \code{tteDesign} if supplied, otherwise
@@ -42,6 +44,9 @@
 #' futility. The \code{beta} column gives the cumulative probability of
 #' crossing the upper case-count bound at the alternative. For exact types
 #' 6 and 8 this is distinct from null spending on the lower or harm bound.
+#' For a \code{targetPower} search the table uses the selected efficacy
+#' rule at the planned event counts. See \code{x$minimumPower} and
+#' \code{x$worstCaseEvents} for sensitivity to interim timing.
 #'
 #' To compare methods on the same schedule, call \code{\link{toInteger}}
 #' once and use that plan for both tables. \code{VEtable()} itself does
@@ -73,6 +78,7 @@ VEtable <- function(x, ve, tteDesign = NULL, ratio = NULL) {
     stop("VEtable: ve must contain unique finite values strictly between 0 and 1", call. = FALSE)
   }
 
+  if (!survival && is.null(tteDesign)) tteDesign <- x$tteDesign
   if (survival) {
     if (!is.null(tteDesign)) {
       stop("VEtable: omit tteDesign when x is a gsSurv plan", call. = FALSE)
@@ -114,6 +120,7 @@ VEtable <- function(x, ve, tteDesign = NULL, ratio = NULL) {
   out <- dplyr::bind_cols(plan, bounds)
   class(out) <- c("gsVETable", class(out))
   attr(out, "method") <- if (survival) "approximate" else "exact"
+  if (!is.null(x$powerMethod)) attr(out, "powerMethod") <- x$powerMethod
   attr(out, "ve") <- ve
   attr(out, "alpha") <- x$alpha
   out
@@ -202,11 +209,15 @@ veTableExact <- function(x, ve, ratio) {
     beta = as.vector(cumsum(x$upper$prob[, 2]))
   )
 
+  if (!is.null(x$targetPower) && !is.null(x$testUpper)) {
+    out$Success[!x$testUpper] <- NA_integer_
+    out$ve_efficacy[!x$testUpper] <- NA_real_
+  }
+
   # At skipped futility looks (testLower = FALSE) the exact futility bound is a
   # non-crossable carry-forward, so blank the futility bound and the efficacy at
   # that bound. lt() renders NA as an em dash. Beta spending stays numeric: it
-  # is flat (no incremental spend) but still defined at a skipped look, as does
-  # alpha (efficacy is tested at every look).
+  # is flat (no incremental spend) but still defined at a skipped look.
   if (!is.null(x$testLower)) {
     skip <- !x$testLower
     if (any(skip)) {

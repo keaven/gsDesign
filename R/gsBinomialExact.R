@@ -85,7 +85,7 @@ utils::globalVariables(c("N", "EN", "Bound", "rr", "Percent", "Outcome"))
 #' -1 (minimum allowed) means no lower bound.
 #' @param b Number of "successes" required to cross upper bound cutoffs for
 #' rejecting \code{p0} in favor of \code{p1} at each analysis; vector of length
-#' k; value > n.I means no upper bound.
+#' k. The minimum is 1. A value greater than \code{n.I} means no upper bound.
 #' @param p0 Lower of the two response (event) rates hypothesized.
 #' @param p1 Higher of the two response (event) rates hypothesized.
 #' @param alpha Nominal probability of rejecting response (event) rate
@@ -249,7 +249,7 @@ gsBinomialExact <- function(k = 2, theta = c(.1, .2), n.I = c(50, 100), a = c(3,
   checkVector(theta, "numeric", interval = 0:1, inclusion = c(FALSE, FALSE))
   checkVector(n.I, "integer", interval = c(1, Inf), inclusion = c(TRUE, FALSE))
   checkVector(a, "integer", interval = c(-1, Inf), inclusion = c(TRUE, FALSE))
-  checkVector(b, "integer", interval = c(1, Inf), inclusion = c(FALSE, FALSE))
+  checkVector(b, "integer", interval = c(1, Inf), inclusion = c(TRUE, FALSE))
   ntheta <- as.integer(length(theta))
   theta <- as.double(theta)
   if (k != length(n.I) || k != length(a) || k != length(b)) {
@@ -265,7 +265,7 @@ gsBinomialExact <- function(k = 2, theta = c(.1, .2), n.I = c(50, 100), a = c(3,
                                          paste(n.I, collapse=", "), "\n b = ", paste(b, collapse=", "),
                                          "\n n.I - b = ", paste(n.I - b, collapse=", ")))
 
-  plo <- matrix(nrow = k, ncol = ntheta)
+  plo <- matrix(0, nrow = k, ncol = ntheta)
   rownames(plo) <- paste(rep("Analysis ", k), 1:k)
   colnames(plo) <- theta
   phi <- plo
@@ -284,6 +284,8 @@ gsBinomialExact <- function(k = 2, theta = c(.1, .2), n.I = c(50, 100), a = c(3,
         c.mat[, 1] <- stats::dbinom(0:n.I[k], m[1], p)
       }
       else {
+        # Adjacent integer cutoffs leave no paths for later analyses.
+        if (b[i - 1] == a[i - 1] + 1) break
         no.stop <- (a[i - 1] + 1):(b[i - 1] - 1)
         no.stop.mat <- matrix(no.stop, byrow = T, nrow = n.I[k] + 1, ncol = length(no.stop))
         succ.mat <- matrix(0:n.I[k], byrow = F, ncol = length(no.stop), nrow = n.I[k] + 1)

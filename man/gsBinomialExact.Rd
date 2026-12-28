@@ -56,7 +56,7 @@ reject \code{p1} in favor of \code{p0} at each analysis; vector of length k;
 
 \item{b}{Number of "successes" required to cross upper bound cutoffs for
 rejecting \code{p0} in favor of \code{p1} at each analysis; vector of length
-k; value > n.I means no upper bound.}
+k. The minimum is 1. A value greater than \code{n.I} means no upper bound.}
 
 \item{p0}{Lower of the two response (event) rates hypothesized.}
 

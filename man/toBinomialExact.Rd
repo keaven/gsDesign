@@ -10,7 +10,11 @@ toBinomialExact(
   alpha = NULL,
   usTime = NULL,
   lsTime = NULL,
-  maxSpend = FALSE
+  maxSpend = FALSE,
+  targetPower = NULL,
+  maxEvents = NULL,
+  powerMethod = c("boundary", "repeatedCI", "repeatedPValue"),
+  eventTolerance = 0
 )
 }
 \arguments{
@@ -44,6 +48,28 @@ lower bound spending under the null; and, for `test.type = 8`, full harm
 spending under the null) at the final analysis even when
 `observedEvents[k] < x$maxn.IPlan`. This keeps earlier analysis spending
 unchanged and applies the override only at the last look.}
+
+\item{targetPower}{Optional power strictly between 0 and 1. At design time,
+set this to \code{1 - x$beta} to find the minimum final event count
+achieving the original target under the exact binomial model. The default
+\code{NULL} retains the planned integer event counts. Do not combine
+this option with \code{observedEvents}.}
+
+\item{maxEvents}{Optional inclusive upper limit on the final event count
+searched with \code{targetPower}. Must be an integer at least as large
+as the number of analyses. Defaults to the larger of 100 and twice the
+original final event count rounded up. An error is raised if no design
+achieves the target within this limit.}
+
+\item{powerMethod}{Efficacy rule for the \code{targetPower} search.
+Use \code{"boundary"} (default) for the direct exact test,
+\code{"repeatedCI"} for the lower repeated efficacy confidence limit,
+or \code{"repeatedPValue"} for the repeated p-value. See below.}
+
+\item{eventTolerance}{Nonnegative integer for the \code{targetPower}
+search. Each cumulative interim count can vary independently by up
+to this many events in either direction. The final count stays fixed.
+Zero (default) checks only the planned schedule.}
 }
 \value{
 An object with primary class \code{gsBinomialExactSpending},
@@ -58,6 +84,14 @@ An object with primary class \code{gsBinomialExactSpending},
   calibrated under the null hypothesis. For `test.type = 8`, `upper`
   represents all upper event count stops, while `futility` and `harm`
   partition those stops into mutually exclusive components.
+  When \code{targetPower} is supplied, the result also includes
+  \code{targetPower}, \code{powerMethod}, \code{eventTolerance} and
+  \code{tteDesign}, the revised \code{gsSurv} plan.
+  \code{achievedPower} is the power at the planned counts (the sum of
+  \code{lower$prob[, 2]}). \code{minimumPower} is the smallest power
+  among the \code{nSchedules} schedules checked for the selected total.
+  \code{worstCaseEvents} gives one schedule attaining that minimum.
+  \code{\link{VEtable}} uses the planned counts and revised enrollment.
 }
 \description{
 Translate survival design bounds to exact binomial bounds
@@ -95,7 +129,7 @@ the design.
 The exact binomial routine \code{gsBinomialExact} has requirements that may not be satisfied
 by the initial asymptotic approximation. 
 Thus, the approximations are updated to satisfy the following requirements of \code{gsBinomialExact}:
-\code{a} (the efficacy bound) must be positive, non-decreasing, and strictly less than n.I
+\code{a} (the efficacy bound) must be at least -1, non-decreasing, and strictly less than n.I
 \code{b} (the upper event count stopping bound for futility, harm, or the
 Type 6 lower bound) must be positive, non-decreasing, and strictly greater than a
 \code{n.I - b} must be non-decreasing and >= 0
@@ -116,6 +150,72 @@ at a skipped first look). It cannot be crossed by a continuing path and
 spends no additional beta. Efficacy calibration ignores these non-binding
 futility bounds.
 }
+\section{Planning for exact power}{
+
+The search supports fixed designs and non-binding designs of types 1, 4,
+6 and 8 with a preventive alternative (\code{0 < hr < hr0}) and an
+efficacy spending function. Power is the probability of crossing an
+efficacy bound under the design alternative, accounting for all active
+stops. Efficacy calibration under the null ignores non-binding stops.
+Changing \code{targetPower} does not change the specified beta spending.
+
+For each possible final event count, the search rounds the planned
+information fractions to strictly increasing integer event counts as in
+\code{\link{toInteger}}. It uses the candidate final count as the spending
+denominator. Explicit spending times in the call override those in the plan.
+A skipped efficacy or futility look spends nothing on that boundary.
+The minimum is over these schedules with the specified spending rules,
+allocation and number of analyses.
+
+Exact power can decrease when an integer cutoff changes. The search
+considers totals in ascending order and skips only totals ruled out
+by an upper bound on power. For a given total, even a most powerful
+randomized binomial test of size \code{alpha} can reject only up to
+the null alpha quantile. Including all probability at that quantile
+under the alternative gives a conservative upper bound.
+
+For the selected total, the enrollment calculation follows
+\code{\link{toInteger}}. It scales accrual rates, rounds enrollment
+to accommodate the allocation and updates interim analysis times.
+It preserves the planned accrual periods and study duration when
+feasible. Start with the original survival design to use the planned
+interim fractions before integer rounding.
+}
+
+\section{Choosing the decision rule}{
+
+The default uses the calibrated experimental event count cutoff.
+\code{"repeatedCI"} requires the lower limit from
+\code{\link{repeatedCIBinomialExact}} to exceed \code{1 - x$hr0},
+using \code{conf.level = 1 - 2 * alpha}. This requires a confidence
+level strictly between zero and one. \code{"repeatedPValue"} requires
+\code{\link{repeatedPValueBinomialExact}} at that review to be at most
+\code{alpha}, using its default search interval (\code{1e-20 <= alpha < 0.9999}).
+Both use the efficacy spending times at active efficacy reviews.
+The two inversions can give different cutoffs because exact rejection
+regions need not be nested in the null parameter or in alpha.
+
+For each schedule, the repeated rules retain the direct design's
+futility and harm cutoffs. The returned efficacy cutoffs, crossing
+probabilities and expected events use the chosen rule. If the final
+cutoffs leave a gap, counts in the gap do not establish efficacy.
+In a graphical procedure, \code{alpha} is the one-sided local level.
+The search evaluates a single hypothesis at that fixed level. It does
+not model dependence, transfer of alpha or the timing of other tests.
+}
+
+\section{Sensitivity to interim event counts}{
+
+The search requires the target for every positive, strictly increasing
+schedule in the specified range. It recalibrates the exact design for
+each schedule, keeping explicit spending times fixed and updating
+event-based times. A single failing schedule rules out a candidate.
+With \code{k} analyses there can be up to
+\code{(2 * eventTolerance + 1)^(k - 1)} schedules per total.
+The minimum is a sensitivity analysis over fixed schedules. It is
+not a guarantee for data-dependent changes to analysis timing.
+}
+
 \examples{
 # Fixed survival design: exact probabilities, without an artificial interim
 fixed <- gsSurv(k = 1, hr = .3, hr0 = .7, ratio = 1)
@@ -146,6 +246,19 @@ x <- gsSurv(
 )
 # Convert bounds to exact binomial bounds
 toBinomialExact(x)
+# Find the smallest event total for 90 percent exact power
+optimized <- toBinomialExact(x, targetPower = 1 - x$beta)
+optimized$n.I
+optimized$achievedPower
+optimized$tteDesign$N
+VEtable(optimized, ve = .7)
+# Require 90 percent power with a repeated CI if either or both
+# interim analyses occur one case earlier or later.
+robust <- toBinomialExact(
+  x, targetPower = .9, powerMethod = "repeatedCI", eventTolerance = 1
+)
+c(planned = robust$achievedPower, minimum = robust$minimumPower)
+robust$worstCaseEvents
 # Update bounds at time of analysis
 toBinomialExact(x, observedEvents = c(20,55,80))
 # Update exact efficacy bounds using a different alpha level
