@@ -2,6 +2,11 @@
 
 ## New features
 
+- `toBinomialExact(targetPower = ...)` finds the minimum event count for
+  a direct boundary, repeated confidence interval or repeated p-value
+  decision (`powerMethod`). Set `eventTolerance` to require the target
+  across nearby interim schedules. `VEtable()` uses the revised survival
+  plan for analysis times and enrollment (#408).
 - `VEtable()` now summarizes type 4 `gsSurv` plans at the design alternative.
   The Vaccine efficacy vignette compares approximate and exact bounds
   using the same analysis times, enrollment and case targets (#407).
@@ -13,6 +18,8 @@
 
 ## Bug fixes
 
+- `gsBinomialExact()` accepts an upper cutoff of one case and assigns
+  zero crossing probability to later looks when no paths can continue (#408).
 - `gsBoundSummary()` now directs users to `VEtable()` when asked to label
   survival hazard ratios as VE or PE (#407).
 - `nSurv()`, `gsSurv()`, `gsSurvPower()`, `tEventsIA()`, `gsDesign()`, and

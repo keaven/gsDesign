@@ -17,6 +17,8 @@ more distinct values.}
 
 \item{tteDesign}{For an exact table, an optional \code{gsSurv} plan
 with the same number of analyses, supplying time and enrollment.
+Defaults to the revised plan in \code{x$tteDesign} when
+\code{toBinomialExact()} searched for a target power.
 Omit when \code{x} is itself a survival plan.}
 
 \item{ratio}{Experimental-to-control randomization ratio. For an exact
@@ -54,6 +56,9 @@ that a case occurs in the experimental group. Alpha ignores non-binding
 futility. The \code{beta} column gives the cumulative probability of
 crossing the upper case-count bound at the alternative. For exact types
 6 and 8 this is distinct from null spending on the lower or harm bound.
+For a \code{targetPower} search the table uses the selected efficacy
+rule at the planned event counts. See \code{x$minimumPower} and
+\code{x$worstCaseEvents} for sensitivity to interim timing.
 
 To compare methods on the same schedule, call \code{\link{toInteger}}
 once and use that plan for both tables. \code{VEtable()} itself does

@@ -489,10 +489,15 @@ exactThetaEvent <- function(n.I, a, i, target, from, to, tol, maxiter) {
 #' monotone in alpha. For each review `j`, returns the supremum of alpha in
 #' `[lo, hi]` with `x[j]` above the bound (or `lo` if there is none).
 #'
-#' @return Numeric vector of repeated p-values.
+#' With `cutoffAlpha`, return the largest count at each review whose
+#' repeated p-value is at most that level. This uses the same path as the
+#' p-values and avoids repeating the search for different counts.
+#'
+#' @return Numeric vector of repeated p-values or count cutoffs.
 #' @keywords internal
 #' @noRd
-exactAlphaSup <- function(n.I, theta, spend_at, x, lo, hi, tol, maxiter) {
+exactAlphaSup <- function(n.I, theta, spend_at, x, lo, hi, tol, maxiter,
+                          cutoffAlpha = NULL) {
   k <- length(n.I)
   target_at <- function(alpha) exactSpendTarget(spend_at(alpha))
   target_hi <- target_at(hi)
@@ -514,14 +519,20 @@ exactAlphaSup <- function(n.I, theta, spend_at, x, lo, hi, tol, maxiter) {
   alpha <- lo
   path <- exactLowerBoundPath(n.I, theta, target_at(alpha))
   pval <- rep(lo, k)
+  if (!is.null(cutoffAlpha)) cutoff <- n.I
   events <- rep(NA_real_, k)
   for (step in seq_len(100L * (sum(n.I) + k))) {
     for (i in which(is.na(events))) {
       events[i] <- event(i, path$nxt[i], alpha)
     }
     nxt <- min(events)
-    accepted <- x > path$a
-    pval[accepted] <- if (is.finite(nxt)) nxt else hi
+    if (is.null(cutoffAlpha)) {
+      accepted <- x > path$a
+      pval[accepted] <- if (is.finite(nxt)) nxt else hi
+    } else if (nxt > cutoffAlpha) {
+      # A count must cross throughout every interval above cutoffAlpha.
+      cutoff <- pmin(cutoff, path$a)
+    }
     if (!is.finite(nxt) || nxt <= alpha) {
       break
     }
@@ -534,7 +545,7 @@ exactAlphaSup <- function(n.I, theta, spend_at, x, lo, hi, tol, maxiter) {
     events[!is.na(events) & events <= alpha] <- NA_real_
     path <- path_new
   }
-  pval
+  if (is.null(cutoffAlpha)) pval else cutoff
 }
 
 #' Spending times for exact binomial inference

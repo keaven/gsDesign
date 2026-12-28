@@ -145,6 +145,10 @@ lt.gsVETable <- function(
   if (is.null(subtitle)) {
     subtitle <- if (approximate) {
       "Approximate time-to-event design"
+    } else if (identical(attr(data, "powerMethod"), "repeatedCI")) {
+      "Exact conditional binomial design using repeated confidence intervals"
+    } else if (identical(attr(data, "powerMethod"), "repeatedPValue")) {
+      "Exact conditional binomial design using repeated p-values"
     } else {
       "Exact conditional binomial design"
     }
